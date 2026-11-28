@@ -2861,6 +2861,8 @@ function sayIt(it,onDone){
   const ov=document.createElement('div');ov.className='overlay';
   ov.innerHTML=`<div class="card stage pop-in">${itemHtml(it,true)}<p class="muted">${it[2]==='syl'?'עכשיו תורך! אומרים כמוהו 🗣️':'אומרים בקול 🗣️'}</p><button class="btn leaf" id="ovOk">⭐ אמרתי!</button></div>`;
   document.body.appendChild(ov);S.overlay=true;
+  /* the picture in the "say it" card: no white box around it */
+  ov.querySelectorAll('img').forEach(im=>{const s=im.getAttribute('src');if(!s||!s.startsWith('data:'))return;im.style.visibility='hidden';cutWhite(s,u=>{im.src=u;im.style.visibility=''})});
   const fin=()=>{ov.remove();S.overlay=false;addStar();voice('cheer');onDone&&onDone()};
   if(REC.state!=='no'){const b=ov.querySelector('#ovOk');const h=document.createElement('div');b.replaceWith(h);recStep(h,fin)}
   else ov.querySelector('#ovOk').onclick=fin;
