@@ -18,5 +18,9 @@ window.MY_ASSIGN={
  "45H5-FBVD-TA": [
   "d-adult",
   "syl-speech"
+ ],
+ "WZWJ-QUBE-UM": [
+  "d-adult",
+  "syl-speech"
  ]
 };
