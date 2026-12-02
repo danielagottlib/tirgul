@@ -3118,7 +3118,7 @@ function startAct(act,from){
   if(act==='shmin'){const all=shuffle(SHMIN).slice(0,12).map((x,i)=>[i,...x]);d.all=all;d.rounds=[all.slice(0,4),all.slice(4,8),all.slice(8,12)];d.r=0;d.found=[];d.done=[];d.sel=null;d.left=shuffle(d.rounds[0].slice());d.right=shuffle(d.rounds[0].slice())}
   if(act==='rocket'){d.items=shuffle(ROCKET).slice(0,6);d.k=0;d.fuel=0;d.phase='phr';d.played=0;d.cd=null;loadScriptOnce('tts-c.js?v=5',()=>{})}
   if(act==='color'){const s=SOUNDS[S.sound];d.sid=(s&&s.id)||'sh';d.pg=Math.floor(Math.random()*60);d.n=0;d.ci=-1;d.left=0;d.pix=null;
-    loadScriptOnce('color.js?v=3',()=>{if(S.act==='color')render()})}
+    loadScriptOnce('color.js?v=4',()=>{if(S.act==='color')render()})}
   if(S.stage==='syl')loadScriptOnce('creatures.js?v=1',()=>{if(S.view==='act')render()});
   if(['eggs','monster','frog'].includes(act))loadScriptOnce('chars.js?v=1',()=>{if(S.view==='act'&&['eggs','monster','frog'].includes(S.act))render()});
   if(act==='eggs'){d.eggs=items().slice(0,9);d.hatched=[]}
@@ -4318,7 +4318,7 @@ function renderAct(){
   if(S.act==='color'){
     /* coloring pages (long sentences, ש / צ): the child picks a color and says the sentence
        (צ: "אני רוצה לצבוע בצבע ___", ש: "עכשיו יש משהו שהוא ___"), then taps up to 3 areas to paint them */
-    const P=window.COLOR_PAGES;if(!P){shell('<div class="card stage"><p class="muted">טוען את דפי הצביעה... 🎨</p></div>');loadScriptOnce('color.js?v=3',()=>{if(S.act==='color')render()});return}
+    const P=window.COLOR_PAGES;if(!P){shell('<div class="card stage"><p class="muted">טוען את דפי הצביעה... 🎨</p></div>');loadScriptOnce('color.js?v=4',()=>{if(S.act==='color')render()});return}
     /* every sound gets all the pages; the sentence before each color has the practised sound in it */
     const pages=[...(P.sh||[]),...(P.ts||[])],L=SOUNDS[S.sound],cur=d.ci>=0&&d.left?CCOLORS[d.ci]:null;
     const frame=c=>(COLOR_FRAME[d.sid]||COLOR_FRAME.sh)+c;
