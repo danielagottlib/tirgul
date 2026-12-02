@@ -2739,17 +2739,18 @@ function ptChoices(sid){const D=ptDict(),s=SOUNDS.find(x=>x.id===sid),mine=[];
 const STORIES=[{name:'הפרח של נועה',k:['s0','s1','s2']},{name:'ארמון החול',k:['s3','s4','s5']},{name:'איש השלג',k:['s6','s7','s8']}];
 /* things that do not make sense to buy or to feed to a dragon (body parts, abstract words, numbers...) */
 const NOBUY=new Set('רגל,רגליים,אור,ירוק,שיר,עיר,ריבוע,ריקוד,רעיון,ראש,רואה,קורא,לב,ליצן,מלך,עלה,שמש,שן,שלג,נשיקה,גשם,קשת,שתיים,שלושה,שמונה,קסם,צהוב,עצים,עץ,ברק,זרוע,אוזן,כביש,ארמון,ירח,תולעת,זקן,זחל,זבוב,עכביש,נחש,לק,גמד,גדי,ספינה'.split(','));
+const COLOR_FRAME={r:'אני רוצה לצבוע בצבע ',ts:'אני רוצה לצבוע בצבע ',sh:'עכשיו יש משהו שהוא ',l:'עכשיו לוקחים צבע ',s:'עכשיו מוסיפים צבע ',k:'קדימה, צובעים בצבע ',g:'גם פה צובעים בצבע ',z:'זה יהיה בצבע '};
 function gamesFor(st){
   if(st==='shs')return ['shmin','journey','rocket','shop2','balloon','wheel'];
   if(st==='ra')return ['rapeek','racop','radress','rawant','ratorch'];
   if(st==='mix')return ['journey','balloon','train','line','memory','wheel'];
-  if(st==='long'){const s=SOUNDS[S.sound],sid=s&&s.id;return (sid==='s'?['rocket']:[]).concat(['journey','castle','cashier','fix','cook','silly','balloon','train','line']).concat(sid==='sh'||sid==='ts'?['color']:[])}
+  if(st==='long'){const s=SOUNDS[S.sound],sid=s&&s.id;return (sid==='s'?['rocket']:[]).concat(['journey','castle','cashier','fix','cook','silly','balloon','train','line']).concat(['color'])}
   if(st==='story')return ['seqrec','paint','seq','director','pscene','scene','absurd'];
   if(st==='syl')return ['bubbles','tower','eggs','monster','frog','balloon','train','wheel'];
   if(st==='phr')return ['kite','silly','balloon','train','line','memory','wheel'];
   if(st==='words')return ['puzzle','fishing','treasure','bingo','balloon','train','line','memory','wheel'];
   if(st==='pair'||st==='vocab')return ['balloon','train','line','memory','wheel'];
-  if(st==='short')return ['shop','dragon','fix','cook','silly','balloon','train','line'];
+  if(st==='short')return ['shop','dragon','fix','cook','silly','balloon','train','line','color'];
   if(st==='long')return ['fix','cook','silly','balloon','train','line'];
   return ['balloon','train','line'];
 }
@@ -3116,7 +3117,7 @@ function startAct(act,from){
   if(act==='ratorch'){loadScriptOnce('ra-img.js?v=3',()=>{if(S.data===d)render()});loadScriptOnce('torch-kids.js?v=3',()=>{if(S.data===d)render()});d.s=0;raTorchScene(d)}
   if(act==='shmin'){const all=shuffle(SHMIN).slice(0,12).map((x,i)=>[i,...x]);d.all=all;d.rounds=[all.slice(0,4),all.slice(4,8),all.slice(8,12)];d.r=0;d.found=[];d.done=[];d.sel=null;d.left=shuffle(d.rounds[0].slice());d.right=shuffle(d.rounds[0].slice())}
   if(act==='rocket'){d.items=shuffle(ROCKET).slice(0,6);d.k=0;d.fuel=0;d.phase='phr';d.played=0;d.cd=null;loadScriptOnce('tts-c.js?v=5',()=>{})}
-  if(act==='color'){const s=SOUNDS[S.sound];d.sid=s&&s.id==='ts'?'ts':'sh';d.pg=Math.floor(Math.random()*60);d.n=0;d.ci=-1;d.left=0;d.pix=null;
+  if(act==='color'){const s=SOUNDS[S.sound];d.sid=(s&&s.id)||'sh';d.pg=Math.floor(Math.random()*60);d.n=0;d.ci=-1;d.left=0;d.pix=null;
     loadScriptOnce('color.js?v=3',()=>{if(S.act==='color')render()})}
   if(S.stage==='syl')loadScriptOnce('creatures.js?v=1',()=>{if(S.view==='act')render()});
   if(['eggs','monster','frog'].includes(act))loadScriptOnce('chars.js?v=1',()=>{if(S.view==='act'&&['eggs','monster','frog'].includes(S.act))render()});
@@ -4318,8 +4319,9 @@ function renderAct(){
     /* coloring pages (long sentences, ש / צ): the child picks a color and says the sentence
        (צ: "אני רוצה לצבוע בצבע ___", ש: "עכשיו יש משהו שהוא ___"), then taps up to 3 areas to paint them */
     const P=window.COLOR_PAGES;if(!P){shell('<div class="card stage"><p class="muted">טוען את דפי הצביעה... 🎨</p></div>');loadScriptOnce('color.js?v=3',()=>{if(S.act==='color')render()});return}
-    const pages=P[d.sid]||P.sh,L=SOUNDS[S.sound],cur=d.ci>=0&&d.left?CCOLORS[d.ci]:null;
-    const frame=c=>(d.sid==='ts'?'אני רוצה לצבוע בצבע ':'עכשיו יש משהו שהוא ')+c;
+    /* every sound gets all the pages; the sentence before each color has the practised sound in it */
+    const pages=[...(P.sh||[]),...(P.ts||[])],L=SOUNDS[S.sound],cur=d.ci>=0&&d.left?CCOLORS[d.ci]:null;
+    const frame=c=>(COLOR_FRAME[d.sid]||COLOR_FRAME.sh)+c;
     shell(`<div class="card stage"><p class="muted">${cur?`צובעים ב${cur[0]} – נוגעים בכמה חלקים שרוצים 🖌️ רוצים צבע אחר? בוחרים ואומרים את המשפט`:'בוחרים צבע ואומרים את המשפט 🎨'} · ⭐ ${d.n}</p>
       <div class="palette">${CCOLORS.map((c,i)=>`<button class="pcol ${cur&&d.ci===i?'on':''}" data-c="${i}" style="background:${c[1]}" aria-label="${c[0]}"><span>${c[0]}</span></button>`).join('')}</div>
       <div class="cwrap ${cur?'armed':''} ${d.zoom?'zoom':''}"><canvas id="cv" width="900" height="900"></canvas></div>
