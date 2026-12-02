@@ -4666,6 +4666,8 @@ function finish(){
 
 /* ---------- therapist screen ---------- */
 function savedList(){try{return JSON.parse(store.get('th-codes')||'[]')}catch(e){return []}}
+/* only the newest code of each named patient stays in the list (the list is newest first) */
+function tidySavedList(){try{const seen=new Set(),l=savedList(),out=l.filter(r=>{if(!r.n)return true;if(seen.has(r.n))return false;seen.add(r.n);return true});if(out.length!==l.length)store.set('th-codes',JSON.stringify(out))}catch(e){}}
 /* everything a code opens, in words (shown in the therapist screen and saved to Daniela's sheet) */
 const VSTEPS=['הגרון המזמזם','רועש או שקט?','ממיינים מילים 1','ממיינים מילים 2','זוגות מילים','הכל'];
 function describe(bits,code){
@@ -4678,7 +4680,7 @@ function describe(bits,code){
   return [bits&ADULTBIT?'🧑 טיפול מבוגרים':'',t,v.length?'קולי/בלתי קולי: '+v.join(', ')+' ('+(vs>=6?'הכל פתוח':'עד '+VSTEPS[vs-1])+')':'',l.length?'שפה: '+l.join(', '):'',mg.length?'משחקים אישיים: '+mg.join(', '):''].filter(Boolean).join(' · ');
 }const SITE_URL='https://danielagottlib.github.io/tirgul/';
 function renderTherapist(){
-  const list=savedList();const link=store.get('th-link')||'';
+  tidySavedList();const list=savedList();const link=store.get('th-link')||'';
   app.innerHTML=`<div class="brand small"><img class="logo" src="${LOGO}" alt="דניאלה גוטליב, קלינאית תקשורת M.A."></div><div class="top"><h1>מסך המטפלת</h1></div>
   <p class="muted">כאן יוצרים קוד אישי לכל מטופל. הקוד פותח לו רק את המטרות שסימנת. מסך זה לא מופיע אצל הילדים. שמרי את הכתובת שלו במועדפים.</p>
   <div class="card"><form id="tf" class="form">
@@ -4769,7 +4771,8 @@ function renderTherapist(){
     const used=new Set([...savedList().map(r=>fmtCode(r.c)),...Object.keys(window.MY_ASSIGN||{})]);const adultSel=((app.querySelector('#tf input[name=who]:checked')||{}).value==='adult');const mk=()=>adultSel?encodeLong(bits,6):vLong?encodeLong(bits,vs):encode(bits);let code=mk(),tries=0;while(used.has(fmtCode(code))&&tries++<300)code=mk();
     const nick=document.getElementById('nick').value.trim(),site=SITE_URL;
     const l=savedList();const prev=nick?l.filter(r=>r.n===nick&&!isBlocked(r.c)&&!replacedBy(r.c)).map(r=>r.c):[];
-    l.unshift({n:nick,c:code});store.set('th-codes',JSON.stringify(l.slice(0,200)));logName(code,nick);
+    /* a new code for an existing patient replaces the patient's older rows in the list (the old codes still lead to the new one) */
+    const keepL=l.filter(r=>!nick||r.n!==nick);keepL.unshift({n:nick,c:code});store.set('th-codes',JSON.stringify(keepL.slice(0,200)));logName(code,nick);
     /* update message for a patient who already had a code: what is practised now, and what is new */
     const nb=decode(code)||bits,ob=prev.length?(decode(prev[0])||0):0;
     const lvl=[];SOUNDS.forEach((s,i)=>{if(!has(nb,i))return;const ms=maxStageFor(nb,s.id),om=has(ob,i)?maxStageFor(ob,s.id):0;
