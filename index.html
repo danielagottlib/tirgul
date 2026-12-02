@@ -1868,6 +1868,8 @@ function decode(code){
 }
 const has=(bits,b)=>!!(bits&(1<<b));
 function maxStage(bits){const m=(bits>>>18)&7;return m===7?5:(m&&m<6)?m:6}
+/* the special stage (7) sits after short sentences for ר (ר עם א) and after long sentences for ש (ש עם ס) */
+function maxStageFor(bits,sid){const m=(bits>>>18)&7;return m===7&&sid==='r'?4:maxStage(bits)}
 /* the ש-with-ס stage: opened by the therapist's level 'ש עם ס' (7) or when everything is open */
 function shsOpen(bits){const m=(bits>>>18)&7;return m===7||maxStage(bits)>=6}
 function positions(bits){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[0]);return p.length?p:['s','m','e']}
@@ -2535,10 +2537,10 @@ const MEMV={r:'ראיתי',ts:'מצאתי',l:'לקחתי',k:'לקחתי',sh:'י�
 const KI=[['צריך כובע כי קר','🎩'],['הקוף קופץ כי הוא שמח','🐒'],['הכלב נובח כי הוא רוצה כדור','🐕'],['אני שותה כוס מים כי חם','🥛'],['הקיפוד קטן כי הוא תינוק','🦔'],['אני רוצה כדור כי אני רוצה לשחק','⚽']];
 function andSentences(){const w=shuffle(soundWords().filter(x=>!x[0].includes(' ')&&!NOBUY.has(x[0])&&!COLOR_WORDS.has(x[0])));const out=[];for(let i=0;i+1<w.length&&out.length<8;i+=2)out.push(['אני רוצה '+w[i][0]+' ו'+w[i+1][0],w[i][1]+w[i+1][1]]);return out}
 function renderSound(){
-  const s=SOUNDS[S.sound],mx=maxStage(S.bits),p=prog();
+  const s=SOUNDS[S.sound],mx=maxStageFor(S.bits,s.id),p=prog();
   const st=STAGES.slice(0,mx).map(a=>[a,p.ctx['snd'+S.sound+':'+a[0]]||0]);
   const nx=st.findIndex(x=>x[1]<MASTER);
-  app.innerHTML=header('הגה '+s.name,'home')+`<p class="muted" style="text-align:center">עולים במדרגות! מתחילים במדרגה הראשונה ומתקדמים 🧗</p><div class="trail"><button class="step" data-disc="1"><span class="num" aria-hidden="true">👂</span><span class="st"><b>אבחנה שמיעתית</b><span>יש את ההגה במילה, או אין?</span></span><span class="sstars">${p.ctx['snd'+S.sound+':disc']?'⭐ '+p.ctx['snd'+S.sound+':disc']:''}</span></button>${st.map(([a,n],i)=>`<button class="step ${i===nx?'next':''}" data-stage="${a[0]}">${i===nx?'<span class="nexttag">הבא בתור</span>':''}<span class="num" aria-hidden="true">${n>=MASTER?'✓':a[1]}</span><span class="st"><b>${a[2]}</b><span>${a[0]==='syl'?[s.L[0]+'ָ',s.L[0]+'וֹ',s.L[0]+'ִי'].join(', ')+'...':a[3]}</span></span><span class="sstars">${n?'⭐ '+n:''}</span></button>${a[0]==='long'&&s.id==='r'&&shsOpen(S.bits)?`<button class="step shs" data-stage="ra"><span class="num" aria-hidden="true">🔦</span><span class="st"><b>ר עם א</b><span>רואה, ראיתי, רוצה...</span></span><span class="sstars">${p.ctx['snd'+S.sound+':ra']?'⭐ '+p.ctx['snd'+S.sound+':ra']:''}</span></button>`:''}${a[0]==='long'&&s.id==='sh'&&shsOpen(S.bits)?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}${a[0]==='long'&&has(S.bits,22)&&s.w.x?`<button class="step mix" data-stage="mix"><span class="num" aria-hidden="true">🔀</span><span class="st"><b>הגה שיבוש עם הגה מטרה</b><span>${s.id==='r'?'א+ר, י+ר, ר+י, ר+א':'מילים ומשפטים'}</span></span><span class="sstars">${p.ctx['snd'+S.sound+':mix']?'⭐ '+p.ctx['snd'+S.sound+':mix']:''}</span></button>`:''}`).join('')}${false?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}</div>`;
+  app.innerHTML=header('הגה '+s.name,'home')+`<p class="muted" style="text-align:center">עולים במדרגות! מתחילים במדרגה הראשונה ומתקדמים 🧗</p><div class="trail"><button class="step" data-disc="1"><span class="num" aria-hidden="true">👂</span><span class="st"><b>אבחנה שמיעתית</b><span>יש את ההגה במילה, או אין?</span></span><span class="sstars">${p.ctx['snd'+S.sound+':disc']?'⭐ '+p.ctx['snd'+S.sound+':disc']:''}</span></button>${st.map(([a,n],i)=>`<button class="step ${i===nx?'next':''}" data-stage="${a[0]}">${i===nx?'<span class="nexttag">הבא בתור</span>':''}<span class="num" aria-hidden="true">${n>=MASTER?'✓':a[1]}</span><span class="st"><b>${a[2]}</b><span>${a[0]==='syl'?[s.L[0]+'ָ',s.L[0]+'וֹ',s.L[0]+'ִי'].join(', ')+'...':a[3]}</span></span><span class="sstars">${n?'⭐ '+n:''}</span></button>${a[0]==='short'&&s.id==='r'&&shsOpen(S.bits)?`<button class="step shs" data-stage="ra"><span class="num" aria-hidden="true">🔦</span><span class="st"><b>ר עם א</b><span>רואה, ראיתי, רוצה...</span></span><span class="sstars">${p.ctx['snd'+S.sound+':ra']?'⭐ '+p.ctx['snd'+S.sound+':ra']:''}</span></button>`:''}${a[0]==='long'&&s.id==='sh'&&shsOpen(S.bits)?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}${a[0]==='long'&&has(S.bits,22)&&s.w.x?`<button class="step mix" data-stage="mix"><span class="num" aria-hidden="true">🔀</span><span class="st"><b>הגה שיבוש עם הגה מטרה</b><span>${s.id==='r'?'א+ר, י+ר, ר+י, ר+א':'מילים ומשפטים'}</span></span><span class="sstars">${p.ctx['snd'+S.sound+':mix']?'⭐ '+p.ctx['snd'+S.sound+':mix']:''}</span></button>`:''}`).join('')}${false?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}</div>`;
   bindCommon();
   app.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{const st=b.dataset.stage;go('games',{stage:st,gback:'sound'})});
   const dz=app.querySelector('[data-disc]');if(dz)dz.onclick=()=>{S.stage='disc';S.gback='sound';startAct('disc','sound')};
@@ -3114,8 +3116,8 @@ function startAct(act,from){
   if(act==='ratorch'){loadScriptOnce('ra-img.js?v=3',()=>{if(S.data===d)render()});loadScriptOnce('torch-kids.js?v=3',()=>{if(S.data===d)render()});d.s=0;raTorchScene(d)}
   if(act==='shmin'){const all=shuffle(SHMIN).slice(0,12).map((x,i)=>[i,...x]);d.all=all;d.rounds=[all.slice(0,4),all.slice(4,8),all.slice(8,12)];d.r=0;d.found=[];d.done=[];d.sel=null;d.left=shuffle(d.rounds[0].slice());d.right=shuffle(d.rounds[0].slice())}
   if(act==='rocket'){d.items=shuffle(ROCKET).slice(0,6);d.k=0;d.fuel=0;d.phase='phr';d.played=0;d.cd=null;loadScriptOnce('tts-c.js?v=5',()=>{})}
-  if(act==='color'){const s=SOUNDS[S.sound];d.sid=s&&s.id==='ts'?'ts':'sh';d.pg=Math.floor(Math.random()*2);d.n=0;d.ci=-1;d.left=0;d.pix=null;
-    loadScriptOnce('color.js?v=1',()=>{if(S.act==='color')render()})}
+  if(act==='color'){const s=SOUNDS[S.sound];d.sid=s&&s.id==='ts'?'ts':'sh';d.pg=Math.floor(Math.random()*60);d.n=0;d.ci=-1;d.left=0;d.pix=null;
+    loadScriptOnce('color.js?v=2',()=>{if(S.act==='color')render()})}
   if(S.stage==='syl')loadScriptOnce('creatures.js?v=1',()=>{if(S.view==='act')render()});
   if(['eggs','monster','frog'].includes(act))loadScriptOnce('chars.js?v=1',()=>{if(S.view==='act'&&['eggs','monster','frog'].includes(S.act))render()});
   if(act==='eggs'){d.eggs=items().slice(0,9);d.hatched=[]}
@@ -4315,7 +4317,7 @@ function renderAct(){
   if(S.act==='color'){
     /* coloring pages (long sentences, ש / צ): the child picks a color and says the sentence
        (צ: "אני רוצה לצבוע בצבע ___", ש: "עכשיו יש משהו שהוא ___"), then taps up to 3 areas to paint them */
-    const P=window.COLOR_PAGES;if(!P){shell('<div class="card stage"><p class="muted">טוען את דפי הצביעה... 🎨</p></div>');loadScriptOnce('color.js?v=1',()=>{if(S.act==='color')render()});return}
+    const P=window.COLOR_PAGES;if(!P){shell('<div class="card stage"><p class="muted">טוען את דפי הצביעה... 🎨</p></div>');loadScriptOnce('color.js?v=2',()=>{if(S.act==='color')render()});return}
     const pages=P[d.sid]||P.sh,L=SOUNDS[S.sound],cur=d.ci>=0&&d.left?CCOLORS[d.ci]:null;
     const frame=c=>(d.sid==='ts'?'אני רוצה לצבוע בצבע ':'עכשיו יש משהו שהוא ')+c;
     shell(`<div class="card stage"><p class="muted">${cur?`צובעים ב${cur[0]} – נוגעים בכמה חלקים שרוצים 🖌️ רוצים צבע אחר? בוחרים ואומרים את המשפט`:'בוחרים צבע ואומרים את המשפט 🎨'} · ⭐ ${d.n}</p>
@@ -4667,7 +4669,7 @@ const VSTEPS=['הגרון המזמזם','רועש או שקט?','ממיינים 
 function describe(bits,code){
   const parts=[];SOUNDS.forEach((s,i)=>{if(has(bits,i))parts.push(s.name)});
   let t=parts.length?'היגוי: '+parts.join(', '):'';
-  if(parts.length){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[1]);t+=' ('+(p.length?p.join(', '):'תחילה, אמצע וסוף')+'; '+(((bits>>>18)&7)===7?'עד השלב הנוסף אחרי משפטים ארוכים (ש עם ס / ר עם א)':'עד שלב '+maxStage(bits)+': '+STAGES[maxStage(bits)-1][2])+')'}
+  if(parts.length){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[1]);t+=' ('+(p.length?p.join(', '):'תחילה, אמצע וסוף')+'; '+(((bits>>>18)&7)===7?'עד השלב הנוסף: ר עם א (אחרי משפטים קצרים) / ש עם ס (אחרי משפטים ארוכים)':'עד שלב '+maxStage(bits)+': '+STAGES[maxStage(bits)-1][2])+')'}
   const l=GOAL_LANG.filter(g=>has(bits,g.bit)).map(g=>g.name);
   const v=VOICING.filter(x=>has(bits,x.bit)).map(x=>x.name),vv=(bits>>>23)&7,vs=vv&&vv<6?vv:(parts.length?maxStage(bits):6);
   const mg=code?myAssigned(code).map(g=>g.name):[];
@@ -4685,7 +4687,7 @@ function renderTherapist(){
       <p class="muted" style="font-size:14px;margin-top:4px">למטופל קיים בוחרים את השם מהרשימה, בדיוק כמו שנכתב. כך הקוד החדש מחליף את הקוד הקודם שלו. השמות נשמרים רק במכשיר הזה.</p></div>
     <fieldset><legend>היגוי</legend><div class="checks">${SOUNDS.map((s,i)=>`<label><input type="checkbox" id="g${i}" data-bit="${i}"> הגה ${s.name}</label>`).join('')}</div></fieldset>
     <fieldset class="sndonly" hidden><legend>מיקום ההגה במילה (חל על הברות, מילים וצירופים)</legend><div class="checks">${POS.map((p,i)=>`<label><input type="checkbox" id="p${i}" data-bit="${POSBIT[i]}" ${i<3?'checked':''}> ${p[1]}${p[0]==='c'?' (כרוב, דרקון...)':p[0]==='x'?' (ר: א+ר, י+ר, ר+י, ר+א) – שלב נפרד אחרי משפטים ארוכים':''}</label>`).join('')}</div></fieldset>
-    <fieldset class="sndonly" hidden><legend>עד איזה שלב פתוח לתרגול (בהגאים)</legend><select class="txt" id="stageSel">${STAGES.map((st,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${st[1]}. ${st[2]}${i===5?' (הכל פתוח, כולל ש עם ס)':''}</option>${i===4?'<option value="7" id="optShs" hidden disabled>5+. שלב נוסף: ש עם ס (בהגה ש) / ר עם א (בהגה ר)</option>':''}`).join('')}</select></fieldset>
+    <fieldset class="sndonly" hidden><legend>עד איזה שלב פתוח לתרגול (בהגאים)</legend><select class="txt" id="stageSel">${STAGES.map((st,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${st[1]}. ${st[2]}${i===5?' (הכל פתוח, כולל ש עם ס)':''}</option>${i===3?'<option value="7" id="optRa" hidden disabled>4+. ר עם א (בהגה ר) – אחרי משפטים קצרים</option>':''}${i===4?'<option value="7" id="optShs" hidden disabled>5+. ש עם ס (בהגה ש) – אחרי משפטים ארוכים</option>':''}`).join('')}</select></fieldset>
     <fieldset><legend>קולי ובלתי קולי</legend><div class="checks">${VOICING.map(v=>`<label><input type="checkbox" id="v${v.bit}" data-bit="${v.bit}"> ${v.name}</label>`).join('')}</div></fieldset>
     <fieldset class="vonly" hidden><legend>עד איזה שלב פתוח (קולי ובלתי קולי)</legend><select class="txt" id="vstageSel">${['הגרון המזמזם','רועש או שקט?','ממיינים מילים 1','ממיינים מילים 2','זוגות מילים','משחקי אמירה (הכל פתוח)'].map((t,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${i+1}. ${t}</option>`).join('')}</select>
       </fieldset>
@@ -4749,7 +4751,7 @@ function renderTherapist(){
 
   /* the 'ש עם ס' level is offered only when the sound ש is ticked */
   {const o=document.getElementById('optShs'),cb=document.getElementById('g'+SOUNDS.findIndex(s=>s.id==='sh')),cbr=document.getElementById('g'+SOUNDS.findIndex(s=>s.id==='r')),sel=document.getElementById('stageSel');
-    const upd=()=>{if(!o||!sel)return;const on=!!((cb&&cb.checked)||(cbr&&cbr.checked));o.hidden=!on;o.disabled=!on;if(!on&&sel.value==='7')sel.value='5'};const tf=document.getElementById('tf');if(tf)tf.addEventListener('change',upd);if(sel){sel.addEventListener('focus',upd);sel.addEventListener('mousedown',upd)}upd()}
+    const orA=document.getElementById('optRa');const upd=()=>{if(!o||!sel)return;const onS=!!(cb&&cb.checked),onR=!!(cbr&&cbr.checked);o.hidden=!onS;o.disabled=!onS;if(orA){orA.hidden=!onR;orA.disabled=!onR}if(!onS&&!onR&&sel.value==='7')sel.value='5'};const tf=document.getElementById('tf');if(tf)tf.addEventListener('change',upd);if(sel){sel.addEventListener('focus',upd);sel.addEventListener('mousedown',upd)}upd()}
   {const gs=document.getElementById('goalsToSheet');if(gs)gs.onclick=()=>{const seen=new Set();let n=0;savedList().forEach(r=>{const c=fmtCode(r.c);if(seen.has(c)||isBlocked(r.c)||replacedBy(r.c))return;seen.add(c);logSend({code:c,ev:'מטרות',name:r.n||'',target:describe(decode(r.c)||0,r.c)});n++});gs.disabled=true;document.getElementById('goalsStat').textContent='✓ נשלחו '+n+' קודים לגיליון. מעכשיו גם כל קוד חדש נשמר שם עם המטרות שלו.'}}
   document.getElementById('tf').onsubmit=e=>{
     e.preventDefault();let bits=0;app.querySelectorAll('#tf input[type=checkbox]').forEach(c=>{if(c.checked)bits|=1<<+c.dataset.bit});const anyS=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked}),anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});
@@ -4768,7 +4770,7 @@ function renderTherapist(){
     l.unshift({n:nick,c:code});store.set('th-codes',JSON.stringify(l.slice(0,200)));logName(code,nick);
     /* update message for a patient who already had a code: what is practised now, and what is new */
     const nb=decode(code)||bits,ob=prev.length?(decode(prev[0])||0):0;
-    const lvl=[];SOUNDS.forEach((s,i)=>{if(!has(nb,i))return;const ms=maxStage(nb),om=has(ob,i)?maxStage(ob):0;
+    const lvl=[];SOUNDS.forEach((s,i)=>{if(!has(nb,i))return;const ms=maxStageFor(nb,s.id),om=has(ob,i)?maxStageFor(ob,s.id):0;
       lvl.push(`• ההגה ${s.name}: ${ms>=6?'כל הרמות – מהברות ועד תיאור תמונות וסיפור':'תרגול עד רמת '+STAGES[ms-1][2]}${!has(ob,i)?' (חדש!)':ms>om?' (רמה חדשה!)':''}`)});
     {const ri=SOUNDS.findIndex(s=>s.id==='r');if(ri>=0&&has(nb,ri)&&shsOpen(nb))lvl.push('• שלב ר עם א: רואה, ראיתי, רוצה – משחקים מיוחדים'+(has(ob,ri)&&shsOpen(ob)?'':' (חדש!)'))}
     {const si=SOUNDS.findIndex(s=>s.id==='sh');if(si>=0&&has(nb,si)&&shsOpen(nb))lvl.push('• שלב ש עם ס: משפטים וצירופים שמשלבים ש עם ס / שׂ'+(has(ob,si)&&shsOpen(ob)?'':' (חדש!)'))}
