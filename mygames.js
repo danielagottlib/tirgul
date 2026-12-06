@@ -21,5 +21,6 @@ window.MY_GAMES=[
  {id:'space',icon:'📦',name:'איפה זה?',sub:'על, מתחת, בין, מאחורי, בתוך',kind:'space',rounds:8,
   items:[['הכלב','🐕'],['החתול','🐈'],['הכדור','⚽'],['הדובי','🧸'],['הארנב','🐇']]},
  {id:'d-adult',icon:'🗣️',name:'ד – תרגול למבוגרים',sub:'מ־נ ו־ל אל ד, שמות עם ד ועם ת / ט',kind:'dadult',items:[]},
- {id:'syl-speech',icon:'🔵',name:'דיבור בצלילים',sub:'כרטיסיות תמונה: הברה אחר הברה',kind:'sylspeech',items:[]}
+ {id:'syl-speech',icon:'🔵',name:'דיבור בצלילים',sub:'כרטיסיות תמונה: הברה אחר הברה',kind:'sylspeech',items:[]},
+ {id:'vowel-ae',icon:'✋',name:'תנועות A ו-E',sub:'יד עצור = A · קערה הפוכה = E',kind:'vowelhand',items:[]}
 ];
