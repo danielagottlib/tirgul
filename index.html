@@ -1553,6 +1553,22 @@ body{background:#5E8F55}
 .rccop.alert{animation:jwJump .4s ease-in-out 4 alternate}
 .rcrun{position:absolute;top:var(--y);left:105%;width:min(150px,19vh);padding:0;border:0;background:none;cursor:pointer;z-index:2;animation:rcRun var(--dur) linear infinite;touch-action:none}
 .rcrun:hover{animation-play-state:paused}
+.r2scene{position:relative;display:flex;align-items:flex-end;justify-content:space-around;gap:20px;min-height:min(46vh,380px);border-radius:22px;padding:16px;background:linear-gradient(#EAF6FF,#FFF6E6) center/cover no-repeat;border:4px solid #e6dcc8;overflow:hidden}
+.r2big{width:min(170px,22vh);height:min(170px,22vh);object-fit:contain;display:block}span.r2big{font-size:min(130px,17vh);line-height:1;width:auto;height:auto}
+.r2doc,.r2pat{display:flex;flex-direction:column;align-items:center;position:relative}.r2doc b,.r2pat b{font-size:20px;background:#fff;border-radius:999px;padding:2px 14px}
+.r2pat.sick img,.r2pat.sick span.r2big{filter:saturate(.55) brightness(.95);animation:r2shiver 1.2s ease-in-out infinite}.r2pat.well img,.r2pat.well span.r2big{animation:jwJump .5s ease-in-out 4 alternate}
+@keyframes r2shiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-2deg)}75%{transform:translateX(3px) rotate(2deg)}}
+.r2badge{position:absolute;top:-6px;right:-6px;font-size:44px}
+.r2tools,.r2tray{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.r2tool,.r2item{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid #e6dcc8;border-radius:18px;padding:8px 14px;font:inherit;cursor:pointer;box-shadow:0 4px 0 #e6dcc8}
+.r2tool span{font-size:54px;line-height:1.1}.r2tool.next{border-color:#F08A24;animation:ascGlow .8s ease-in-out infinite alternate}.r2tool.done{opacity:.4}.r2tool[disabled]{cursor:default}
+.r2item img{width:min(80px,10vh);height:min(80px,10vh);object-fit:contain}.r2item>span{font-size:56px;line-height:1.1}.r2item small,.r2tool small{font-size:15px}.r2item.no{animation:ascNo .4s}
+.r2bear,.r2moto{position:relative;display:flex;flex-direction:column;align-items:center;margin:0 auto}.r2bear.yum .r2big{animation:jwJump .5s ease-in-out 4 alternate}
+.r2bub{background:#fff;border-radius:50%;padding:12px;box-shadow:0 6px 16px #0002;margin-bottom:8px}.r2bub img{width:70px;height:70px;object-fit:contain}.r2bub span{font-size:56px}
+.r2moto.go{animation:r2ride 1.8s ease-in forwards}@keyframes r2ride{to{transform:translateX(-120vw)}}
+.r2have{position:absolute;top:10px;right:14px;display:flex;gap:6px;background:#fffc;border-radius:14px;padding:4px 8px}.r2have img{width:40px;height:40px;object-fit:contain}.r2have span{font-size:32px}
+.r2walker{position:absolute;bottom:14px;right:6%}.r2walker.walk{animation:r2walk 9s linear forwards}.r2walker.stop{right:30%}@keyframes r2walk{from{right:6%}to{right:42%}}
+.r2kid{width:min(120px,16vh);height:auto}.r2haz{position:absolute;bottom:18px;left:18%;border:0;background:none;padding:0;cursor:pointer;animation:ascGlow .9s ease-in-out infinite alternate}.r2haz[disabled]{animation:none}
 .vh h2{margin:0 0 8px}.vhpair{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .vhcard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:3px solid #e6dcc8;border-radius:20px;padding:10px 16px;font:inherit;min-width:180px}
 .vhcard img{width:min(200px,26vh);height:min(200px,26vh);object-fit:contain}.vhcard b{font-size:22px}.vhcard small{color:#666;font-size:14px}.vhe{font-size:min(140px,18vh);line-height:1}
@@ -2370,7 +2386,7 @@ function cutWhite(src,cb){if(CUT_CACHE[src])return cb(CUT_CACHE[src]);const im=n
     const bg=i=>{const k=i*4,mn=Math.min(p[k],p[k+1],p[k+2]),mx=Math.max(p[k],p[k+1],p[k+2]);return p[k+3]<20||(mn>=226&&mx-mn<=24)};
     while(q.length){const i=q.pop();if(!bg(i))continue;p[i*4+3]=0;const xx=i%W,yy=(i/W)|0;if(xx>0)push(i-1);if(xx<W-1)push(i+1);if(yy>0)push(i-W);if(yy<H-1)push(i+W)}
     x.putImageData(d,0,0);CUT_CACHE[src]=c.toDataURL();cb(CUT_CACHE[src])}catch(e){CUT_CACHE[src]=src;cb(src)}};im.onerror=()=>cb(src);im.src=src}
-function cutScenePics(){app.querySelectorAll('.rcscene img,.rtscene .rtobj img,.rwkids img,.rwtray img').forEach(im=>{if(im.dataset.cut)return;im.dataset.cut='1';
+function cutScenePics(){app.querySelectorAll('.rcscene img,.rtscene .rtobj img,.rwkids img,.rwtray img,.r2scene img').forEach(im=>{if(im.dataset.cut)return;im.dataset.cut='1';
   const s=im.getAttribute('src');if(!s||!s.startsWith('data:'))return;if(CUT_CACHE[s]){im.src=CUT_CACHE[s];return}
   im.style.visibility='hidden';cutWhite(s,u=>{im.src=u;im.style.visibility=''})})}
 function fitStage(again){const c=app.querySelector('.card.stage');if(!c)return;c.style.zoom='';
@@ -2673,7 +2689,7 @@ GAMES.rapeek=['🔭','מה הוא רואה?','רואים רק חלק – מנח�
 /* dress-up (ר עם א): [word, picture, niqqud, x%, y%, width% on the figure, body part] */
 const RA_CLOTH=[['כובע','🧢','כּוֹבַע',50,6,64,'h'],['משקפיים','👓','מִשְׁקָפַיִים',50,20,52,'e'],['צעיף','🧣','צָעִיף',50,33,56,'n'],['חולצה','👕','חוּלְצָה',50,45,84,'b'],['מעיל','🧥','מְעִיל',50,47,96,'b'],['כפפות','🧤','כְּפָפוֹת',86,63,26,'g'],['מגפיים','👢','מַגָּפַיִים',50,92,62,'f'],['נעליים','👟','נַעֲלַיִים',50,94,62,'f'],['שמלה','👗','שִׂמְלָה',50,60,92,'b']];
 const RA_NAMEV={'אורי':'אוּרִי לוֹבֵשׁ','ראובן':'רְאוּבֵן לוֹבֵשׁ','רועי':'רוֹעִי לוֹבֵשׁ','אריאל':'אֲרִיאֵל לוֹבֵשׁ','אוריה':'אוּרִיָּה לוֹבֶשֶׁת'};
-GAMES.radress=['👕','מלבישים את אורי','אורי לובש... אוריה לובשת...'];GAMES.racop=['🚓','השוטר ראה...','תופסים ברחוב ואומרים מה השוטר ראה'];
+GAMES.radoc=['👩‍⚕️','הרופאה מרפאה','כל פעם היא מרפאה חיה אחרת'];GAMES.rarak=['🧸','הדובי אוכל רק...','דובי בררן: רק מה שבבועה'];GAMES.ramoto=['🏍️','האופנוע צריך...','מביאים לאופנוע את מה שהוא צריך'];GAMES.razhir=['⚠️','זהירות!','שומרים על הילד בדרך'];GAMES.radress=['👕','מלבישים את אורי','אורי לובש... אוריה לובשת...'];GAMES.racop=['🚓','השוטר ראה...','תופסים ברחוב ואומרים מה השוטר ראה'];
 /* dress-up: the clothes are put on in this order (each step has its own picture of the child wearing them) */
 /* shoes and boots are 'נועל', glasses are 'מרכיב' (4th field); everything else 'לובש' */
 const RA_VERB={l:['לובש','לובשת','לוֹבֵשׁ','לוֹבֶשֶׁת'],n:['נועל','נועלת','נוֹעֵל','נוֹעֶלֶת'],r:['מרכיב','מרכיבה','מַרְכִּיב','מַרְכִּיבָה']};
@@ -2751,10 +2767,16 @@ const STORIES=[{name:'הפרח של נועה',k:['s0','s1','s2']},{name:'ארמ�
 const NOBUY=new Set('רגל,רגליים,אור,ירוק,שיר,עיר,ריבוע,ריקוד,רעיון,ראש,רואה,קורא,לב,ליצן,מלך,עלה,שמש,שן,שלג,נשיקה,גשם,קשת,שתיים,שלושה,שמונה,קסם,צהוב,עצים,עץ,ברק,זרוע,אוזן,כביש,ארמון,ירח,תולעת,זקן,זחל,זבוב,עכביש,נחש,לק,גמד,גדי,ספינה'.split(','));
 /* vowels game: [consonant, with A (קמץ), with E (סגול)] */
 const VOWEL_SYL=[['א','אָ','אֶ'],['ב','בָּ','בֶּ'],['מ','מָ','מֶ'],['ל','לָ','לֶ'],['נ','נָ','נֶ'],['פ','פָּ','פֶּ'],['ת','תָּ','תֶּ'],['ד','דָּ','דֶּ'],['ג','גָּ','גֶּ'],['ס','סָ','סֶ'],['ש','שָׁ','שֶׁ'],['ר','רָ','רֶ'],['ה','הָ','הֶ'],['כ','כָּ','כֶּ']];
+/* the four extra ר games: [word, picture, vocalized word for the voice] */
+const RA2_DOC=[['ארנב','🐇','הָאַרְנָב'],['פרה','🐄','הַפָּרָה'],['תרנגול','🐓','הַתַּרְנְגוֹל'],['צפרדע','🐸','הַצְּפַרְדֵּעַ'],['פרפר','🦋','הַפַּרְפַּר'],['נמר','🐅','הַנָּמֵר'],['ג׳ירפה','🦒','הַגִּ׳ירָפָה'],['קרנף','🦏','הַקַּרְנַף'],['זברה','🦓','הַזֶּבְּרָה']];
+const RA2_FOOD=[['גזר','🥕','גֶּזֶר'],['תפוח','🍎','תַּפּוּחַ'],['בננה','🍌','בָּנָנָה'],['תות','🍓','תּוּת'],['אבטיח','🍉','אֲבַטִּיחַ'],['ענבים','🍇','עֲנָבִים'],['עגבנייה','🍅','עַגְבָנִיָּה'],['פיצה','🍕','פִּיצָה'],['גבינה','🧀','גְּבִינָה'],['לחם','🍞','לֶחֶם'],['אגס','🍐','אַגָּס'],['תירס','🌽','תִּירָס']];
+const RA2_MOTO=[['דלק','⛽','דֶּלֶק'],['גלגל','🛞','גַּלְגַּל'],['קסדה','⛑️','קַסְדָּה'],['מפתח','🔑','מַפְתֵּחַ'],['פנס','🔦','פָּנָס'],['שמן','🛢️','שֶׁמֶן'],['מראה','🪞','מַרְאָה']];
+const RA2_HAZ=[['בור','🕳️','בּוֹר'],['רכבת','🚂','רַכֶּבֶת'],['מכונית','🚗','מְכוֹנִית'],['כלב','🐕','כֶּלֶב'],['אבן','🪨','אֶבֶן'],['אש','🔥','אֵשׁ'],['נחש','🐍','נָחָשׁ'],['דבורה','🐝','דְּבוֹרָה'],['שלולית','💧','שְׁלוּלִית']];
+const RA2_TRAY=(d,pool)=>{const it=d.list[d.k];if(!it)return [];return shuffle([it,...shuffle(pool.filter(x=>x!==it)).slice(0,3)])};
 const COLOR_FRAME={r:'אני רוצה לצבוע בצבע ',ts:'אני רוצה לצבוע בצבע ',sh:'עכשיו יש משהו שהוא ',l:'עכשיו לוקחים צבע ',s:'עכשיו מוסיפים צבע ',k:'קדימה, צובעים בצבע ',g:'גם פה צובעים בצבע ',z:'זה יהיה בצבע '};
 function gamesFor(st){
   if(st==='shs')return ['shmin','journey','rocket','shop2','balloon','wheel'];
-  if(st==='ra')return ['rapeek','racop','radress','rawant','ratorch'];
+  if(st==='ra')return ['rapeek','racop','radress','rawant','ratorch','radoc','rarak','ramoto','razhir'];
   if(st==='mix')return ['journey','balloon','train','line','memory','wheel'];
   if(st==='long'){const s=SOUNDS[S.sound],sid=s&&s.id;return (sid==='s'?['rocket']:[]).concat(['journey','castle','cashier','fix','cook','silly','balloon','train','line']).concat(['color'])}
   if(st==='story')return ['seqrec','paint','seq','director','pscene','scene','absurd'];
@@ -3122,6 +3144,10 @@ function startAct(act,from){
     d.list=shuffle([...A.map(w=>[w[0],w[1],1,w[2]]),...B.map(w=>[w[0],w[1],0,w[2]])]);d.k=0;d.inA=[];d.inB=[]}
   if(act==='shop2')shopInit(d,shuffle(SHOP2));
   if(act==='radress'){loadScriptOnce('ra-img.js?v=3',()=>{if(S.data===d)render()});const boys=shuffle(['אורי','ראובן','רועי','אריאל']);const mk=(name,g)=>({name,g,n:0,order:shuffle([0,1,2,3])});d.kids=shuffle([mk(boys[0],0),mk('אוריה',1)]);d.r=0;d.sel=null;d.pop=false}
+  if(act==='radoc'){d.list=shuffle(RA2_DOC).slice(0,5);d.k=0;d.step=0}
+  if(act==='rarak'){d.list=shuffle(RA2_FOOD).slice(0,6);d.k=0;d.fed=false;d.tray=RA2_TRAY(d,RA2_FOOD)}
+  if(act==='ramoto'){d.list=shuffle(RA2_MOTO).slice(0,5);d.k=0;d.gave=false;d.have=[];d.tray=RA2_TRAY(d,RA2_MOTO)}
+  if(act==='razhir'){loadScriptOnce('torch-kids.js?v=3',()=>{if(S.data===d)render()});d.list=shuffle(RA2_HAZ).slice(0,6);d.k=0;d.warned=false}
   if(act==='assoc'){d.round=0;d.rounds=3;d.tower=[];d.used=[];assocRound(d)}
   if(act==='racop'){const mv=['🐕','🐈','🐴','🐘','🚗','✈️','🎈'];d.items=shuffle(RA_OBJ.filter(o=>mv.includes(o[1]))).slice(0,4);d.k=0;d.dur=20;d.y=40;d.caught=false;d.phase='chase';try{(window.__cityImg=new Image()).src='scn/city.jpg'}catch(e){}loadScriptOnce('ra-img.js?v=3',()=>{if(S.data===d)render()});
     const an=shuffle(RA_OBJ.filter(o=>['🐕','🐈','🐴','🐘'].includes(o[1]))),covers=shuffle(['🌳','🗑️','🪴','⛲','📦','🌳']),pos=shuffle([[8,58],[24,30],[40,62],[56,34],[70,60],[86,32]]);d.spots=covers.map((e,i)=>({e,x:pos[i][0],y:pos[i][1],who:i<4?an[i]:null,found:false}))}  if(act==='rapeek'){loadScriptOnce('ra-img.js?v=3',()=>{if(S.data===d)render()});const W=window.WORD_IMG||{};let pool=shuffle(RA_OBJ.filter(o=>W[o[1]]));if(pool.length<4)pool=shuffle(RA_OBJ.slice());d.rounds=pool.slice(0,Math.min(6,pool.length)).map(a=>({ans:a,opts:shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]),px:15+Math.floor(Math.random()*70),py:15+Math.floor(Math.random()*70)}));d.k=0;d.shown=false}
@@ -3160,7 +3186,7 @@ function fillPlatform(d){d.platform=[];for(let k=0;k<4;k++){d.platform.push(d.it
 function newLineRound(d){const its=[];const seen=new Set();let guard=0;while(its.length<4&&guard<50){const it=d.items[d.k%d.items.length];d.k++;guard++;if(!seen.has(it[1])){seen.add(it[1]);its.push(it)}}
   d.left=its;d.right=shuffle(its);d.links=[];d.sel=null}
 function backTo(){return S.data.from}
-function titleFor(){if(S.act==='assoc')return 'מה קשור למה?';if(S.act==='mine')return (S.data&&S.data.game&&S.data.game.name)||'המשחקים שלי';return {cashier:'משלמים בקופה',seq:'קלפי רצף',director:'הבמאי',bingo:'בינגו',kite:'מעיפים עפיפון',treasure:'מחפשים מטמון',castle:'בונים את הטירה',tower:'בונים טירה',fishing:'דייגים',dragon:'מאכילים את הדרקון',journey:'מסע בממלכה',bubbles:'מפוצצים בועות',puzzle:'פאזל',shop:'קונים בחנות',vbuzz:'הגרון המזמזם',vquiz:'רועש או שקט?',vsort:'ממיינים מילים 2',vsortg:'ממיינים מילים 1',vmin:'זוגות מילים',seqrec:'סיפור בהמשכים',paint:'מציירים במילים',disc:'האוזן הקשבנית',pscene:'תמונות מספרות',fix:'בית המלאכה',cook:'מבשלים ארוחה',color:'דפי צביעה',rocket:'החללית של ש ו־ס',shop2:'הקופה של ש ו־ס',shmin:'חרוזים של ס ו־ש',rapeek:'מה הוא רואה?',radress:'מלבישים את אורי',racop:'השוטר ראה...',rawant:'ישראל רוצה...',ratorch:'הפנס בחושך',silly:'מכונת המשפטים',scene:'מחפשים בתמונה',absurd:'מה מצחיק בתמונה?',eggs:'ביצים מפתיעות',monster:'המפלצון הרעב',frog:'הצפרדע הרעבה',balloon:'בלונים',train:'רכבת',line:'מותחים קו',memory:'זיכרון',wheel:'גלגל המזל',story:'מתארים ומספרים',phear:'מקשיבים ובוחרים',find:'מצאו את',sort:'מיון',odd:'מה לא שייך?',quest:'שאלות',two:'הוראה בשני שלבים',where:'איפה הכדור?'}[S.act]}
+function titleFor(){if(S.act==='assoc')return 'מה קשור למה?';if(S.act==='mine')return (S.data&&S.data.game&&S.data.game.name)||'המשחקים שלי';return {cashier:'משלמים בקופה',seq:'קלפי רצף',director:'הבמאי',bingo:'בינגו',kite:'מעיפים עפיפון',treasure:'מחפשים מטמון',castle:'בונים את הטירה',tower:'בונים טירה',fishing:'דייגים',dragon:'מאכילים את הדרקון',journey:'מסע בממלכה',bubbles:'מפוצצים בועות',puzzle:'פאזל',shop:'קונים בחנות',vbuzz:'הגרון המזמזם',vquiz:'רועש או שקט?',vsort:'ממיינים מילים 2',vsortg:'ממיינים מילים 1',vmin:'זוגות מילים',seqrec:'סיפור בהמשכים',paint:'מציירים במילים',disc:'האוזן הקשבנית',pscene:'תמונות מספרות',fix:'בית המלאכה',cook:'מבשלים ארוחה',color:'דפי צביעה',rocket:'החללית של ש ו־ס',shop2:'הקופה של ש ו־ס',shmin:'חרוזים של ס ו־ש',rapeek:'מה הוא רואה?',radress:'מלבישים את אורי',racop:'השוטר ראה...',rawant:'ישראל רוצה...',ratorch:'הפנס בחושך',silly:'מכונת המשפטים',scene:'מחפשים בתמונה',absurd:'מה מצחיק בתמונה?',eggs:'ביצים מפתיעות',monster:'המפלצון הרעב',frog:'הצפרדע הרעבה',balloon:'בלונים',train:'רכבת',line:'מותחים קו',memory:'זיכרון',wheel:'גלגל המזל',story:'מתארים ומספרים',phear:'מקשיבים ובוחרים',find:'מצאו את',sort:'מיון',odd:'מה לא שייך?',quest:'שאלות',two:'הוראה בשני שלבים',where:'איפה הכדור?'}[S.act]||(GAMES[S.act]&&GAMES[S.act][1])||''}
 const BCOLORS=['#FF6A55','#3C8DDE','#22A86A','#FFC43D','#B76CF0','#FF8FB1'];
 
 function newRound(){
@@ -3180,6 +3206,46 @@ function newRound(){
 function renderAct(){
   const d=S.data;let body='';
   const shell=b=>{app.innerHTML=header(titleFor(),backTo())+b;bindCommon()};
+  if(S.act==='radoc'||S.act==='rarak'||S.act==='ramoto'||S.act==='razhir'){
+    /* four more ר games (special ר stage):
+       radoc  "הרופאה מרפאה את ה...": a sick animal; the child uses the doctor's 3 tools, the animal gets well, and says the sentence
+       rarak  "הדובי אוכל רק ...": the teddy wants only one food (thought bubble); the child gives it and says the sentence
+       ramoto "האופנוע צריך ...": the motorbike needs one thing at a time; the child brings it and says the sentence; at the end it rides off
+       razhir "זהירות, ...!": a child walks along the path; something dangerous appears; the child taps it and warns "זהירות, בור!" */
+    const W=window.WORD_IMG||{},pic=(e,cls)=>{const s=(window.RA_IMG&&RA_IMG[e])||W[e];return s?`<img class="${cls||''}" src="${s}" alt="" data-e="${e}">`:`<span class="${cls||''}">${e}</span>`};
+    const N=d.list.length;if(d.k>=N){finish();return}
+    const it=d.list[d.k],talk=(txt,voc,cb)=>{TIMERS.push(setTimeout(()=>{saySeq([voc]);sayIt([txt,it[1]],cb)},700))};
+    if(S.act==='radoc'){
+      const T=[['🩺','מקשיבים ללב'],['🌡️','מודדים חום'],['🩹','שמים פלסטר'],['💊','נותנים תרופה']].slice(0,3),well=d.step>=T.length;
+      shell(`<div class="card stage ra"><p class="jmsg">${well?`ה${it[0]} הבריא! עכשיו אומרים מה הרופאה עשתה 🎉`:`ה${it[0]} חולה 🤒 עוזרים לרופאה: לוחצים על הכלי הבא`}</p><div class="progress">${d.k+1} / ${N}</div>
+        <div class="r2scene doc"><div class="r2doc">${pic('👩‍⚕️','r2big')}<b>הרופאה</b></div><div class="r2pat ${well?'well':'sick'}">${pic(it[1],'r2big')}<span class="r2badge">${well?'💖':'🤒'}</span><b>ה${it[0]}</b></div></div>
+        <div class="r2tools">${T.map((t,i)=>`<button class="r2tool ${i<d.step?'done':i===d.step?'next':''}" data-i="${i}" type="button" ${i!==d.step||well?'disabled':''}><span>${t[0]}</span><small>${t[1]}</small></button>`).join('')}</div></div>`);
+      app.querySelectorAll('.r2tool:not([disabled])').forEach(b=>b.onclick=()=>{SFX.good();d.step++;render();
+        if(d.step>=T.length){SFX.fanfare&&SFX.fanfare();talk('הרופאה מרפאה את ה'+it[0],'הָרוֹפְאָה מְרַפְּאָה אֶת '+it[2],()=>{d.k++;d.step=0;render()})}});
+      return}
+    if(S.act==='rarak'){
+      shell(`<div class="card stage ra"><p class="jmsg">${d.fed?'יאמי! 😋':'הדובי בררן! הוא אוכל רק מה שבבועה. נותנים לו את האוכל הנכון 🧸'}</p><div class="progress">${d.k+1} / ${N}</div>
+        <div class="r2scene rak"><div class="r2bear ${d.fed?'yum':''}"><div class="r2bub">${pic(it[1])}</div>${pic('🧸','r2big')}</div></div>
+        <div class="r2tray">${d.tray.map((o,j)=>`<button class="r2item" data-j="${j}" type="button" ${d.fed?'disabled':''}>${pic(o[1])}<small>${o[0]}</small></button>`).join('')}</div></div>`);
+      app.querySelectorAll('.r2item:not([disabled])').forEach(b=>b.onclick=()=>{const o=d.tray[+b.dataset.j];if(o!==it){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        SFX.good();d.fed=true;render();talk('הדובי אוכל רק '+it[0],'הַדֻּבִּי אוֹכֵל רַק '+it[2],()=>{d.k++;d.fed=false;d.tray=RA2_TRAY(d,RA2_FOOD);render()})});
+      return}
+    if(S.act==='ramoto'){
+      const gone=d.k>=N-1&&d.gave;
+      shell(`<div class="card stage ra"><p class="jmsg">${d.gave?'מעולה! 🏍️':'האופנוע צריך משהו! מה הוא צריך? מביאים לו את מה שבבועה'}</p><div class="progress">${d.k+1} / ${N}</div>
+        <div class="r2scene moto" style="background-image:url(scn/city.jpg)"><div class="r2moto ${gone?'go':''}"><div class="r2bub">${pic(it[1])}</div>${pic('🏍️','r2big')}</div><div class="r2have">${d.have.map(o=>pic(o[1])).join('')}</div></div>
+        <div class="r2tray">${d.tray.map((o,j)=>`<button class="r2item" data-j="${j}" type="button" ${d.gave?'disabled':''}>${pic(o[1])}<small>${o[0]}</small></button>`).join('')}</div></div>`);
+      app.querySelectorAll('.r2item:not([disabled])').forEach(b=>b.onclick=()=>{const o=d.tray[+b.dataset.j];if(o!==it){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        SFX.good();d.gave=true;d.have.push(it);render();talk('האופנוע צריך '+it[0],'הָאוֹפַנּוֹעַ צָרִיךְ '+it[2],()=>{if(d.k>=N-1){SFX.fanfare&&SFX.fanfare();TIMERS.push(setTimeout(()=>{d.k++;render()},1800));return}d.k++;d.gave=false;d.tray=RA2_TRAY(d,RA2_MOTO);render()})});
+      return}
+    /* razhir */
+    shell(`<div class="card stage ra"><p class="jmsg">${d.warned?'כל הכבוד, שמרת עליו! 🛡️':'הילד הולך בשביל... רואים משהו מסוכן? לוחצים עליו ואומרים "זהירות!" ⚠️'}</p><div class="progress">${d.k+1} / ${N}</div>
+      <div class="r2scene zh" style="background-image:url(scn/torch-park.jpg)"><div class="r2walker ${d.warned?'stop':'walk'}">${pic(window.RA_IMG&&RA_IMG.k9?'k9':'🚶','r2kid')}</div>
+        <button class="r2haz" type="button" ${d.warned?'disabled':''}>${pic(it[1],'r2big')}</button></div></div>`);
+    {const kid=app.querySelector('.r2walker img[data-e="k9"]');if(kid&&RA_IMG.k9)kid.src=RA_IMG.k9}
+    const hz=app.querySelector('.r2haz');if(hz&&!d.warned)hz.onclick=()=>{SFX.good();d.warned=true;render();talk('זהירות, '+it[0]+'!','זְהִירוּת, '+it[2]+'!',()=>{d.k++;d.warned=false;render()})};
+    return;
+  }
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
     /* vowels A / E with hand signs: A = the hand raised flat like a stop sign, E = the hand like a small upside-down bowl.
        Two activities: "שומעים ומראים" (hear a syllable, tap the hand that matches) and
