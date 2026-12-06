@@ -3228,7 +3228,7 @@ function renderAct(){
         <div class="r2scene rak"><div class="r2bear ${d.fed?'yum':''}"><div class="r2bub">${pic(it[1])}</div>${pic('🧸','r2big')}</div></div>
         <div class="r2tray">${d.tray.map((o,j)=>`<button class="r2item" data-j="${j}" type="button" ${d.fed?'disabled':''}>${pic(o[1])}<small>${o[0]}</small></button>`).join('')}</div></div>`);
       app.querySelectorAll('.r2item:not([disabled])').forEach(b=>b.onclick=()=>{const o=d.tray[+b.dataset.j];if(o!==it){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
-        SFX.good();d.fed=true;render();talk('הדובי אוכל רק '+it[0],'הַדֻּבִּי אוֹכֵל רַק '+it[2],()=>{d.k++;d.fed=false;d.tray=RA2_TRAY(d,RA2_FOOD);render()})});
+        SFX.good();d.fed=true;render();talk('הדובי אוכל רק '+it[0],'הדובי אוכל רק '+it[0],()=>{d.k++;d.fed=false;d.tray=RA2_TRAY(d,RA2_FOOD);render()})});
       return}
     if(S.act==='ramoto'){
       const gone=d.k>=N-1&&d.gave;
