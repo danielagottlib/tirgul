@@ -1553,6 +1553,11 @@ body{background:#5E8F55}
 .rccop.alert{animation:jwJump .4s ease-in-out 4 alternate}
 .rcrun{position:absolute;top:var(--y);left:105%;width:min(150px,19vh);padding:0;border:0;background:none;cursor:pointer;z-index:2;animation:rcRun var(--dur) linear infinite;touch-action:none}
 .rcrun:hover{animation-play-state:paused}
+.actlist{display:flex;flex-direction:column;gap:8px}.actrow{border:2px solid var(--line,#e6dcc8);border-radius:14px;background:#fff;padding:8px 12px}.actrow.old{border-color:#F6B21E;background:#FFFBEE}.actrow.open{border-color:#22A86A}
+.acthead{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%}.acthead b{font-size:19px;min-width:110px}.actwhen{font-size:15px}.actnums{font-size:14px;color:#666}
+.actstrip{display:flex;flex-direction:row-reverse;gap:3px}.actstrip i{width:14px;height:14px;border-radius:3px;background:#EEF0F2;display:block}.actstrip i.l1{background:#B9E6C9}.actstrip i.l2{background:#5CC48A}.actstrip i.l3{background:#1E8E52}
+.actgames{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.actchip{background:#EAF4FF;border-radius:999px;padding:2px 10px;font-size:14px}
+.actmore{margin-top:8px;overflow-x:auto}.acttab{border-collapse:collapse;font-size:14px;width:100%}.acttab td{padding:3px 8px;border-top:1px solid #0001;white-space:nowrap}
 .ascgame{display:flex;gap:14px;width:100%;align-items:stretch}
 .ascgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .asccard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:18px;border:3px solid #e6dcc8;background:#fff;cursor:pointer;box-shadow:0 4px 0 #e6dcc8;font:inherit;transition:transform .15s}
@@ -4679,10 +4684,44 @@ function describe(bits,code){
   const mg=code?myAssigned(code).map(g=>g.name):[];
   return [bits&ADULTBIT?'🧑 טיפול מבוגרים':'',t,v.length?'קולי/בלתי קולי: '+v.join(', ')+' ('+(vs>=6?'הכל פתוח':'עד '+VSTEPS[vs-1])+')':'',l.length?'שפה: '+l.join(', '):'',mg.length?'משחקים אישיים: '+mg.join(', '):''].filter(Boolean).join(' · ');
 }const SITE_URL='https://danielagottlib.github.io/tirgul/';
+/* ---------- "מי תרגל ומתי" (therapist screen) ----------
+   The site reads a names-free copy of the practice log (codes, times, games) that Daniela published from her sheet.
+   Names never leave her device: here, on her own computer, each code is matched to the name in her saved list. */
+const ACT_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vR-8FBnvQ6zMDw6WZ5SlLcnU0AHD_vMGmiWQUSVZgRys7pOSFhDwmfmz3UwRxZqXlEOq90hrSfQ9N18/pub?gid=1058816739&single=true&output=csv';
+function actParseCsv(txt){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))rows.push(row);row=[]}else f+=ch}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+function actDate(s){const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null}
+const actDay=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function actWhen(d){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5),hm=d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  return dd===0?'היום '+hm:dd===-1?'אתמול '+hm:dd>-7?'לפני '+(-dd)+' ימים':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}
+async function loadActivity(force){const box=document.getElementById('actBody');if(!box)return;
+  if(!ACT_CSV||ACT_CSV.indexOf('http')!==0){box.innerHTML='<p class="muted">עוד לא חובר גיליון הפעילות.</p>';return}
+  box.innerHTML='<p class="muted">טוען את הפעילות... ⏳</p>';
+  let rows;try{const r=await fetch(ACT_CSV+(ACT_CSV.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});rows=actParseCsv(await r.text())}catch(e){box.innerHTML='<p class="err">לא הצלחתי לטעון את הפעילות. בדקי חיבור לאינטרנט ולחצי רענון.</p>';return}
+  /* who: every named, not-blocked patient in this device's list (newest code only) */
+  const pats=[],byCode={};savedList().forEach(r=>{if(!r.n||isBlocked(r.c))return;const c=fmtCode(replacedBy(r.c)||r.c);if(byCode[c])return;const p={name:r.n,code:c,ev:[]};byCode[c]=p;pats.push(p)});
+  rows.slice(1).forEach(x=>{const d=actDate(x[0]);if(!d||!x[1])return;const c=fmtCode(replacedBy(x[1])||x[1]),p=byCode[c];if(!p)return;p.ev.push({d,ev:x[2]||'',game:x[3]||'',stars:x[4]||'',target:x[5]||''})});
+  const now=new Date(),days=[...Array(14)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-13+i);return d});
+  pats.forEach(p=>{p.ev.sort((a,b)=>b.d-a.d);p.last=p.ev[0]?p.ev[0].d:null;const per={};p.ev.forEach(e=>{const k=actDay(e.d);per[k]=(per[k]||0)+1});p.per=per;
+    p.days14=days.filter(d=>per[actDay(d)]).length;const g={};p.ev.forEach(e=>{if(e.game&&(e.ev==='התחלת משחק'||e.ev==='סיום משחק'))g[e.game]=(g[e.game]||0)+(e.ev==='התחלת משחק'?1:0)+(e.ev==='סיום משחק'&&!p.ev.some(s=>s.ev==='התחלת משחק'&&s.game===e.game)?1:0)});
+    p.games=Object.entries(g).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const tot=p.ev.find(e=>e.ev==='כניסה'&&e.stars!=='')||p.ev.find(e=>e.ev==='סיכום עד היום');p.stars=tot?+tot.stars||0:p.ev.filter(e=>e.ev==='סיום משחק').reduce((a,e)=>a+(+e.stars||0),0)});
+  pats.sort((a,b)=>(b.last||0)-(a.last||0));
+  const act=pats.filter(p=>p.last),none=pats.filter(p=>!p.last);
+  const strip=p=>'<div class="actstrip" aria-hidden="true">'+days.map(d=>{const n=p.per[actDay(d)]||0;return `<i class="${n?(n>6?'l3':n>2?'l2':'l1'):''}" title="${d.toLocaleDateString('he-IL')}: ${n?n+' פעולות':'לא נכנס'}"></i>`}).join('')+'</div>';
+  const old=p=>p.last&&(now-p.last)>7*864e5;
+  box.innerHTML=(act.length?`<div class="actlist">${act.map((p,i)=>`<div class="actrow ${old(p)?'old':''}" data-i="${i}"><button class="acthead" type="button"><b>${esc(p.name)}</b><span class="actwhen">${old(p)?'⚠️ ':''}כניסה אחרונה: ${actWhen(p.last)}</span>${strip(p)}<span class="actnums">${p.days14} ימי תרגול ב-14 יום · ⭐ ${p.stars}</span></button>
+      <div class="actgames">${p.games.slice(0,8).map(([g,n])=>`<span class="actchip">${esc(g)}${n>1?' ×'+n:''}</span>`).join('')||'<span class="muted">עוד לא שיחק במשחקים</span>'}</div>
+      <div class="actmore" hidden><table class="acttab">${p.ev.slice(0,25).map(e=>`<tr><td>${e.d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} ${e.d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(e.ev)}</td><td>${esc(e.game)}</td><td>${esc(e.target)}</td><td>${e.ev==='סיום משחק'&&e.stars?'⭐ '+esc(e.stars):''}</td></tr>`).join('')}</table></div></div>`).join('')}</div>`:'<p class="muted">עוד אין פעילות של מטופלים.</p>')
+    +(none.length?`<p class="muted" style="margin-top:10px">עוד לא נכנסו: ${none.map(p=>esc(p.name)).join(', ')}</p>`:'')
+    +'<p class="muted" style="font-size:13px">הפעילות מתעדכנת כמה דקות אחרי שהילד מתרגל. השמות מופיעים רק במכשיר שלך.</p>';
+  box.querySelectorAll('.actrow').forEach(r=>{r.querySelector('.acthead').onclick=()=>{const m=r.querySelector('.actmore');m.hidden=!m.hidden;r.classList.toggle('open',!m.hidden)}})}
 function renderTherapist(){
-  tidySavedList();const list=savedList();const link=store.get('th-link')||'';
+  tidySavedList();const list=savedList();setTimeout(()=>loadActivity(),0);const link=store.get('th-link')||'';
   app.innerHTML=`<div class="brand small"><img class="logo" src="${LOGO}" alt="דניאלה גוטליב, קלינאית תקשורת M.A."></div><div class="top"><h1>מסך המטפלת</h1></div>
   <p class="muted">כאן יוצרים קוד אישי לכל מטופל. הקוד פותח לו רק את המטרות שסימנת. מסך זה לא מופיע אצל הילדים. שמרי את הכתובת שלו במועדפים.</p>
+  <div class="card form" id="actCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">📊 מי תרגל ומתי</h2><button class="ghost" type="button" onclick="loadActivity(true)">🔄 רענון</button></div><p class="muted" style="font-size:14px;margin:4px 0 8px">לוחצים על שם כדי לראות את כל הכניסות והמשחקים. כל ריבוע = יום (14 הימים האחרונים, היום משמאל); ריבוע צבוע = נכנס לתרגל.</p><div id="actBody"></div></div>
   <div class="card"><form id="tf" class="form">
     <fieldset><legend>סוג הטיפול</legend><div class="checks"><label><input type="radio" name="who" value="kid" checked> 🧒 טיפול ילדים</label><label><input type="radio" name="who" value="adult"> 🧑 טיפול מבוגרים</label></div>
       <p class="muted" style="font-size:14px;margin:4px 0 0">במבוגרים: בלי מסך פתיחה ושם, בלי כוכבים, יעד יומי ומדבקות, וההודעה נכתבת למטופל עצמו.</p></fieldset>
