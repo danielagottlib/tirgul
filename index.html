@@ -2608,6 +2608,8 @@ const posOr=l=>{const f=byPos(l);return f.length>=3?f:shuffle(soundWords())};
 function byPos(list,key){const k=key==null?0:key;return list.filter(x=>okPos(Array.isArray(x)?x[k]:x))}
 function stageItems(st,act){
   const s=SOUNDS[S.sound];
+  /* vowels A / E with hand signs: only the raw vowel, A then E in turn */
+  if(st==='vowel'){const A=['A','✋','vowel','a'],E=['E','🫳','vowel','e'];return Array.from({length:20},(x,i)=>i%2?E.slice():A.slice())}
   if(st==='mix'){const X=s.w.x||[],has1=t=>t.split(' ').some(w=>X.some(x=>w===x[0]||w.slice(1)===x[0]||w.slice(2)===x[0]));return shuffle([...X,...[...(s.short||[]),...(s.long||[])].filter(x=>has1(x[0]))])}
   if(st==='ra')return shuffle(RA_OBJ.flatMap(o=>[[RA_SAY.see(o)[0],o[1]],[RA_SAY.saw(o)[0],o[1]],[RA_SAY.want(o,0)[0],o[1]]]));
   if(st==='shs')return shuffle(ROCKET.flatMap(r=>[[r[0],r[4]+r[5]],[r[2],r[4]+r[5]]]));
@@ -2895,6 +2897,7 @@ function recOverlay(label,done,opts){
 /* ---------- "say it" pop-up ---------- */
 function letters(){return (S.stage&&S.sound!==null&&!['pair','vocab'].includes(S.stage)&&S.stage!=='syl'&&SOUNDS[S.sound])?SOUNDS[S.sound].hl:''}
 function itemHtml(it,big){
+  if(it[2]==='vowel'){const H=window.VOWEL_IMG||{};return `<div class="vhsay">${H[it[3]]?`<img src="${H[it[3]]}" alt="">`:`<span class="vhe">${it[1]}</span>`}<div class="vhsyl">${it[0]}</div></div>${big?`<p class="cline">${it[3]==='a'?'היד מורמת כמו תמרור עצור – אומרים A':'היד כמו קערה קטנה הפוכה – אומרים E'}</p>`:''}`}
   if(it[2]==='syl')return `<div class="creature"><div class="cpic" style="font-size:${big?110:64}px">${crit(it[1],big?150:84)}</div><div class="sbub">${it[0]}!</div></div>${big?`<p class="cline">${it[3]} ${it[4]?'אומרת':'אומר'}: <b>${it[0]}</b></p>`:''}`;const L=letters();const t=S.stage==='shs'?rhl(it[0]):L?hl(it[0],L):it[0];const isSent=it[0].includes(' ')&&S.stage!=='syl';
   return `${it[1]?`<div class="pic" style="font-size:${big?110:56}px">${it[1]}</div>`:''}<div class="${isSent?'sentence':'word'}" ${!it[1]?'style="font-size:60px;color:var(--coral)"':''}>${t}</div>`}
 function sayIt(it,onDone){
@@ -3172,7 +3175,7 @@ function startAct(act,from){
   if(act==='story'){d.round=0;d.trio=null;d.count=0}
   if(act==='mine'){d.game=myGames().find(g=>g.id===S.mg)||myGames()[0];d.items=shuffle(d.game.items.slice()).slice(0,d.game.rounds||99);d.k=0;d.n=0;d.done=[];d.phase='play';S.gkey='mine|'+d.game.id;
     if(d.game.kind==='come'){d.items=d.game.items.slice();d.done=[];d.cur=null}
-    if(d.game.kind==='vowelhand'){d.mode=null;d.k=0;d.q=null;loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d)render()})}
+    if(d.game.kind==='vowelhand'){loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d)render()})}
     if(d.game.kind==='sylspeech'){d.k=0;d.said=false;loadScriptOnce('syl.js?v=1',()=>{if(S.data===d)render()})}
     if(d.game.kind==='dadult'){d.step=null;d.k=0;loadScriptOnce('dadult.js?v=1',()=>{if(S.data===d)render()});loadScriptOnce('tts-dad.js?v=1',()=>{})}
     if(d.game.kind==='space'){const ks=Object.keys(SPACE_REL),objs=d.game.items;d.qs=shuffle([...ks,...ks].map((r,i)=>({r,o:objs[(i*3+Math.floor(Math.random()*objs.length))%objs.length]}))).slice(0,d.game.rounds||8);d.k=0;d.placed=false;d.first=-1}}
@@ -3247,38 +3250,17 @@ function renderAct(){
     return;
   }
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    /* vowels A / E with hand signs: A = the hand raised flat like a stop sign, E = the hand like a small upside-down bowl.
-       Two activities: "שומעים ומראים" (hear a syllable, tap the hand that matches) and
-       "רואים ואומרים" (see the hand and the syllable, say it, the recording plays back) */
+    /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
+       upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
-    const VN={a:'A – יד עצור',e:'E – קערה הפוכה'},N=10;
-    if(!d.mode){shell(`<div class="card stage vh"><h2>${esc(d.game.name)}</h2>
-      <div class="vhpair"><div class="vhcard">${hand('a')}<b>A · אָ</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E · אֶ</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
-      <div class="row"><button class="btn sun" id="vhL" type="button">👂 שומעים ומראים</button><button class="btn leaf" id="vhS" type="button">🗣️ רואים ואומרים</button></div></div>`);
-      document.getElementById('vhL').onclick=()=>{d.mode='listen';d.k=0;d.q=null;render()};document.getElementById('vhS').onclick=()=>{d.mode='say';d.k=0;d.q=null;d.said=false;render()};return}
-    if(d.k>=N){finish();return}
-    if(!d.q){const it=pick(VOWEL_SYL,1)[0];d.q={v:Math.random()<.5?'a':'e',c:it};d.said=false;d.tries=0}
-    const q=d.q,syl=q.c[q.v==='a'?1:2],play=()=>saySyl(syl);
-    if(d.mode==='listen'){
-      shell(`<div class="card stage vh"><p class="jmsg">מקשיבים: איזו תנועה שמעתם? מראים עם היד ולוחצים על היד הנכונה 👂</p><div class="progress">${d.k+1} / ${N}</div>
-        <button class="btn sun vhplay" id="vhP" type="button">🔊 שוב</button>
-        <div class="vhpair">${['a','e'].map(v=>`<button class="vhcard vhbtn" data-v="${v}" type="button">${hand(v)}<b>${VN[v]}</b></button>`).join('')}</div></div>`);
-      document.getElementById('vhP').onclick=play;
-      app.querySelectorAll('.vhbtn').forEach(b=>b.onclick=()=>{if(S.overlay)return;if(b.dataset.v===q.v){SFX.good();addStar();b.classList.add('ok');app.querySelector('.jmsg').textContent='נכון! זה '+syl+' 🎉';TIMERS.push(setTimeout(()=>{d.k++;d.q=null;render()},1300))}
-        else{SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');TIMERS.push(setTimeout(play,500))}});
-      TIMERS.push(setTimeout(play,500));return}
-    /* say */
-    shell(`<div class="card stage vh"><p class="jmsg">מראים את היד ואומרים את ההברה 🗣️</p><div class="progress">${d.k+1} / ${N}</div>
-      <div class="vhsay">${hand(q.v)}<div class="vhsyl">${syl}</div></div>
-      <div class="row"><button class="btn ghost" id="vhP" type="button">🔊 איך אומרים</button></div><div id="vhrec"></div>
-      ${d.said?'<div class="row"><button class="btn sun" id="vhN" type="button">הבא ←</button></div>':''}</div>`);
-    document.getElementById('vhP').onclick=play;
-    const nx=document.getElementById('vhN');if(nx)nx.onclick=()=>{d.k++;d.q=null;render()};
-    if(!d.said){const host=document.getElementById('vhrec'),ok=()=>{d.said=true;addStar();render()};
-      if(REC.state==='no'){host.innerHTML='<button class="btn leaf" id="vhok" type="button">✓ אמרתי</button>';host.querySelector('#vhok').onclick=ok}else recStep(host,ok)}
+    const FUN=[['balloon','🎈','מפוצצים בלונים'],['bubbles','🫧','מפוצצים בועות'],['puzzle','🧩','פאזל'],['treasure','💎','מחפשים מטמון'],['fishing','🎣','דייגים'],['kite','🪁','מעיפים עפיפון'],['wheel','🎡','גלגל המזל'],['tower','🏰','בונים טירה']];
+    shell(`<div class="card stage vh"><h2>${esc(d.game.name)}</h2>
+      <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
+      <p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
+      <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
+    app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';startAct(b.dataset.fun,'mine')});
     return;
-  }
-  if(S.act==='mine'&&d.game.kind==='sylspeech'){
+  }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
        🔊 plays the sentence; "בקצב" lights the circles one by one with a soft beat; the patient records himself and can download it */
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
