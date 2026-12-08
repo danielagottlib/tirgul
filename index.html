@@ -1667,7 +1667,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=10"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=11"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -2609,6 +2609,7 @@ function byPos(list,key){const k=key==null?0:key;return list.filter(x=>okPos(Arr
 function stageItems(st,act){
   const s=SOUNDS[S.sound];
   /* vowels A / E with hand signs: only the raw vowel, A then E in turn */
+  if(st==='yr')return shuffle(YR_SENT.map(x=>x.slice()));
   if(st==='vowel'){const A=['A','✋','vowel','a'],E=['E','🫳','vowel','e'];return Array.from({length:20},(x,i)=>i%2?E.slice():A.slice())}
   if(st==='mix'){const X=s.w.x||[],has1=t=>t.split(' ').some(w=>X.some(x=>w===x[0]||w.slice(1)===x[0]||w.slice(2)===x[0]));return shuffle([...X,...[...(s.short||[]),...(s.long||[])].filter(x=>has1(x[0]))])}
   if(st==='ra')return shuffle(RA_OBJ.flatMap(o=>[[RA_SAY.see(o)[0],o[1]],[RA_SAY.saw(o)[0],o[1]],[RA_SAY.want(o,0)[0],o[1]]]));
@@ -2775,6 +2776,11 @@ const RA2_FOOD=[['גזר','🥕','גֶּזֶר'],['תפוח','🍎','תַּפּ�
 const RA2_MOTO=[['דלק','⛽','דֶּלֶק'],['גלגל','🛞','גַּלְגַּל'],['קסדה','⛑️','קַסְדָּה'],['מפתח','🔑','מַפְתֵּחַ'],['פנס','🔦','פָּנָס'],['שמן','🛢️','שֶׁמֶן'],['מראה','🪞','מַרְאָה']];
 const RA2_HAZ=[['בור','🕳️','בּוֹר'],['רכבת','🚂','רַכֶּבֶת'],['מכונית','🚗','מְכוֹנִית'],['כלב','🐕','כֶּלֶב'],['אבן','🪨','אֶבֶן'],['אש','🔥','אֵשׁ'],['נחש','🐍','נָחָשׁ'],['דבורה','🐝','דְּבוֹרָה'],['שלולית','💧','שְׁלוּלִית']];
 const RA2_TRAY=(d,pool)=>{const it=d.list[d.k];if(!it)return [];return shuffle([it,...shuffle(pool.filter(x=>x!==it)).slice(0,3)])};
+/* "י+ר" personal game: simple, repeated sentences with ירוק, יורה, יריתי, ירושלים */
+const YR_SENT=[['העץ ירוק','🌳'],['העלה ירוק','🍃'],['המלפפון ירוק','🥒'],['הצב ירוק','🐢'],['הכובע ירוק','🧢'],['הדשא ירוק','🌱'],
+  ['אני יורה חץ','🏹'],['אני יורה כדור','⚽'],['אני יורה לסל','🏀'],['אני יורה מים','💦'],['היורה יורד','🌧️'],
+  ['יריתי חץ','🏹'],['יריתי כדור','⚽'],['יריתי לסל','🏀'],['יריתי מים','💦'],
+  ['אני נוסע לירושלים באוטו','🚗'],['אני נוסע לירושלים באוטובוס','🚌'],['אני נוסע לירושלים ברכבת','🚆'],['אני נוסע לירושלים במונית','🚕'],['אני נוסע לירושלים באופניים','🚲']];
 const COLOR_FRAME={r:'אני רוצה לצבוע בצבע ',ts:'אני רוצה לצבוע בצבע ',sh:'עכשיו יש משהו שהוא ',l:'עכשיו לוקחים צבע ',s:'עכשיו מוסיפים צבע ',k:'קדימה, צובעים בצבע ',g:'גם פה צובעים בצבע ',z:'זה יהיה בצבע '};
 function gamesFor(st){
   if(st==='shs')return ['shmin','journey','rocket','shop2','balloon','wheel'];
@@ -2880,6 +2886,10 @@ function srListen(onLive,onDone){const SR=window.SpeechRecognition||window.webki
     host.innerHTML=`<div class="recbox"><div class="recdot">🔊 שומעים את עצמנו...</div><div class="ears">👂</div></div>`;
     await sleep(250);if(!alive())return;
     await REC.play(blob);if(!alive())return;
+    /* "תרגול ש" (personal game): after hearing themselves the child can save the recording to the computer */
+    if(S.recDl&&blob){host.innerHTML=`<div class="recbox"><div class="row" style="justify-content:center"><button class="btn ghost" id="recDl" type="button">💾 הורדת ההקלטה</button><button class="btn sun" id="recNext" type="button">ממשיכים ←</button></div></div>`;
+      host.querySelector('#recDl').onclick=()=>{try{const ext=/mp4|m4a|aac/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm',nm=('הקלטה - תרגול ש - '+new Date().toLocaleString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.blip()}catch(e){}};
+      host.querySelector('#recNext').onclick=()=>done();return}
     done()};
   /* the child starts the recording; stopping, playback and returning to the game are automatic */
   REC.granted().then(g=>{if(!alive())return;
@@ -3098,7 +3108,7 @@ function soundWords(){const s=SOUNDS[S.sound],ex=excluded();
   return w}
 const allVocab=()=>CATS.flatMap(c=>c.i);
 function startAct(act,from){
-  clearTimers();
+  clearTimers();if(from!=='mine')S.recDl=false;
   let d={from,act,i:0,st0:S.stars};S.ctx=ctxKey(act,from);S.gkey=S.ctx+'|'+act;
   const items=()=>stageItems(S.stage,act);
   if(act==='balloon'){d.items=items();d.k=0;d.count=0;d.goal=Math.min(10,d.items.length)}
@@ -3249,6 +3259,24 @@ function renderAct(){
     const hz=app.querySelector('.r2haz');if(hz&&!d.warned)hz.onclick=()=>{SFX.good();d.warned=true;render();talk('זהירות, '+it[0]+'!','זְהִירוּת, '+it[2]+'!',()=>{d.k++;d.warned=false;render()})};
     return;
   }
+  if(S.act==='mine'&&d.game.kind==='yrwords'){
+    /* "י+ר": the child picks a fun game; every turn is a short sentence with ירוק / יורה / יריתי / ירושלים */
+    const FUN=[['balloon','🎈','מפוצצים בלונים'],['bubbles','🫧','מפוצצים בועות'],['puzzle','🧩','פאזל'],['treasure','💎','מחפשים מטמון'],['fishing','🎣','דייגים'],['kite','🪁','מעיפים עפיפון'],['wheel','🎡','גלגל המזל'],['tower','🏰','בונים טירה']];
+    shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">ירוק · יורה · יריתי · ירושלים – בוחרים משחק, ובכל תור אומרים משפט קצר 🎉</p>
+      <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
+    app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.sound=SOUNDS.findIndex(s=>s.id==='r');S.stage='yr';S.recDl=false;startAct(b.dataset.fun,'mine')});
+    return;
+  }
+  if(S.act==='mine'&&d.game.kind==='shpractice'){
+    /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
+       every recording can be downloaded to the computer */
+    const si=SOUNDS.findIndex(s=>s.id==='sh'),LV=[['long','משפטים ארוכים'],['story','מתארים ומספרים']];
+    const tiles=st=>{const keep=S.sound;S.sound=si;const gs=gamesFor(st);S.sound=keep;return gs.map(g=>{const G=GAMES[g]||['🎮',g,''];return `<button class="tile" data-g="${g}" data-st="${st}" type="button"><span class="big">${G[0]}</span>${esc(G[1])}<span class="sub">${esc(G[2]||'')}</span></button>`}).join('')};
+    shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">בכל משחק, אחרי ההקלטה אפשר ללחוץ "💾 הורדת ההקלטה" ולשמור אותה במחשב.</p>
+      ${LV.map(l=>`<h3 style="margin:14px 0 6px">${l[1]}</h3><div class="grid">${tiles(l[0])}</div>`).join('')}</div>`);
+    app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sound=si;S.stage=b.dataset.st;S.recDl=true;startAct(b.dataset.g,'mine')});
+    return;
+  }
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
@@ -3258,7 +3286,7 @@ function renderAct(){
       <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
       <p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
       <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
-    app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';startAct(b.dataset.fun,'mine')});
+    app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';S.recDl=false;startAct(b.dataset.fun,'mine')});
     return;
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
