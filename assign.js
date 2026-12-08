@@ -22,5 +22,8 @@ window.MY_ASSIGN={
  "WZWJ-QUBE-UM": [
   "d-adult",
   "syl-speech"
+ ],
+ "22XD-8WDE-SV": [
+  "sh-practice"
  ]
 };
