@@ -2781,6 +2781,8 @@ const YR_SENT=[['העץ ירוק','🌳'],['העלה ירוק','🍃'],['המל�
   ['אני יורה חץ','🏹'],['אני יורה כדור','⚽'],['אני יורה לסל','🏀'],['אני יורה מים','💦'],['היורה יורד','🌧️'],
   ['יריתי חץ','🏹'],['יריתי כדור','⚽'],['יריתי לסל','🏀'],['יריתי מים','💦'],
   ['אני נוסע לירושלים באוטו','🚗'],['אני נוסע לירושלים באוטובוס','🚌'],['אני נוסע לירושלים ברכבת','🚆'],['אני נוסע לירושלים במונית','🚕'],['אני נוסע לירושלים באופניים','🚲']];
+/* numbers 1-30 as counted aloud (feminine counting forms), for the journey game */
+const NUM_F=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה','עשרים','עשרים ואחת','עשרים ושתיים','עשרים ושלוש','עשרים וארבע','עשרים וחמש','עשרים ושש','עשרים ושבע','עשרים ושמונה','עשרים ותשע','שלושים'];
 const COLOR_FRAME={r:'אני רוצה לצבוע בצבע ',ts:'אני רוצה לצבוע בצבע ',sh:'עכשיו יש משהו שהוא ',l:'עכשיו לוקחים צבע ',s:'עכשיו מוסיפים צבע ',k:'קדימה, צובעים בצבע ',g:'גם פה צובעים בצבע ',z:'זה יהיה בצבע '};
 function gamesFor(st){
   if(st==='shs')return ['shmin','journey','rocket','shop2','balloon','wheel'];
@@ -4018,12 +4020,13 @@ function renderAct(){
           ${d.roll&&d.phase!=='roll'?`<div class="jres">יצא <b>${d.roll}</b></div>`:''}</div></div></div>`);
     if(pos>=B)return;
     const land=()=>{d.phase='say';d.cnt=null;render();
-      const n=d.pos,isSh=S.stage==='shs',it=isSh?JNUM[n-1]:d.items[d.k%d.items.length];d.k++;
+      /* ש, long sentences: the sentence tells the roll and the square: "יצא לי שש ועכשיו אני על עשרים וחמש" */
+      const n=d.pos,isSh=S.stage==='shs',shLong=S.stage==='long'&&SOUNDS[S.sound]&&SOUNDS[S.sound].id==='sh',it=isSh?JNUM[n-1]:shLong?['יצא לי '+NUM_F[d.roll]+' ועכשיו אני על '+NUM_F[n],'🎲']:d.items[d.k%d.items.length];d.k++;
       const after=()=>{d.roll=null;
         if(d.pos>=B){d.phase='win';render();return}
         const p=d.pos;if(LAD[p]!=null){d.note='עלינו בסולם! 🪜';SFX.zip();d.pos=LAD[p]}else if(SNK[p]!=null){d.note='אוי, נחש! מחליקים למטה 🐍';SFX.bad();d.pos=SNK[p]}else d.note='';
         d.phase='roll';render()};
-      TIMERS.push(setTimeout(()=>{if(isSh)saySeq([it[2]]);sayIt(it,after)},450))};
+      TIMERS.push(setTimeout(()=>{if(isSh)saySeq([it[2]]);else if(shLong)saySeq([it[0]]);sayIt(it,after)},450))};
     const step=()=>{d.pos++;d.cnt[d.pos]=d.pos-d.from0;SFX.blip();render()};
     const die=document.getElementById('die');
     if(canRoll)die.onclick=()=>{SFX.unlock&&SFX.unlock();
