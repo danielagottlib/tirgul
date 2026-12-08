@@ -1553,6 +1553,18 @@ body{background:#5E8F55}
 .rccop.alert{animation:jwJump .4s ease-in-out 4 alternate}
 .rcrun{position:absolute;top:var(--y);left:105%;width:min(150px,19vh);padding:0;border:0;background:none;cursor:pointer;z-index:2;animation:rcRun var(--dur) linear infinite;touch-action:none}
 .rcrun:hover{animation-play-state:paused}
+.r2scene.jr,.r2scene.yr{display:block;min-height:min(56vh,460px)}
+.r2scene.bk{align-items:flex-end;justify-content:space-around}.bkkid{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;cursor:pointer;position:relative}.bkkid b{background:#fff;border-radius:999px;padding:2px 12px;font-size:20px;margin-top:4px}
+.bkkid img{width:auto;filter:drop-shadow(0 4px 6px #0004)}.bkkid.no{animation:ascNo .4s}.bkhas{position:absolute;bottom:30px;left:-40%}.bkb.sel{border-color:#F08A24;box-shadow:0 0 0 4px #F08A2455}.r2item.empty{visibility:hidden;width:90px}
+.jrbus{position:absolute;bottom:4%;border:0;background:none;padding:0;cursor:pointer;width:min(210px,26vh)}.jrbus img{width:100%;transform:scaleX(-1)}.jrbus span{font-size:min(130px,16vh)}
+.jrbus.wait{right:-2%;animation:ascGlow .9s ease-in-out infinite alternate}.jrbus.drive{right:62%;transition:right 1.8s ease-out}.jrbus.out{right:62%}
+.jrnew{position:absolute;bottom:6%;left:40%;display:flex;flex-direction:column;align-items:center;animation:rkPop .6s ease-out}.jrnew img{height:min(170px,22vh)}.jrnew span{font-size:90px}.jrnew b{background:#fff;border-radius:999px;padding:2px 12px;font-size:20px}
+.jrcrowd{position:absolute;bottom:30%;left:4%;right:4%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.jrp img{height:min(90px,12vh)}.jrp span{font-size:50px}
+.ytg{position:absolute;transform:translate(-50%,-50%);width:min(76px,10vh);height:min(76px,10vh);border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle,#E03131 0 18%,#fff 18% 36%,#E03131 36% 54%,#fff 54% 72%,#E03131 72% 100%);box-shadow:0 4px 10px #0005}
+.ytg.hit{background:none;box-shadow:none}.yboom{font-size:min(60px,8vh)}.ycop{position:absolute;bottom:2%;left:2%}.ycop img{height:min(170px,22vh)}.ycop span{font-size:100px}
+.yshot{position:absolute;width:12px;height:12px;border-radius:50%;background:#333;opacity:0;pointer-events:none}.yshot.go{animation:yshot .42s linear forwards}@keyframes yshot{0%{opacity:1;transform:translate(0,0)}100%{opacity:1;transform:translate(var(--dx),var(--dy))}}
+.r2scene.yk{display:block;min-height:min(56vh,460px)}.ykobj{position:absolute;transform:translate(-50%,-50%);width:min(84px,11vh);height:min(84px,11vh);padding:0;border:0;background:none;cursor:pointer}
+.ykobj img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #0005)}.ykobj span{font-size:min(60px,8vh)}.ykobj.found{border-radius:50%;box-shadow:0 0 0 5px #2FB344,0 0 20px 6px #8CE99A;background:#ffffffaa}.ykobj.no{animation:ascNo .4s}
 .r2scene{position:relative;width:100%;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:space-around;gap:20px;min-height:min(46vh,380px);border-radius:22px;padding:16px;background:linear-gradient(#EAF6FF,#FFF6E6) center/cover no-repeat;border:4px solid #e6dcc8;overflow:hidden}
 .r2big{width:min(170px,22vh);height:min(170px,22vh);object-fit:contain;display:block}span.r2big{font-size:min(130px,17vh);line-height:1;width:auto;height:auto}
 .r2doc,.r2pat{display:flex;flex-direction:column;align-items:center;position:relative}.r2doc b,.r2pat b{font-size:20px;background:#fff;border-radius:999px;padding:2px 14px}
@@ -2692,7 +2704,7 @@ GAMES.rapeek=['🔭','מה הוא רואה?','רואים רק חלק – מנח�
 /* dress-up (ר עם א): [word, picture, niqqud, x%, y%, width% on the figure, body part] */
 const RA_CLOTH=[['כובע','🧢','כּוֹבַע',50,6,64,'h'],['משקפיים','👓','מִשְׁקָפַיִים',50,20,52,'e'],['צעיף','🧣','צָעִיף',50,33,56,'n'],['חולצה','👕','חוּלְצָה',50,45,84,'b'],['מעיל','🧥','מְעִיל',50,47,96,'b'],['כפפות','🧤','כְּפָפוֹת',86,63,26,'g'],['מגפיים','👢','מַגָּפַיִים',50,92,62,'f'],['נעליים','👟','נַעֲלַיִים',50,94,62,'f'],['שמלה','👗','שִׂמְלָה',50,60,92,'b']];
 const RA_NAMEV={'אורי':'אוּרִי לוֹבֵשׁ','ראובן':'רְאוּבֵן לוֹבֵשׁ','רועי':'רוֹעִי לוֹבֵשׁ','אריאל':'אֲרִיאֵל לוֹבֵשׁ','אוריה':'אוּרִיָּה לוֹבֶשֶׁת'};
-GAMES.radoc=['👩‍⚕️','הרופאה מרפאה','כל פעם היא מרפאה חיה אחרת'];GAMES.rarak=['🧸','הדובי אוכל רק...','דובי בררן: רק מה שבבועה'];GAMES.ramoto=['🏍️','האופנוע צריך...','מביאים לאופנוע את מה שהוא צריך'];GAMES.razhir=['⚠️','זהירות!','שומרים על הילד בדרך'];GAMES.radress=['👕','מלבישים את אורי','אורי לובש... אוריה לובשת...'];GAMES.racop=['🚓','השוטר ראה...','תופסים ברחוב ואומרים מה השוטר ראה'];
+GAMES.yrbike=['🚲','אופניים ל...','לכל ילד אופניים בגודל שלו'];GAMES.yrjeru=['🚐','הגיע לירושלים','סבא הגיע לירושלים, רוני הגיע...'];GAMES.yoreh=['🎯','השוטר יורה','יורים במטרות'];GAMES.yarok=['🟢','מוצאים ירוק','דשא ירוק, צפרדע ירוקה...'];GAMES.radoc=['👩‍⚕️','הרופאה מרפאה','כל פעם היא מרפאה חיה אחרת'];GAMES.rarak=['🧸','הדובי אוכל רק...','דובי בררן: רק מה שבבועה'];GAMES.ramoto=['🏍️','האופנוע צריך...','מביאים לאופנוע את מה שהוא צריך'];GAMES.razhir=['⚠️','זהירות!','שומרים על הילד בדרך'];GAMES.radress=['👕','מלבישים את אורי','אורי לובש... אוריה לובשת...'];GAMES.racop=['🚓','השוטר ראה...','תופסים ברחוב ואומרים מה השוטר ראה'];
 /* dress-up: the clothes are put on in this order (each step has its own picture of the child wearing them) */
 /* shoes and boots are 'נועל', glasses are 'מרכיב' (4th field); everything else 'לובש' */
 const RA_VERB={l:['לובש','לובשת','לוֹבֵשׁ','לוֹבֶשֶׁת'],n:['נועל','נועלת','נוֹעֵל','נוֹעֶלֶת'],r:['מרכיב','מרכיבה','מַרְכִּיב','מַרְכִּיבָה']};
@@ -2783,6 +2795,13 @@ const YR_SENT=[['העץ ירוק','🌳'],['העלה ירוק','🍃'],['המל�
   ['אני נוסע לירושלים באוטו','🚗'],['אני נוסע לירושלים באוטובוס','🚌'],['אני נוסע לירושלים ברכבת','🚆'],['אני נוסע לירושלים במונית','🚕'],['אני נוסע לירושלים באופניים','🚲']];
 /* numbers 1-30 as counted aloud (feminine counting forms), for the journey game */
 const NUM_F=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה','עשרים','עשרים ואחת','עשרים ושתיים','עשרים ושלוש','עשרים וארבע','עשרים וחמש','עשרים ושש','עשרים ושבע','עשרים ושמונה','עשרים ותשע','שלושים'];
+/* "ירוק" game: green things [word, picture, feminine] and things that are not green */
+/* "הגיע לירושלים": [name, feminine, key of the picture in jeru-img.js, emoji when no picture] */
+const JERU_PEOPLE=[{n:'סבא',f:0,k:'p1',e:'👴'},{n:'סבתא',f:1,k:'p2',e:'👵'},{n:'הדודה',f:1,k:'p3',e:'👩'},{n:'הדוד',f:0,k:'p4',e:'👨'},{n:'אבא',f:0,k:'p5',e:'👨'},{n:'אמא',f:1,k:'p6',e:'👩'},{n:'רוני',f:0,k:'p7',e:'👦'},{n:'רותי',f:1,k:'p8',e:'👧'},{n:'התינוק',f:0,k:'p9',e:'👶'},{n:'רפאל',f:0,k:'p10',e:'🧑'}];
+/* "אופניים ל...": children's names with ר (f = girl) */
+const BIKE_KIDS=[{n:'רוני',f:0},{n:'שירה',f:1},{n:'ירוחם',f:0},{n:'ישראל',f:0},{n:'רותי',f:1},{n:'אריאל',f:0},{n:'מרים',f:1},{n:'עמרי',f:0},{n:'נורית',f:1},{n:'ירדנה',f:1},{n:'רפאל',f:0},{n:'רבקה',f:1}];
+const YK_GREEN=[['צפרדע','🐸',1],['צב','🐢',0],['עלה','🍃',0],['תפוח','🍏',0],['מלפפון','🥒',0],['קקטוס','🌵',0],['זחל','🐛',0],['ברוקולי','🥦',0],['אגס','🍐',0],['חסה','🥬',1],['דינוזאור','🦖',0],['לטאה','🦎',1],['עץ','🌲',0]];
+const YK_OTHER=[['תפוח','🍎'],['בננה','🍌'],['כדור','⚽'],['בלון','🎈'],['מכונית','🚗'],['דג','🐟'],['תות','🍓'],['פרח','🌻'],['פרפר','🦋'],['כלב','🐕'],['דובי','🧸']];
 const COLOR_FRAME={r:'אני רוצה לצבוע בצבע ',ts:'אני רוצה לצבוע בצבע ',sh:'עכשיו יש משהו שהוא ',l:'עכשיו לוקחים צבע ',s:'עכשיו מוסיפים צבע ',k:'קדימה, צובעים בצבע ',g:'גם פה צובעים בצבע ',z:'זה יהיה בצבע '};
 function gamesFor(st){
   if(st==='shs')return ['shmin','journey','rocket','shop2','balloon','wheel'];
@@ -3159,6 +3178,10 @@ function startAct(act,from){
     d.list=shuffle([...A.map(w=>[w[0],w[1],1,w[2]]),...B.map(w=>[w[0],w[1],0,w[2]])]);d.k=0;d.inA=[];d.inB=[]}
   if(act==='shop2')shopInit(d,shuffle(SHOP2));
   if(act==='radress'){loadScriptOnce('ra-img.js?v=3',()=>{if(S.data===d)render()});const boys=shuffle(['אורי','ראובן','רועי','אריאל']);const mk=(name,g)=>({name,g,n:0,order:shuffle([0,1,2,3])});d.kids=shuffle([mk(boys[0],0),mk('אוריה',1)]);d.r=0;d.sel=null;d.pop=false}
+  if(act==='yrbike'){loadScriptOnce('torch-kids.js?v=3',()=>{if(S.data===d)render()});const ks=shuffle(BIKE_KIDS),bp=shuffle(['k1','k4','k6','k9']),gp=shuffle(['k2','k5','k7','k10']);let bi=0,gi=0;d.rounds=[0,1,2].map(r=>shuffle([0,1,2]).map((s,j)=>{const k=ks[r*3+j];return {n:k.n,f:k.f,s,got:false,pic:k.f?gp[(gi++)%4]:bp[(bi++)%4]}}));d.r=0;d.sel=null;d.bikes=shuffle([0,1,2])}
+  if(act==='yrjeru'){loadScriptOnce('jeru-img.js?v=1',()=>{if(S.data===d)render()});d.list=shuffle(JERU_PEOPLE).slice(0,8);d.k=0;d.ph='wait'}
+  if(act==='yoreh'){const cells=shuffle([...Array(15).keys()]).slice(0,8);d.t=cells.map(c=>({x:12+(c%5)*19+Math.floor(Math.random()*6),y:14+Math.floor(c/5)*26+Math.floor(Math.random()*6),hit:false}));d.busy=false}
+  if(act==='yarok'){const cells=shuffle([...Array(15).keys()]),its=[...shuffle(YK_GREEN).slice(0,8).map(it=>({it,g:1})),...shuffle(YK_OTHER).slice(0,5).map(it=>({it,g:0}))];d.objs=shuffle(its).map((o,i)=>Object.assign(o,{x:10+(cells[i]%5)*20+Math.floor(Math.random()*6),y:14+Math.floor(cells[i]/5)*30+Math.floor(Math.random()*8),found:false}))}
   if(act==='radoc'){d.list=shuffle(RA2_DOC).slice(0,5);d.k=0;d.step=0}
   if(act==='rarak'){d.list=shuffle(RA2_FOOD).slice(0,6);d.k=0;d.fed=false;d.tray=RA2_TRAY(d,RA2_FOOD)}
   if(act==='ramoto'){d.list=shuffle(RA2_MOTO).slice(0,5);d.k=0;d.gave=false;d.have=[];d.tray=RA2_TRAY(d,RA2_MOTO)}
@@ -3221,6 +3244,67 @@ function newRound(){
 function renderAct(){
   const d=S.data;let body='';
   const shell=b=>{app.innerHTML=header(titleFor(),backTo())+b;bindCommon()};
+  if(S.act==='yrbike'){
+    /* "אופניים ל..." (י+ר): three children of different sizes and three bikes (small, medium, big).
+       The child taps a bike and then the child it fits, and says "אופניים לרוני" */
+    const R=window.RA_IMG||{},W=window.WORD_IMG||{},round=d.rounds[d.r];if(!round){finish();return}
+    const H=[95,140,190],BH=[60,92,128],bike=s=>W['🚲']?`<img src="${W['🚲']}" alt="" style="height:${BH[s]}px">`:`<span style="font-size:${BH[s]}px">🚲</span>`;
+    const kid=k=>R[k.pic]?`<img src="${R[k.pic]}" alt="" style="height:${H[k.s]}px">`:`<span style="font-size:${H[k.s]*.6}px">${k.f?'👧':'👦'}</span>`;
+    const all=round.every(k=>k.got);
+    shell(`<div class="card stage ra"><p class="jmsg">${all?'לכולם יש אופניים! 🎉':d.sel!=null?'למי מתאימים האופניים האלה? לוחצים על הילד 👆':'לוחצים על אופניים ואז על הילד שהם מתאימים לו – לפי הגודל 🚲'}</p><div class="progress">${d.r+1} / ${d.rounds.length}</div>
+      <div class="r2scene bk" style="background-image:url(scn/torch-park.jpg)">${round.map((k,i)=>`<button class="bkkid" data-i="${i}" type="button" ${k.got?'disabled':''}>${kid(k)}${k.got?`<span class="bkhas">${bike(k.s)}</span>`:''}<b>${k.n}</b></button>`).join('')}</div>
+      <div class="r2tray">${d.bikes.map((s,j)=>s==null?'<span class="r2item empty"></span>':`<button class="r2item bkb ${d.sel===j?'sel':''}" data-j="${j}" type="button">${bike(s)}</button>`).join('')}</div></div>`);
+    if(all){SFX.fanfare();TIMERS.push(setTimeout(()=>{d.r++;d.sel=null;if(d.rounds[d.r])d.bikes=shuffle([0,1,2]);render()},2200));return}
+    app.querySelectorAll('.bkb').forEach(b=>b.onclick=()=>{d.sel=+b.dataset.j;SFX.blip();render()});
+    app.querySelectorAll('.bkkid:not([disabled])').forEach(b=>b.onclick=()=>{if(S.overlay||d.sel==null)return;const k=round[+b.dataset.i],s=d.bikes[d.sel];
+      if(s!==k.s){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+      k.got=true;d.bikes[d.sel]=null;d.sel=null;SFX.good();render();const t='אופניים ל'+k.n;TIMERS.push(setTimeout(()=>{saySeq([t]);sayIt([t,'🚲'],()=>render())},500))});
+    return;
+  }
+  if(S.act==='yrjeru'){
+    /* "הגיע לירושלים" (י+ר): the Western Wall plaza; each time a minibus comes, stops and lets one person off
+       (grandpa, grandma, the aunt, Roni...); the child says "סבא הגיע לירושלים" and the person joins the plaza */
+    const J=window.JERU_IMG||{},W=window.WORD_IMG||{},N=d.list.length,cur=d.list[d.k],who=c=>J[c.k]?`<img src="${J[c.k]}" alt="">`:`<span>${c.e}</span>`;
+    if(d.k>=N){finish();return}
+    const bus=W['🚐']?`<img src="${W['🚐']}" alt="">`:'<span>🚐</span>';
+    shell(`<div class="card stage ra"><p class="jmsg">${d.ph==='wait'?'לוחצים על המיניבוס – מי יגיע הפעם לירושלים? 🚐':d.ph==='out'?`${cur.n} ${cur.f?'הגיעה':'הגיע'} לירושלים! 🎉`:'המיניבוס נוסע... 🚐'}</p><div class="progress">${d.k+1} / ${N}</div>
+      <div class="r2scene jr" style="background-image:url(scn/kotel.jpg)">
+        <div class="jrcrowd">${d.list.slice(0,d.k).map(c=>`<span class="jrp">${who(c)}</span>`).join('')}</div>
+        <button class="jrbus ${d.ph}" id="jrbus" type="button" ${d.ph==='wait'?'':'disabled'}>${bus}</button>
+        ${d.ph==='out'?`<div class="jrnew">${who(cur)}<b>${cur.n}</b></div>`:''}</div></div>`);
+    const b=document.getElementById('jrbus');
+    if(d.ph==='wait')b.onclick=()=>{SFX.whoosh&&SFX.whoosh();d.ph='drive';render();
+      TIMERS.push(setTimeout(()=>{d.ph='out';SFX.good();render();const s=cur.n+' '+(cur.f?'הגיעה':'הגיע')+' לירושלים';
+        TIMERS.push(setTimeout(()=>{saySeq([s]);sayIt([s,cur.e],()=>{d.k++;d.ph='wait';render()})},900))},1900))};
+    return;
+  }
+  if(S.act==='yoreh'){
+    /* "השוטר יורה" (י+ר): round targets all over the picture; the child taps a target, the police officer shoots it,
+       and the child says "השוטר יורה" */
+    const W=window.WORD_IMG||{},cop=W['👮']?`<img src="${W['👮']}" alt="">`:'<span>👮</span>',left=d.t.filter(x=>!x.hit).length;
+    shell(`<div class="card stage ra"><p class="jmsg">${left?`עוזרים לשוטר לפגוע במטרות! לוחצים על מטרה 🎯 (נשארו ${left})`:'פגעתם בכל המטרות! 🎉'}</p><div class="progress">${d.t.length-left} / ${d.t.length}</div>
+      <div class="r2scene yr" style="background-image:url(scn/torch-park.jpg)">${d.t.map((x,i)=>`<button class="ytg ${x.hit?'hit':''}" data-i="${i}" type="button" style="left:${x.x}%;top:${x.y}%">${x.hit?'<span class="yboom">💥</span>':''}</button>`).join('')}
+        <div class="ycop" id="ycop">${cop}</div><i class="yshot" id="yshot"></i></div></div>`);
+    if(!left){SFX.fanfare();TIMERS.push(setTimeout(finish,2400));return}
+    app.querySelectorAll('.ytg:not(.hit)').forEach(b=>b.onclick=()=>{if(S.overlay||d.busy)return;d.busy=true;const i=+b.dataset.i,sc=app.querySelector('.r2scene').getBoundingClientRect(),r=b.getBoundingClientRect(),c=document.getElementById('ycop').getBoundingClientRect(),sh=document.getElementById('yshot');
+      const z=parseFloat(getComputedStyle(app.querySelector('.card.stage')).zoom)||1,x0=(c.left+c.width*.75-sc.left)/z,y0=(c.top+c.height*.35-sc.top)/z,x1=(r.left+r.width/2-sc.left)/z,y1=(r.top+r.height/2-sc.top)/z;
+      sh.style.cssText=`left:${x0}px;top:${y0}px;--dx:${x1-x0}px;--dy:${y1-y0}px`;sh.classList.add('go');SFX.pop();
+      TIMERS.push(setTimeout(()=>{d.t[i].hit=true;d.busy=false;SFX.good();render();TIMERS.push(setTimeout(()=>{saySeq(['השוטר יורה']);sayIt(['השוטר יורה','👮'],()=>render())},500))},450))});
+    return;
+  }
+  if(S.act==='yarok'){
+    /* "ירוק" (י+ר personal game): a park picture with green things and other things hidden around it.
+       The child finds and taps every green thing and says "צפרדע ירוקה", "דשא ירוק"...; a thing that is not green wiggles */
+    const W=window.WORD_IMG||{},pic=e=>{const s=(window.RA_IMG&&RA_IMG[e])||W[e];return s?`<img src="${s}" alt="" data-e="${e}">`:`<span>${e}</span>`};
+    const greens=d.objs.filter(o=>o.g),left=greens.filter(o=>!o.found).length;
+    shell(`<div class="card stage ra"><p class="jmsg">${left?`מוצאים את כל הדברים הירוקים! 🟢 נשארו ${left}`:'מצאתם את כל הדברים הירוקים! 🎉'}</p><div class="progress">${greens.length-left} / ${greens.length}</div>
+      <div class="r2scene yk" style="background-image:url(scn/torch-park.jpg)">${d.objs.map((o,i)=>`<button class="ykobj ${o.found?'found':''}" data-i="${i}" type="button" style="left:${o.x}%;top:${o.y}%">${pic(o.it[1])}</button>`).join('')}</div></div>`);
+    if(!left){SFX.fanfare();TIMERS.push(setTimeout(finish,2400));return}
+    app.querySelectorAll('.ykobj:not(.found)').forEach(b=>b.onclick=()=>{if(S.overlay)return;const o=d.objs[+b.dataset.i];
+      if(!o.g){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+      o.found=true;SFX.good();render();const s=o.it[0]+' '+(o.it[2]?'ירוקה':'ירוק');TIMERS.push(setTimeout(()=>{saySeq([s]);sayIt([s,o.it[1]],()=>render())},500))});
+    return;
+  }
   if(S.act==='radoc'||S.act==='rarak'||S.act==='ramoto'||S.act==='razhir'){
     /* four more ר games (special ר stage):
        radoc  "הרופאה מרפאה את ה...": a sick animal; the child uses the doctor's 3 tools, the animal gets well, and says the sentence
@@ -3263,7 +3347,7 @@ function renderAct(){
   }
   if(S.act==='mine'&&d.game.kind==='yrwords'){
     /* "י+ר": the child picks a fun game; every turn is a short sentence with ירוק / יורה / יריתי / ירושלים */
-    const FUN=[['balloon','🎈','מפוצצים בלונים'],['bubbles','🫧','מפוצצים בועות'],['puzzle','🧩','פאזל'],['treasure','💎','מחפשים מטמון'],['fishing','🎣','דייגים'],['kite','🪁','מעיפים עפיפון'],['wheel','🎡','גלגל המזל'],['tower','🏰','בונים טירה']];
+    const FUN=[['yrjeru','🚐','מגיעים לירושלים'],['yrbike','🚲','אופניים ל...'],['yarok','🟢','מוצאים ירוק'],['yoreh','🎯','השוטר יורה'],['balloon','🎈','מפוצצים בלונים'],['bubbles','🫧','מפוצצים בועות'],['puzzle','🧩','פאזל'],['treasure','💎','מחפשים מטמון'],['fishing','🎣','דייגים'],['kite','🪁','מעיפים עפיפון'],['wheel','🎡','גלגל המזל'],['tower','🏰','בונים טירה']];
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">ירוק · יורה · יריתי · ירושלים – בוחרים משחק, ובכל תור אומרים משפט קצר 🎉</p>
       <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
     app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.sound=SOUNDS.findIndex(s=>s.id==='r');S.stage='yr';S.recDl=false;startAct(b.dataset.fun,'mine')});
