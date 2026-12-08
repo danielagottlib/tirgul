@@ -1553,6 +1553,7 @@ body{background:#5E8F55}
 .rccop.alert{animation:jwJump .4s ease-in-out 4 alternate}
 .rcrun{position:absolute;top:var(--y);left:105%;width:min(150px,19vh);padding:0;border:0;background:none;cursor:pointer;z-index:2;animation:rcRun var(--dur) linear infinite;touch-action:none}
 .rcrun:hover{animation-play-state:paused}
+.perrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid #0001}.perrow b{min-width:70px}.perrow select{max-width:240px}
 .r2scene.jr,.r2scene.yr{display:block;min-height:min(56vh,460px)}
 .r2scene.bk{align-items:flex-end;justify-content:space-around}.bkkid{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;cursor:pointer;position:relative}.bkkid b{background:#fff;border-radius:999px;padding:2px 12px;font-size:20px;margin-top:4px}
 .bkkid img{width:auto;filter:drop-shadow(0 4px 6px #0004)}.bkkid.no{animation:ascNo .4s}.bkhas{position:absolute;bottom:30px;left:-40%}.bkb.sel{border-color:#F08A24;box-shadow:0 0 0 4px #F08A2455}.r2item.empty{visibility:hidden;width:90px}
@@ -1907,7 +1908,12 @@ function decode(code){
 const has=(bits,b)=>!!(bits&(1<<b));
 function maxStage(bits){const m=(bits>>>18)&7;return m===7?5:(m&&m<6)?m:6}
 /* the special stage (7) sits after short sentences for ר (ר עם א) and after long sentences for ש (ש עם ס) */
-function maxStageFor(bits,sid){const m=(bits>>>18)&7;return m===7&&sid==='r'?4:maxStage(bits)}
+/* per-sound settings (therapist screen, "לכל הגה רמה ומיקומים משלו"), kept with the personal games of the code in
+   assign.js as '#<sound>:<stage>:<positions>', e.g. '#r:2:e' = ר only at the end of words, up to words */
+function sndOvr(sid,code){code=code||S.code;if(!code||!sid)return null;const L=(window.MY_ASSIGN||{})[fmtCode(code)]||[];const t=L.find(x=>typeof x==='string'&&x.indexOf('#'+sid+':')===0);if(!t)return null;const p=t.split(':');return {st:+p[1]||6,pos:(p[2]||'sme').split('')}}
+function maxStageFor(bits,sid,code){const o=sndOvr(sid,code),m=o?o.st:(bits>>>18)&7;return m===7&&sid==='r'?4:m===7?5:(m&&m<6)?m:6}
+function shsOpenFor(bits,sid,code){const o=sndOvr(sid,code);return o?(o.st===7||o.st>=6):shsOpen(bits)}
+function positionsFor(bits,sid,code){const o=sndOvr(sid,code);return o?o.pos.filter(x=>'smec'.includes(x)):positions(bits)}
 /* the ש-with-ס stage: opened by the therapist's level 'ש עם ס' (7) or when everything is open */
 function shsOpen(bits){const m=(bits>>>18)&7;return m===7||maxStage(bits)>=6}
 function positions(bits){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[0]);return p.length?p:['s','m','e']}
@@ -2578,7 +2584,7 @@ function renderSound(){
   const s=SOUNDS[S.sound],mx=maxStageFor(S.bits,s.id),p=prog();
   const st=STAGES.slice(0,mx).map(a=>[a,p.ctx['snd'+S.sound+':'+a[0]]||0]);
   const nx=st.findIndex(x=>x[1]<MASTER);
-  app.innerHTML=header('הגה '+s.name,'home')+`<p class="muted" style="text-align:center">עולים במדרגות! מתחילים במדרגה הראשונה ומתקדמים 🧗</p><div class="trail"><button class="step" data-disc="1"><span class="num" aria-hidden="true">👂</span><span class="st"><b>אבחנה שמיעתית</b><span>יש את ההגה במילה, או אין?</span></span><span class="sstars">${p.ctx['snd'+S.sound+':disc']?'⭐ '+p.ctx['snd'+S.sound+':disc']:''}</span></button>${st.map(([a,n],i)=>`<button class="step ${i===nx?'next':''}" data-stage="${a[0]}">${i===nx?'<span class="nexttag">הבא בתור</span>':''}<span class="num" aria-hidden="true">${n>=MASTER?'✓':a[1]}</span><span class="st"><b>${a[2]}</b><span>${a[0]==='syl'?[s.L[0]+'ָ',s.L[0]+'וֹ',s.L[0]+'ִי'].join(', ')+'...':a[3]}</span></span><span class="sstars">${n?'⭐ '+n:''}</span></button>${a[0]==='short'&&s.id==='r'&&shsOpen(S.bits)?`<button class="step shs" data-stage="ra"><span class="num" aria-hidden="true">🔦</span><span class="st"><b>ר עם א</b><span>רואה, ראיתי, רוצה...</span></span><span class="sstars">${p.ctx['snd'+S.sound+':ra']?'⭐ '+p.ctx['snd'+S.sound+':ra']:''}</span></button>`:''}${a[0]==='long'&&s.id==='sh'&&shsOpen(S.bits)?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}${a[0]==='long'&&has(S.bits,22)&&s.w.x?`<button class="step mix" data-stage="mix"><span class="num" aria-hidden="true">🔀</span><span class="st"><b>הגה שיבוש עם הגה מטרה</b><span>${s.id==='r'?'א+ר, י+ר, ר+י, ר+א':'מילים ומשפטים'}</span></span><span class="sstars">${p.ctx['snd'+S.sound+':mix']?'⭐ '+p.ctx['snd'+S.sound+':mix']:''}</span></button>`:''}`).join('')}${false?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}</div>`;
+  app.innerHTML=header('הגה '+s.name,'home')+`<p class="muted" style="text-align:center">עולים במדרגות! מתחילים במדרגה הראשונה ומתקדמים 🧗</p><div class="trail"><button class="step" data-disc="1"><span class="num" aria-hidden="true">👂</span><span class="st"><b>אבחנה שמיעתית</b><span>יש את ההגה במילה, או אין?</span></span><span class="sstars">${p.ctx['snd'+S.sound+':disc']?'⭐ '+p.ctx['snd'+S.sound+':disc']:''}</span></button>${st.map(([a,n],i)=>`<button class="step ${i===nx?'next':''}" data-stage="${a[0]}">${i===nx?'<span class="nexttag">הבא בתור</span>':''}<span class="num" aria-hidden="true">${n>=MASTER?'✓':a[1]}</span><span class="st"><b>${a[2]}</b><span>${a[0]==='syl'?[s.L[0]+'ָ',s.L[0]+'וֹ',s.L[0]+'ִי'].join(', ')+'...':a[3]}</span></span><span class="sstars">${n?'⭐ '+n:''}</span></button>${a[0]==='short'&&s.id==='r'&&shsOpenFor(S.bits,s.id)?`<button class="step shs" data-stage="ra"><span class="num" aria-hidden="true">🔦</span><span class="st"><b>ר עם א</b><span>רואה, ראיתי, רוצה...</span></span><span class="sstars">${p.ctx['snd'+S.sound+':ra']?'⭐ '+p.ctx['snd'+S.sound+':ra']:''}</span></button>`:''}${a[0]==='long'&&s.id==='sh'&&shsOpenFor(S.bits,s.id)?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}${a[0]==='long'&&has(S.bits,22)&&s.w.x?`<button class="step mix" data-stage="mix"><span class="num" aria-hidden="true">🔀</span><span class="st"><b>הגה שיבוש עם הגה מטרה</b><span>${s.id==='r'?'א+ר, י+ר, ר+י, ר+א':'מילים ומשפטים'}</span></span><span class="sstars">${p.ctx['snd'+S.sound+':mix']?'⭐ '+p.ctx['snd'+S.sound+':mix']:''}</span></button>`:''}`).join('')}${false?`<button class="step shs" data-stage="shs"><span class="num" aria-hidden="true">🚀</span><span class="st"><b>ש עם ס</b><span>משפטים שמשלבים ש עם ס / שׂ</span></span><span class="sstars">${p.ctx['snd'+S.sound+':shs']?'⭐ '+p.ctx['snd'+S.sound+':shs']:''}</span></button>`:''}</div>`;
   bindCommon();
   app.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{const st=b.dataset.stage;go('games',{stage:st,gback:'sound'})});
   const dz=app.querySelector('[data-disc]');if(dz)dz.onclick=()=>{S.stage='disc';S.gback='sound';startAct('disc','sound')};
@@ -2606,7 +2612,7 @@ function soundPos(tok,sid,flagK){const w=bareWord(tok),out=new Set(),n=w.length;
   if(sid==='sh'){if(isSin(w)||isSin(tok))return out;[...w].forEach((c,i)=>{if(c==='ש')at(i)});return out}
   if(sid==='k'){[...w].forEach((c,i)=>{if(c==='ק'||(c==='כ'&&i===0))at(i)});if(flagK&&!out.size)out.add('m');return out}
   const L={r:'ר',l:'ל',s:'ס',g:'ג',z:'ז',ts:'צץ'}[sid]||'';[...w].forEach((c,i)=>{if(L.includes(c))at(i)});return out}
-function allowedPos(){return positions(S.bits).filter(p=>p==='s'||p==='m'||p==='e')}
+function allowedPos(){return positionsFor(S.bits,(SOUNDS[S.sound]||{}).id).filter(p=>p==='s'||p==='m'||p==='e')}
 /* clusters / substitution words the therapist ticked are allowed as they are */
 function posWhite(){const s=SOUNDS[S.sound],w=new Set();if(!s||!s.w)return w;if(has(S.bits,21))(s.w.c||[]).forEach(x=>w.add(x[0]));return w}
 function okPos(text,flagK){const s=SOUNDS[S.sound];if(!s)return true;
@@ -3123,7 +3129,7 @@ function excluded(){const set=new Set();const s=SOUNDS[S.sound];
 function okText(text,ex){ex=ex||excluded();if(!ex.size)return true;
   return !String(text).split(/[\s,!?.]+/).some(t=>t&&(ex.has(t)||(t.length>3&&ex.has(t.slice(1)))||(t.length>4&&ex.has(t.slice(2)))))}
 function soundWords(){const s=SOUNDS[S.sound],ex=excluded();
-  const ps=(S.stage==='words'||S.stage==='phr')?positions(S.bits):['s','m','e'].concat(has(S.bits,21)?['c']:[],has(S.bits,22)?['x']:[]);
+  const sid0=(SOUNDS[S.sound]||{}).id,pf=positionsFor(S.bits,sid0),ps=(S.stage==='words'||S.stage==='phr')?pf:['s','m','e'].concat((sndOvr(sid0)?pf.includes('c'):has(S.bits,21))?['c']:[],has(S.bits,22)?['x']:[]);
   const seen=new Set();let w=ps.flatMap(p=>s.w[p]||[]).filter(x=>!seen.has(x[0])&&seen.add(x[0]));
   w=w.filter(x=>okText(x[0],ex)&&okPos(x[0]));
   return w}
@@ -4881,7 +4887,8 @@ const VSTEPS=['הגרון המזמזם','רועש או שקט?','ממיינים 
 function describe(bits,code){
   const parts=[];SOUNDS.forEach((s,i)=>{if(has(bits,i))parts.push(s.name)});
   let t=parts.length?'היגוי: '+parts.join(', '):'';
-  if(parts.length){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[1]);t+=' ('+(p.length?p.join(', '):'תחילה, אמצע וסוף')+'; '+(((bits>>>18)&7)===7?'עד השלב הנוסף: ר עם א (אחרי משפטים קצרים) / ש עם ס (אחרי משפטים ארוכים)':'עד שלב '+maxStage(bits)+': '+STAGES[maxStage(bits)-1][2])+')'}
+  const ovr=code&&SOUNDS.some(s=>sndOvr(s.id,code));if(parts.length&&ovr){t='היגוי: '+SOUNDS.filter((s,i)=>has(bits,i)).map(s=>{const o=sndOvr(s.id,code),m=maxStageFor(bits,s.id,code),pp=positionsFor(bits,s.id,code).map(x=>({s:'תחילה',m:'אמצע',e:'סוף',c:'צרורות'})[x]).filter(Boolean);return s.name+' ('+pp.join(', ')+'; '+(o&&o.st===7?(s.id==='r'?'עד משפטים קצרים + ר עם א':'עד משפטים ארוכים + ש עם ס'):m>=6?'הכל פתוח':'עד '+STAGES[m-1][2])+')'}).join(' · ')}
+  else if(parts.length){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[1]);t+=' ('+(p.length?p.join(', '):'תחילה, אמצע וסוף')+'; '+(((bits>>>18)&7)===7?'עד השלב הנוסף: ר עם א (אחרי משפטים קצרים) / ש עם ס (אחרי משפטים ארוכים)':'עד שלב '+maxStage(bits)+': '+STAGES[maxStage(bits)-1][2])+')'}
   const l=GOAL_LANG.filter(g=>has(bits,g.bit)).map(g=>g.name);
   const v=VOICING.filter(x=>has(bits,x.bit)).map(x=>x.name),vv=(bits>>>23)&7,vs=vv&&vv<6?vv:(parts.length?maxStage(bits):6);
   const mg=code?myAssigned(code).map(g=>g.name):[];
@@ -4932,8 +4939,9 @@ function renderTherapist(){
       <datalist id="patients">${[...new Set(list.map(r=>r.n).filter(Boolean))].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
       <p class="muted" style="font-size:14px;margin-top:4px">למטופל קיים בוחרים את השם מהרשימה, בדיוק כמו שנכתב. כך הקוד החדש מחליף את הקוד הקודם שלו. השמות נשמרים רק במכשיר הזה.</p></div>
     <fieldset><legend>היגוי</legend><div class="checks">${SOUNDS.map((s,i)=>`<label><input type="checkbox" id="g${i}" data-bit="${i}"> הגה ${s.name}</label>`).join('')}</div></fieldset>
-    <fieldset class="sndonly" hidden><legend>מיקום ההגה במילה (חל על הברות, מילים וצירופים)</legend><div class="checks">${POS.map((p,i)=>`<label><input type="checkbox" id="p${i}" data-bit="${POSBIT[i]}" ${i<3?'checked':''}> ${p[1]}${p[0]==='c'?' (כרוב, דרקון...)':p[0]==='x'?' (ר: א+ר, י+ר, ר+י, ר+א) – שלב נפרד אחרי משפטים ארוכים':''}</label>`).join('')}</div></fieldset>
-    <fieldset class="sndonly" hidden><legend>עד איזה שלב פתוח לתרגול (בהגאים)</legend><select class="txt" id="stageSel">${STAGES.map((st,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${st[1]}. ${st[2]}${i===5?' (הכל פתוח, כולל ש עם ס)':''}</option>${i===3?'<option value="7" id="optRa" hidden disabled>4+. ר עם א (בהגה ר) – אחרי משפטים קצרים</option>':''}${i===4?'<option value="7" id="optShs" hidden disabled>5+. ש עם ס (בהגה ש) – אחרי משפטים ארוכים</option>':''}`).join('')}</select></fieldset>
+    <fieldset class="sndonly gen" hidden><legend>מיקום ההגה במילה (חל על הברות, מילים וצירופים)</legend><div class="checks">${POS.map((p,i)=>`<label><input type="checkbox" id="p${i}" data-bit="${POSBIT[i]}" ${i<3?'checked':''}> ${p[1]}${p[0]==='c'?' (כרוב, דרקון...)':p[0]==='x'?' (ר: א+ר, י+ר, ר+י, ר+א) – שלב נפרד אחרי משפטים ארוכים':''}</label>`).join('')}</div></fieldset>
+    <fieldset class="sndonly gen" hidden><legend>עד איזה שלב פתוח לתרגול (בהגאים)</legend><select class="txt" id="stageSel">${STAGES.map((st,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${st[1]}. ${st[2]}${i===5?' (הכל פתוח, כולל ש עם ס)':''}</option>${i===3?'<option value="7" id="optRa" hidden disabled>4+. ר עם א (בהגה ר) – אחרי משפטים קצרים</option>':''}${i===4?'<option value="7" id="optShs" hidden disabled>5+. ש עם ס (בהגה ש) – אחרי משפטים ארוכים</option>':''}`).join('')}</select></fieldset>
+    <fieldset class="sndonly" hidden><legend>הגדרה נפרדת לכל הגה (לא חובה)</legend><label><input type="checkbox" id="perSnd"> לכל הגה רמה ומיקומים משלו</label><div id="perRows"></div><p class="muted" style="font-size:13px;margin:4px 0 0">למשל: ש ו-ס בכל המיקומים עד משפט קצר, ו-ר רק בסוף מילה ברמת מילים. נשמר דרך החיבור ל-GitHub, כמו המשחקים האישיים.</p></fieldset>
     <fieldset><legend>קולי ובלתי קולי</legend><div class="checks">${VOICING.map(v=>`<label><input type="checkbox" id="v${v.bit}" data-bit="${v.bit}"> ${v.name}</label>`).join('')}</div></fieldset>
     <fieldset class="vonly" hidden><legend>עד איזה שלב פתוח (קולי ובלתי קולי)</legend><select class="txt" id="vstageSel">${['הגרון המזמזם','רועש או שקט?','ממיינים מילים 1','ממיינים מילים 2','זוגות מילים','משחקי אמירה (הכל פתוח)'].map((t,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${i+1}. ${t}</option>`).join('')}</select>
       </fieldset>
@@ -5002,6 +5010,11 @@ function renderTherapist(){
   document.getElementById('tf').onsubmit=e=>{
     e.preventDefault();let bits=0;app.querySelectorAll('#tf input[type=checkbox]').forEach(c=>{if(c.checked)bits|=1<<+c.dataset.bit});const anyS=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked}),anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});
     const ss=+document.getElementById('stageSel').value,vs=+document.getElementById('vstageSel').value;if(anyS&&ss!==6)bits|=ss<<18;const vLong=anyV&&vs<6;
+    const per=anyS&&window.perSoundSettings?perSoundSettings():null;
+    if(per){if(per.some(p=>!p.pos.length)){document.getElementById('terr').textContent='בהגדרה הנפרדת: סמני לפחות מיקום אחד לכל הגה.';return}
+      bits&=~(0x1C00|(1<<21)|(7<<18));per.forEach(p=>p.pos.forEach(x=>{const k='smec'.indexOf(x);if(k>=0)bits|=1<<POSBIT[k]}));
+      const top=Math.max(...per.map(p=>p.st===7?5.5:p.st));if(top<6)bits|=(top===5.5?7:top)<<18}
+    const toks=per?per.map(p=>'#'+p.sid+':'+p.st+':'+p.pos.join('')):[];
     if(!document.getElementById('nick').value.trim()){document.getElementById('terr').textContent='כתבי את שם המטופל, או בחרי אותו מהרשימה.';return}
     const mg=[...app.querySelectorAll('#tf .mgc:checked')].map(c=>c.value);
     if(!(bits&GOALMASK)&&!mg.length){document.getElementById('terr').textContent='סמני לפחות מטרה אחת או משחק אישי.';return}
@@ -5016,11 +5029,12 @@ function renderTherapist(){
     /* a new code for an existing patient replaces the patient's older rows in the list (the old codes still lead to the new one) */
     const keepL=l.filter(r=>!nick||r.n!==nick);keepL.unshift({n:nick,c:code});store.set('th-codes',JSON.stringify(keepL.slice(0,200)));logName(code,nick);
     /* update message for a patient who already had a code: what is practised now, and what is new */
+    if(toks.length){window.MY_ASSIGN=window.MY_ASSIGN||{};MY_ASSIGN[fmtCode(code)]=[...mg,...toks]}
     const nb=decode(code)||bits,ob=prev.length?(decode(prev[0])||0):0;
-    const lvl=[];SOUNDS.forEach((s,i)=>{if(!has(nb,i))return;const ms=maxStageFor(nb,s.id),om=has(ob,i)?maxStageFor(ob,s.id):0;
-      lvl.push(`• ההגה ${s.name}: ${ms>=6?'כל הרמות – מהברות ועד תיאור תמונות וסיפור':'תרגול עד רמת '+STAGES[ms-1][2]}${!has(ob,i)?' (חדש!)':ms>om?' (רמה חדשה!)':''}`)});
-    {const ri=SOUNDS.findIndex(s=>s.id==='r');if(ri>=0&&has(nb,ri)&&shsOpen(nb))lvl.push('• שלב ר עם א: רואה, ראיתי, רוצה – משחקים מיוחדים'+(has(ob,ri)&&shsOpen(ob)?'':' (חדש!)'))}
-    {const si=SOUNDS.findIndex(s=>s.id==='sh');if(si>=0&&has(nb,si)&&shsOpen(nb))lvl.push('• שלב ש עם ס: משפטים וצירופים שמשלבים ש עם ס / שׂ'+(has(ob,si)&&shsOpen(ob)?'':' (חדש!)'))}
+    const lvl=[];SOUNDS.forEach((s,i)=>{if(!has(nb,i))return;const ms=maxStageFor(nb,s.id,code),om=has(ob,i)?maxStageFor(ob,s.id,prev[0]):0,po=sndOvr(s.id,code);
+      lvl.push(`• ההגה ${s.name}${po?' ('+po.pos.map(x=>({s:'בתחילת מילה',m:'באמצע מילה',e:'בסוף מילה',c:'בצרורות'})[x]).join(', ')+')':''}: ${ms>=6?'כל הרמות – מהברות ועד תיאור תמונות וסיפור':'תרגול עד רמת '+STAGES[ms-1][2]}${!has(ob,i)?' (חדש!)':ms>om?' (רמה חדשה!)':''}`)});
+    {const ri=SOUNDS.findIndex(s=>s.id==='r');if(ri>=0&&has(nb,ri)&&shsOpenFor(nb,'r',code))lvl.push('• שלב ר עם א: רואה, ראיתי, רוצה – משחקים מיוחדים'+(has(ob,ri)&&shsOpenFor(ob,'r',prev[0])?'':' (חדש!)'))}
+    {const si=SOUNDS.findIndex(s=>s.id==='sh');if(si>=0&&has(nb,si)&&shsOpenFor(nb,'sh',code))lvl.push('• שלב ש עם ס: משפטים וצירופים שמשלבים ש עם ס / שׂ'+(has(ob,si)&&shsOpenFor(ob,'sh',prev[0])?'':' (חדש!)'))}
     VOICING.forEach(v=>{if(!has(nb,v.bit))return;const st=x=>{const vv=(x>>>23)&7;return vv&&vv<6?vv:(SOUNDS.some((s,i)=>has(x,i))?maxStage(x):6)},ns=st(nb),os=has(ob,v.bit)?st(ob):0;
       lvl.push(`• הבחנה בין הגאים קוליים ובלתי קוליים (${v.name}): ${ns>=6?'כל השלבים פתוחים':'עד שלב "'+VSTEPS[ns-1]+'"'}${!has(ob,v.bit)?' (חדש!)':ns>os?' (שלב חדש!)':''}`)});
     GOAL_LANG.forEach(g=>{if(has(nb,g.bit))lvl.push(`• ${g.name}${has(ob,g.bit)?'':' (חדש!)'}`)});
@@ -5032,7 +5046,7 @@ function renderTherapist(){
     if(adultSel){updMsg=aUpd;fullMsg=aFull}
     let msg=prev.length?updMsg:fullMsg;
     const mgNames=myGames().filter(g=>mg.includes(g.id)).map(g=>g.name);
-    document.getElementById('result').innerHTML=`<div class="card stage"><p class="muted">הקוד${nick?' של '+esc(nick):''}:</p><div class="codebig">${code}</div><p>${esc([(bits&GOALMASK)?describe(decode(code)||bits):'',mgNames.length?'משחקים אישיים: '+mgNames.join(', '):''].filter(Boolean).join(' · '))}</p>${mg.length?'<p class="muted" id="mgSave">שומר את המשחקים האישיים...</p>':''}
+    document.getElementById('result').innerHTML=`<div class="card stage"><p class="muted">הקוד${nick?' של '+esc(nick):''}:</p><div class="codebig">${code}</div><p>${esc([(bits&GOALMASK)?describe(decode(code)||bits,code):'',mgNames.length?'משחקים אישיים: '+mgNames.join(', '):''].filter(Boolean).join(' · '))}</p>${mg.length||toks.length?'<p class="muted" id="mgSave">שומר...</p>':''}
       ${prev.length?`<p style="font-weight:700">📨 ${adultSel?'הודעת עדכון למטופל':'הודעת עדכון להורים'} – קוד עדכני עם תרגול מתקדם (${esc(nick)} כבר קיבל/ה קוד בעבר):</p>`:''}
       <textarea class="txt" id="msg" rows="14" readonly>${esc(msg)}</textarea>
       <div class="row"><button class="btn sun" id="copy" type="button">העתקת ההודעה</button>${prev.length?'<button class="btn ghost" id="msgSwap" type="button">להודעת הפתיחה המלאה</button>':''}</div><p class="muted" id="copied"></p>
@@ -5041,7 +5055,7 @@ function renderTherapist(){
     {const sw=document.getElementById('msgSwap');if(sw)sw.onclick=()=>{const up=msg===updMsg;msg=up?fullMsg:updMsg;document.getElementById('msg').value=msg;sw.textContent=up?'להודעת העדכון':'להודעת הפתיחה המלאה';document.getElementById('copied').textContent=''}}
     if(prev.length){const ro=document.createElement('div');ro.className='card form';document.getElementById('result').appendChild(ro);const map={};prev.forEach(c=>map[c]=code);
       applyCodes(ro,null,map,`הקוד הקודם של ${esc(nick)} (${prev.map(esc).join(', ')}) הוחלף בקוד החדש. מי שנכנס עם הקוד הישן יעבור לבד לקוד החדש, עם כל הכוכבים והמדבקות.`)}
-    if(mg.length)saveAssign(code,mg).then(()=>{const e=document.getElementById('mgSave');if(e)e.textContent='✓ המשחקים האישיים נשמרו. הם יופיעו אצל המטופל תוך דקה-שתיים.'})
+    if(mg.length||toks.length)saveAssign(code,[...mg,...toks]).then(()=>{const e=document.getElementById('mgSave');if(e)e.textContent=toks.length?'✓ ההגדרות לכל הגה'+(mg.length?' והמשחקים האישיים':'')+' נשמרו. הן ייכנסו לתוקף אצל המטופל תוך דקה-שתיים.':'✓ המשחקים האישיים נשמרו. הם יופיעו אצל המטופל תוך דקה-שתיים.'})
       .catch(e=>{const el=document.getElementById('mgSave');if(el)el.textContent=e.message==='nokey'?'כדי לשמור משחקים אישיים צריך קודם לחבר את המכשיר ל-GitHub (בכרטיס למטה).':'שמירת המשחקים לא הצליחה ('+e.message+'). אפשר לנסות שוב בכרטיס "משחקים אישיים למטופלים".'});
     document.getElementById('result').scrollIntoView({behavior:'smooth'});
   };
@@ -5053,6 +5067,17 @@ function renderTherapist(){
   const ghIn=document.getElementById('ghTok');document.getElementById('ghSave').onclick=async()=>{const v=ghIn.value.trim();const st=document.getElementById('ghStat');if(!v){store.del('gh-token');st.textContent='המפתח נמחק מהמכשיר.';return}
     store.set('gh-token',v);ghIn.value='';st.textContent='בודק...';try{const r=await fetch(GH_FILE+'?ref=main',{headers:{'Authorization':'Bearer '+v,'Accept':'application/vnd.github+json'}});st.textContent=r.ok?'✓ מחובר. מעכשיו חסימות והחלפות נשמרות לבד.':'המפתח לא עובד ('+r.status+'). בדקי שנתת הרשאת Contents: Read and write למאגר tirgul.'}catch(e){st.textContent='אין חיבור ל-GitHub מהמכשיר הזה.'}};
   /* position and stage only matter for sounds: show them once a sound is ticked */
+  /* per-sound rows: one row for each ticked sound, starting from the general choices */
+  {const box=document.getElementById('perSnd'),rows=document.getElementById('perRows'),PL=[['s','תחילה'],['m','אמצע'],['e','סוף'],['c','צרורות']];
+    const draw=()=>{if(!box||!rows)return;const keep={};rows.querySelectorAll('.perrow').forEach(r=>keep[r.dataset.sid]={st:r.querySelector('.ps-st').value,pos:[...r.querySelectorAll('.ps-pos:checked')].map(c=>c.value)});
+      document.querySelectorAll('#tf fieldset.gen').forEach(f=>f.style.display=box.checked?'none':'');
+      if(!box.checked){rows.innerHTML='';return}
+      const gst=document.getElementById('stageSel').value,gpos=POS.map((p,i)=>document.getElementById('p'+i)&&document.getElementById('p'+i).checked?p[0]:'').filter(Boolean);
+      rows.innerHTML=SOUNDS.map((s,i)=>{const cb=document.getElementById('g'+i);if(!cb||!cb.checked)return '';const k=keep[s.id]||{st:gst,pos:gpos};
+        const opts=STAGES.map((st,j)=>`<option value="${j+1}" ${String(j+1)===String(k.st)?'selected':''}>${st[1]}. ${st[2]}${j===5?' (הכל)':''}</option>${j===3&&s.id==='r'?`<option value="7" ${k.st==='7'?'selected':''}>4+. ר עם א</option>`:''}${j===4&&s.id==='sh'?`<option value="7" ${k.st==='7'?'selected':''}>5+. ש עם ס</option>`:''}`).join('');
+        return `<div class="perrow" data-sid="${s.id}"><b>הגה ${s.name}</b><select class="txt ps-st">${opts}</select><span class="checks">${PL.map(p=>`<label><input type="checkbox" class="ps-pos" value="${p[0]}" ${k.pos.includes(p[0])?'checked':''}> ${p[1]}</label>`).join('')}</span></div>`}).join('')};
+    if(box){box.onchange=draw;document.getElementById('tf').addEventListener('change',e=>{if(e.target.id&&/^g\d+$/.test(e.target.id))draw()})}
+    window.perSoundSettings=()=>!box||!box.checked?null:[...rows.querySelectorAll('.perrow')].map(r=>({sid:r.dataset.sid,st:+r.querySelector('.ps-st').value,pos:[...r.querySelectorAll('.ps-pos:checked')].map(c=>c.value)}))}
   const sndUpd=()=>{const any=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked});app.querySelectorAll('#tf .sndonly').forEach(f=>f.hidden=!any);const anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});app.querySelectorAll('#tf .vonly').forEach(f=>f.hidden=!anyV)};
   SOUNDS.forEach((s,i)=>{const c=document.getElementById('g'+i);if(c)c.addEventListener('change',sndUpd)});VOICING.forEach(v=>{const c=document.getElementById('v'+v.bit);if(c)c.addEventListener('change',sndUpd)});sndUpd();
   setupVrec();
@@ -5060,7 +5085,7 @@ function renderTherapist(){
   if(mp){const boxes=[...app.querySelectorAll('.mge')],sv=document.getElementById('mgSaveBtn'),st=document.getElementById('mgStat');
     mp.onchange=()=>{const ids=((window.MY_ASSIGN||{})[mp.value])||[];boxes.forEach(b=>{b.disabled=!mp.value;b.checked=ids.includes(b.value)});sv.disabled=!mp.value;st.textContent=''};
     sv.onclick=async()=>{if(!mp.value)return;sv.disabled=true;st.textContent='שומר...';
-      try{await saveAssign(mp.value,boxes.filter(b=>b.checked).map(b=>b.value));st.textContent='✓ נשמר. המטופל יראה את השינוי תוך דקה-שתיים.'}
+      try{await saveAssign(mp.value,[...boxes.filter(b=>b.checked).map(b=>b.value),...(((window.MY_ASSIGN||{})[mp.value])||[]).filter(x=>typeof x==='string'&&x[0]==='#')]);st.textContent='✓ נשמר. המטופל יראה את השינוי תוך דקה-שתיים.'}
       catch(e){st.textContent=e.message==='nokey'?'צריך קודם לחבר את המכשיר ל-GitHub (בכרטיס "חיבור ל-GitHub").':'השמירה לא הצליחה ('+e.message+'). נסי שוב.'}
       sv.disabled=false}}
   document.getElementById('chkBtn').onclick=()=>{const b=decode(document.getElementById('chk').value);document.getElementById('chkOut').textContent=b===null?'הקוד לא תקין.':'הקוד פותח: '+describe(b,document.getElementById('chk').value)};
