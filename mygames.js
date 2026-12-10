@@ -24,5 +24,7 @@ window.MY_GAMES=[
  {id:'syl-speech',icon:'🔵',name:'דיבור בצלילים',sub:'כרטיסיות תמונה: הברה אחר הברה',kind:'sylspeech',items:[]},
  {id:'vowel-ae',icon:'✋',name:'תנועות A ו-E',sub:'יד עצור = A · קערה הפוכה = E',kind:'vowelhand',items:[]},
  {id:'sh-practice',icon:'🚀',name:'תרגול ש',sub:'משפטים ארוכים ומתארים ומספרים, עם הורדת הקלטות',kind:'shpractice',items:[]},
- {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]}
+ {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
+ {id:'r-special',icon:'🩺',name:'תרגול ספציפי עבור ר',sub:'הרופאה מרפאה · הדובי אוכל רק · האופנוע צריך · זהירות!',kind:'rspecial',items:[]},
+ {id:'chr-words',icon:'⬅️',name:'ח+ר: אחורה, מוכרת, חמורים',sub:'לך אחורה! ומשחקים עם מילים ומשפטים',kind:'chrwords',items:[]}
 ];
