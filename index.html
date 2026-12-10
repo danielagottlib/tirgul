@@ -1562,8 +1562,8 @@ body{background:#5E8F55}
 .r2scene.ach{position:relative;min-height:min(52vh,420px);background:#d8f3dc center/cover no-repeat;border-radius:18px;overflow:hidden}
 .achcake{position:absolute;left:4%;bottom:10%;z-index:2}.achcake .r2big,.achcake span{height:min(150px,20vh);font-size:110px}
 .achline{position:absolute;right:2%;top:4%;display:flex;gap:4px;z-index:2}.achwait{display:inline-block;animation:ypdance .6s ease-in-out infinite alternate}.achwait img{height:min(64px,9vh)}.achwait span{font-size:48px}
-.achani{position:absolute;bottom:8%;right:4%;border:0;background:#fffb;border-radius:22px;padding:6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:3;font:inherit;font-size:20px;font-weight:800}
-.achani .r2big{height:min(130px,18vh);font-size:96px}
+.achani{position:absolute;bottom:8%;right:4%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:3;font:inherit;font-size:20px;font-weight:800}
+.achani .r2big{height:min(130px,18vh);font-size:96px;background:transparent}.achani b{background:#fffd;border-radius:999px;padding:2px 14px;margin-top:4px}.achcake img{height:min(170px,24vh)!important}
 .achani.sneak{animation:achSneak 9s ease-in-out forwards}.achani.back{right:4%;transition:right .9s;animation:achBack .9s ease-out}
 @keyframes achSneak{0%{right:4%}15%{right:14%}25%{right:14%}45%{right:30%}55%{right:30%}80%{right:48%}100%{right:52%}}
 @keyframes achBack{0%{right:45%;transform:rotate(-12deg)}100%{right:4%;transform:rotate(0)}}
@@ -3386,7 +3386,7 @@ function renderAct(){
         <button class="achani ${d.ph}" id="achani" type="button" ${d.ph==='sneak'?'':'disabled'}>${pic(it[1],'r2big')}<b>${it[0]}</b></button></div></div>`);
     const b=document.getElementById('achani');
     if(d.ph==='sneak')b.onclick=()=>{SFX.whoosh&&SFX.whoosh();SFX.good();d.ph='back';render();
-      const s=it[0]+', '+go+' אחורה!';TIMERS.push(setTimeout(()=>{saySeq([it[2]+', '+goV+' אֲחוֹרָה!']);sayIt([s,it[1]],()=>{d.k++;d.ph='sneak';render()})},1100))};
+      const s=it[0]+', '+go+' אחורה!';TIMERS.push(setTimeout(()=>{saySeq([it[2]+', '+goV+' אחורה!']);sayIt([s,it[1]],()=>{d.k++;d.ph='sneak';render()})},1100))};
     return;
   }
   if(S.act==='mine'&&d.game.kind==='chrwords'){
