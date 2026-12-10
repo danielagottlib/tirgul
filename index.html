@@ -1559,25 +1559,31 @@ body{background:#5E8F55}
 .ypd{display:inline-block;font-size:64px;line-height:1;animation:ypdance .55s ease-in-out infinite alternate;animation-delay:var(--d);transform-origin:50% 100%}.ypd img{height:min(130px,17vh);display:block}
 @keyframes ypdance{0%{transform:translateY(0) rotate(calc(var(--r)*-8deg))}100%{transform:translateY(-22px) rotate(calc(var(--r)*8deg))}}
 .ypart .row{position:relative;z-index:3}
-.r2scene.chrace,.r2scene.chfarm,.r2scene.chstall,.r2scene.chstreet{position:relative;min-height:min(52vh,420px);background:#d8f3dc center/cover no-repeat;border-radius:18px;overflow:hidden}
+.r2scene.chrace,.r2scene.chfarm,.r2scene.chstall,.r2scene.chstreet{position:relative;min-height:min(62vh,480px);background:#d8f3dc center/cover no-repeat;border-radius:18px;overflow:hidden}
 .chimg{height:min(80px,11vh);font-size:60px;line-height:1;display:block}
+.r2scene.chrace{background:repeating-linear-gradient(180deg,#7bc47f 0 23%,#fff 23% 24%),#7bc47f}
+.r2scene.chstreet{background:linear-gradient(180deg,#bfe6ff 0 45%,#cfcfcf 45% 52%,#555 52% 92%,#cfcfcf 92%)}
+.r2scene.chstreet::after{content:'';position:absolute;left:0;right:0;top:71%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 40px,transparent 40px 80px)}
+.chhouses{position:absolute;left:0;right:0;top:12%;display:flex;justify-content:space-around;font-size:min(90px,12vh)}
+.r2scene.chstall{background:linear-gradient(180deg,#fde2c4 0 70%,#d9a066 70%)}
+.r2scene.chstall::before{content:'';position:absolute;left:0;right:0;top:0;height:9%;background:repeating-linear-gradient(90deg,#e63946 0 50px,#fff 50px 100px)}
 .chflag{position:absolute;left:8%;top:0;bottom:0;font-size:40px;border-left:5px dashed #fff;display:flex;align-items:center;padding-left:4px}
 .chlane{position:absolute;left:0;right:0;height:23%}
 .chrun{position:absolute;right:2%;top:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;font:inherit;font-weight:800;cursor:pointer;padding:0}
-.chrun .chimg{height:min(62px,8vh);font-size:48px}
+.chrun .chimg{height:min(84px,11vh);font-size:64px}
 .chrun.run{animation:chRun var(--t) ease-out forwards}.chrun.pick,.chrun.said{right:var(--to)}
 @keyframes chRun{from{right:2%}to{right:var(--to)}}
 .chrun b,.chseller b,.chitem small,.chgate b{background:#fffd;border-radius:999px;padding:1px 10px;font-size:16px;color:#333}
 .chrun.no{animation:chNo .4s}@keyframes chNo{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .chdonks{position:absolute;bottom:6%;right:4%;left:28%;display:flex;flex-wrap:wrap-reverse;gap:6px}
-.chdonk{display:inline-block;animation:ypdance .6s ease-in-out infinite alternate;animation-delay:var(--d)}.chdonk.new{animation:chTrot 1s ease-out}.chdonk .chimg{height:min(100px,14vh);font-size:80px}
+.chdonk{display:inline-block;animation:ypdance .6s ease-in-out infinite alternate;animation-delay:var(--d)}.chdonk.new{animation:chTrot 1s ease-out}.chdonk .chimg{height:min(150px,20vh);font-size:110px}
 @keyframes chTrot{from{transform:translateX(-320px)}to{transform:none}}
-.chgate{position:absolute;left:3%;bottom:8%;border:0;background:#8b5a2bdd;border-radius:16px;padding:10px 14px;font-size:44px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:inherit}
+.chgate{position:absolute;left:3%;bottom:8%;border:0;background:#8b5a2bdd;border-radius:16px;padding:12px 18px;font-size:70px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:inherit}
 .chseller{position:absolute;right:3%;bottom:4%;display:flex;flex-direction:column;align-items:center}.chseller .chimg{height:min(170px,24vh);font-size:120px}
-.chshelf{position:absolute;left:3%;right:26%;top:8%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#c8935acc;border-radius:16px;padding:10px}
-.chitem{border:0;background:transparent;border-radius:14px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit}.chitem.sold{opacity:.2}
+.chshelf{position:absolute;left:3%;right:28%;top:14%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#c8935acc;border-radius:16px;padding:10px}
+.chitem .chimg{height:min(100px,13vh);font-size:76px}.chitem{border:0;background:transparent;border-radius:14px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit}.chitem.sold{opacity:.2}
 .chbag{position:absolute;left:4%;bottom:4%;background:#fffd;border-radius:14px;padding:4px 10px;font-size:30px;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:60%}.chbag img{height:34px}
-.chpass{position:absolute;bottom:8%;right:-20%;border:0;background:transparent;cursor:pointer;padding:0}.chpass.go{animation:chPass 6s linear infinite}.chpass .chimg{height:min(140px,20vh);font-size:110px}
+.chpass{position:absolute;bottom:12%;z-index:2;right:-20%;border:0;background:transparent;cursor:pointer;padding:0}.chpass.go{animation:chPass 6s linear infinite}.chpass .chimg{height:min(170px,24vh);font-size:130px}
 @keyframes chPass{from{right:-20%}to{right:110%}}
 .r2scene.ach{position:relative;min-height:min(52vh,420px);background:#d8f3dc center/cover no-repeat;border-radius:18px;overflow:hidden}
 .achcake{position:absolute;left:4%;bottom:10%;z-index:2}.achcake .r2big,.achcake span{height:min(150px,20vh);font-size:110px}
@@ -3428,7 +3434,7 @@ function renderAct(){
       if(d.r>=d.rounds.length){finish();return}
       const R=d.rounds[d.r],last=R.reduce((a,b)=>b.to<a.to?b:a);
       shell(`<div class="card stage ra"><p class="jmsg">${d.ph==='run'?'רצים... מי יהיה אחרון? 🏁':d.ph==='pick'?'מי אחרון? לוחצים על מי שהגיע אחרון 🐢':`ה${last.n} אחרון! 🏁`}</p><div class="progress">${d.r+1} / ${d.rounds.length}</div>
-        <div class="r2scene chrace" style="background-image:url(scn/torch-park.jpg)"><div class="chflag">🏁</div>
+        <div class="r2scene chrace"><div class="chflag">🏁</div>
         ${R.map((a,i)=>`<div class="chlane" style="top:${6+i*23}%"><button class="chrun ${d.ph}" data-i="${i}" type="button" style="--to:${a.to}%;--t:${a.t}s" ${d.ph==='pick'?'':'disabled'}>${pic(a.e,'chimg')}<b>${a.n}</b></button></div>`).join('')}</div></div>`);
       if(d.ph==='run'){TIMERS.push(setTimeout(()=>{d.ph='pick';render()},Math.max(...R.map(a=>a.t))*1000+300));return}
       app.querySelectorAll('.chrun.pick').forEach(b=>b.onclick=()=>{const a=R[+b.dataset.i];if(a!==last){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
@@ -3447,7 +3453,7 @@ function renderAct(){
       if(d.k>=d.list.length){finish();return}
       const seller=J.p3?`<img class="chimg" src="${J.p3}" alt="" data-e="👩">`:'<span class="chimg">👩</span>';
       shell(`<div class="card stage ra"><p class="jmsg">${d.ph==='said'?'המוכרת מכרה לך! 🛍️':'קונים בדוכן! לוחצים על מה שרוצים לקנות 🛒'}</p><div class="progress">${d.k+1} / ${d.list.length}</div>
-        <div class="r2scene chstall" style="background-image:url(scn/city.jpg)"><div class="chseller">${seller}<b>המוכרת</b></div>
+        <div class="r2scene chstall"><div class="chseller">${seller}<b>המוכרת</b></div>
           <div class="chshelf">${d.list.map((o,i)=>`<button class="chitem ${o.sold?'sold':''}" data-i="${i}" type="button" ${o.sold||d.ph==='said'?'disabled':''}>${pic(o.e,'chimg')}<small>${o.n}</small></button>`).join('')}</div>
           <div class="chbag">🛍️ ${d.list.filter(o=>o.sold).map(o=>pic(o.e)).join('')}</div></div></div>`);
       app.querySelectorAll('.chitem:not([disabled])').forEach(b=>b.onclick=()=>{const o=d.list[+b.dataset.i];o.sold=true;SFX.good();d.ph='said';render();
@@ -3457,7 +3463,7 @@ function renderAct(){
     if(d.k>=d.list.length){finish();return}
     const it=d.list[d.k];
     shell(`<div class="card stage ra"><p class="jmsg">${d.ph==='said'?`ה${it.n} ברחוב! 🏘️`:'מה עובר ברחוב? לוחצים עליו כדי לעצור אותו 🚦'}</p><div class="progress">${d.k+1} / ${d.list.length}</div>
-      <div class="r2scene chstreet" style="background-image:url(scn/city.jpg)"><button class="chpass ${d.ph==='said'?'stop':'go'}" id="chpass" type="button" ${d.ph==='said'?'disabled':''}>${pic(it.e,'chimg')}</button></div></div>`);
+      <div class="r2scene chstreet"><div class="chhouses">🏠🏪🏫🏠🏥🏠</div><button class="chpass ${d.ph==='said'?'stop':'go'}" id="chpass" type="button" ${d.ph==='said'?'disabled':''}>${pic(it.e,'chimg')}</button></div></div>`);
     const b=document.getElementById('chpass');if(d.ph!=='said')b.onclick=()=>{SFX.good();d.ph='said';const r=b.getBoundingClientRect(),p=b.parentElement.getBoundingClientRect();d.at=Math.round((p.right-r.right)/p.width*100);render();
       const nb=document.getElementById('chpass');nb.style.right=d.at+'%';say('ה'+it.n+' ברחוב',it.e,()=>{d.k++;d.ph='go';d.at=null;render()})};
     else if(d.at!=null)b.style.right=d.at+'%';
