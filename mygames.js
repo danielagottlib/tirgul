@@ -26,5 +26,5 @@ window.MY_GAMES=[
  {id:'sh-practice',icon:'🚀',name:'תרגול ש',sub:'משפטים ארוכים ומתארים ומספרים, עם הורדת הקלטות',kind:'shpractice',items:[]},
  {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
  {id:'r-special',icon:'🩺',name:'תרגול ספציפי עבור ר',sub:'הרופאה מרפאה · הדובי אוכל רק · האופנוע צריך · זהירות!',kind:'rspecial',items:[]},
- {id:'chr-words',icon:'⬅️',name:'ח+ר: אחורה, מוכרת, חמורים',sub:'לך אחורה! ומשחקים עם מילים ומשפטים',kind:'chrwords',items:[]}
+ {id:'chr-words',icon:'⬅️',name:'ח+ר: אחורה, מוכרת, חמורים',sub:'לך אחורה · מי אחרון? · סופרים חמורים · המוכרת · מה ברחוב?',kind:'chrwords',items:[]}
 ];
