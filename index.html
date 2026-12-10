@@ -1553,6 +1553,12 @@ body{background:#5E8F55}
 .rccop.alert{animation:jwJump .4s ease-in-out 4 alternate}
 .rcrun{position:absolute;top:var(--y);left:105%;width:min(150px,19vh);padding:0;border:0;background:none;cursor:pointer;z-index:2;animation:rcRun var(--dur) linear infinite;touch-action:none}
 .rcrun:hover{animation-play-state:paused}
+.ypart{position:relative;overflow:hidden;background:#cfe8ff center/cover no-repeat;min-height:min(70vh,560px);justify-content:space-between}
+.yptitle{position:relative;z-index:3;background:#fffd;border-radius:999px;padding:8px 22px;font-size:clamp(20px,3.4vw,32px);font-weight:800;color:#C2255C;margin-top:8px;animation:ascGlow .8s ease-in-out infinite alternate}
+.ypdance{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 10px;margin-top:auto}
+.ypd{display:inline-block;font-size:64px;line-height:1;animation:ypdance .55s ease-in-out infinite alternate;animation-delay:var(--d);transform-origin:50% 100%}.ypd img{height:min(130px,17vh);display:block}
+@keyframes ypdance{0%{transform:translateY(0) rotate(calc(var(--r)*-8deg))}100%{transform:translateY(-22px) rotate(calc(var(--r)*8deg))}}
+.ypart .row{position:relative;z-index:3}
 .perrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid #0001}.perrow .checks{display:flex!important;flex-wrap:wrap;gap:6px;grid-template-columns:none}.perrow .checks label{margin:0}.perrow b{min-width:70px}.perrow select{max-width:240px}
 .r2scene.jr,.r2scene.yr{display:block;min-height:min(56vh,460px)}
 .r2scene.bk{align-items:flex-end;justify-content:space-around}.bkkid{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;cursor:pointer;position:relative}.bkkid b{background:#fff;border-radius:999px;padding:2px 12px;font-size:20px;margin-top:4px}
@@ -2393,7 +2399,7 @@ function header(title,back){
 /* on a computer the game must fit the screen without scrolling: if the game card is taller than the window,
    it is shrunk evenly (CSS zoom) just enough to fit; checked again after pictures load and when the window changes */
 /* pictures that are only a blank placeholder (a few pixels) are replaced by their emoji */
-function fixBlankImgs(){app.querySelectorAll('img[data-e]').forEach(im=>{const fix=()=>{if(im.naturalWidth&&im.naturalWidth<20){const s=document.createElement('span');s.textContent=im.dataset.e;s.style.fontSize='min(80px,10vh)';im.replaceWith(s)}};if(im.complete)fix();else im.addEventListener('load',fix,{once:true})})}
+function fixBlankImgs(){app.querySelectorAll('img[data-e]').forEach(im=>{const fix=()=>{if(im.naturalWidth&&im.naturalWidth<20){const s=document.createElement('span');s.textContent=/^[\x00-\x7F]+$/.test(im.dataset.e)?(im.dataset.fb||'🧒'):im.dataset.e;s.style.fontSize='min(80px,10vh)';im.replaceWith(s)}};if(im.complete)fix();else im.addEventListener('load',fix,{once:true})})}
 /* pictures standing on a scene (street, farm, kitchen...) must have no white box around them: the white that touches
    the picture's edge is made transparent once (in a canvas) and the clean copy is reused */
 const CUT_CACHE={};
@@ -3255,7 +3261,7 @@ function renderAct(){
        The child taps a bike and then the child it fits, and says "אופניים לרוני" */
     const R=window.RA_IMG||{},W=window.WORD_IMG||{},round=d.rounds[d.r];if(!round){finish();return}
     const H=[95,140,190],BH=[60,92,128],bike=s=>W['🚲']?`<img src="${W['🚲']}" alt="" style="height:${BH[s]}px">`:`<span style="font-size:${BH[s]}px">🚲</span>`;
-    const kid=k=>R[k.pic]?`<img src="${R[k.pic]}" alt="" style="height:${H[k.s]}px">`:`<span style="font-size:${H[k.s]*.6}px">${k.f?'👧':'👦'}</span>`;
+    const kid=k=>R[k.pic]?`<img src="${R[k.pic]}" alt="" data-e="${k.f?'👧':'👦'}" style="height:${H[k.s]}px">`:`<span style="font-size:${H[k.s]*.6}px">${k.f?'👧':'👦'}</span>`;
     const all=round.every(k=>k.got);
     shell(`<div class="card stage ra"><p class="jmsg">${all?'לכולם יש אופניים! 🎉':d.sel!=null?'למי מתאימים האופניים האלה? לוחצים על הילד 👆':'לוחצים על אופניים ואז על הילד שהם מתאימים לו – לפי הגודל 🚲'}</p><div class="progress">${d.r+1} / ${d.rounds.length}</div>
       <div class="r2scene bk" style="background-image:url(scn/torch-park.jpg)">${round.map((k,i)=>`<button class="bkkid" data-i="${i}" type="button" ${k.got?'disabled':''}>${kid(k)}${k.got?`<span class="bkhas">${bike(k.s)}</span>`:''}<b>${k.n}</b></button>`).join('')}</div>
@@ -3270,7 +3276,7 @@ function renderAct(){
   if(S.act==='yrjeru'){
     /* "הגיע לירושלים" (י+ר): the Western Wall plaza; each time a minibus comes, stops and lets one person off
        (grandpa, grandma, the aunt, Roni...); the child says "סבא הגיע לירושלים" and the person joins the plaza */
-    const J=window.JERU_IMG||{},W=window.WORD_IMG||{},N=d.list.length,cur=d.list[d.k],who=c=>J[c.k]?`<img src="${J[c.k]}" alt="">`:`<span>${c.e}</span>`;
+    const J=window.JERU_IMG||{},W=window.WORD_IMG||{},N=d.list.length,cur=d.list[d.k],who=c=>J[c.k]?`<img src="${J[c.k]}" alt="" data-e="${c.e}">`:`<span>${c.e}</span>`;
     if(d.k>=N){finish();return}
     const bus=W['🚐']?`<img src="${W['🚐']}" alt="">`:'<span>🚐</span>';
     shell(`<div class="card stage ra"><p class="jmsg">${d.ph==='wait'?'לוחצים על המיניבוס – מי יגיע הפעם לירושלים? 🚐':d.ph==='out'?`${cur.n} ${cur.f?'הגיעה':'הגיע'} לירושלים! 🎉`:'המיניבוס נוסע... 🚐'}</p><div class="progress">${d.k+1} / ${N}</div>
@@ -3345,9 +3351,8 @@ function renderAct(){
       return}
     /* razhir */
     shell(`<div class="card stage ra"><p class="jmsg">${d.warned?'כל הכבוד, שמרת עליו! 🛡️':'הילד הולך בשביל... רואים משהו מסוכן? לוחצים עליו ואומרים "זהירות!" ⚠️'}</p><div class="progress">${d.k+1} / ${N}</div>
-      <div class="r2scene zh" style="background-image:url(scn/torch-park.jpg)"><div class="r2walker ${d.warned?'stop':'walk'}">${pic(window.RA_IMG&&RA_IMG.k9?'k9':'🚶','r2kid')}</div>
+      <div class="r2scene zh" style="background-image:url(scn/torch-park.jpg)"><div class="r2walker ${d.warned?'stop':'walk'}">${window.RA_IMG&&RA_IMG.k9?`<img class="r2kid" src="${RA_IMG.k9}" alt="" data-e="🧒">`:'<span class="r2kid" style="font-size:90px">🧒</span>'}</div>
         <button class="r2haz" type="button" ${d.warned?'disabled':''}>${pic(it[1],'r2big')}</button></div></div>`);
-    {const kid=app.querySelector('.r2walker img[data-e="k9"]');if(kid&&RA_IMG.k9)kid.src=RA_IMG.k9}
     const hz=app.querySelector('.r2haz');if(hz&&!d.warned)hz.onclick=()=>{SFX.good();d.warned=true;render();talk('זהירות, '+it[0]+'!','זְהִירוּת, '+it[2]+'!',()=>{d.k++;d.warned=false;render()})};
     return;
   }
@@ -4699,7 +4704,7 @@ function renderAct(){
     const W=window.WORD_IMG||{},R=d.rounds,fin=d.r>=R.length;if(fin){finish();return}
     const kids=R[d.r],pic=o=>W[o[1]]?`<img src="${W[o[1]]}" alt="">`:`<span class="rwe">${o[1]}</span>`;
     shell(`<div class="card stage ra"><p class="jmsg">מה כל אחד רוצה? גוררים לכל ילד את מה שהוא רוצה 🎁</p><div class="progress">${d.r+1} / ${R.length}</div>
-      <div class="rwkids">${kids.map((k,i)=>`<div class="rwkid ${k.got?'got':''}" data-i="${i}"><div class="rwbub">${pic(k.o)}</div><div class="rwface">${(window.RA_IMG&&RA_IMG[RA_KIDPIC[k.name]])?`<img src="${RA_IMG[RA_KIDPIC[k.name]]}" alt="">`:(k.g?'👧':'👦')}</div><div class="rwname">${k.name}</div>${k.got?`<div class="rwhas">${pic(k.o)}</div>`:''}</div>`).join('')}</div>
+      <div class="rwkids">${kids.map((k,i)=>`<div class="rwkid ${k.got?'got':''}" data-i="${i}"><div class="rwbub">${pic(k.o)}</div><div class="rwface">${(window.RA_IMG&&RA_IMG[RA_KIDPIC[k.name]])?`<img src="${RA_IMG[RA_KIDPIC[k.name]]}" alt="" data-e="${k.g?'👧':'👦'}">`:(k.g?'👧':'👦')}</div><div class="rwname">${k.name}</div>${k.got?`<div class="rwhas">${pic(k.o)}</div>`:''}</div>`).join('')}</div>
       <div class="rwtray">${d.tray.map((o,j)=>o?`<button class="rwitem ${d.sel===j?'sel':''}" data-j="${j}" type="button">${pic(o)}<span>${esc(o[0])}</span></button>`:'<span class="rwitem empty"></span>').join('')}</div></div>`);
     swapPics(app);
     const give=(j,i)=>{const o=d.tray[j],k=kids[i];if(!o||!k||k.got)return;
@@ -4868,7 +4873,24 @@ function shopGame(d,kind,shell){
   else recStep(host,ok);
 }
 function bad(b){SFX.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');const c=document.getElementById('cheer');if(c)c.textContent='נסו שוב 🙂'}
+/* "י+ר" games end with a party: everyone dances at the Western Wall to the melody, confetti and balloons,
+   and only then the usual end screen (so a game never just stops) */
+function yrParty(done){
+  loadScriptOnce('jeru-img.js?v=1',()=>{});
+  const J=window.JERU_IMG||{},R=window.RA_IMG||{},cols=['#FF6B6B','#FFD43B','#69DB7C','#4DABF7','#B197FC','#FF922B','#F783AC'];
+  const pics=[...Object.keys(J).map(k=>J[k]),...['k1','k2','k4','k5','k7','k9'].map(k=>R[k]).filter(Boolean)].slice(0,10);
+  const em=['👴','👵','👩','👨','👦','👧','👶','🧑','🐸','🐢'];
+  const dancers=(pics.length?pics:em).map((x,i)=>`<span class="ypd" style="--d:${(i*.13).toFixed(2)}s;--r:${i%2?-1:1}">${pics.length?`<img src="${x}" alt="" data-e="🧒">`:x}</span>`).join('');
+  const conf=Array.from({length:50},(x,k)=>`<b style="left:${(k*19)%100}%;--c:${cols[k%7]};--d:${((k%10)*.3).toFixed(1)}s;--t:${(2.6+(k%4)*.5).toFixed(1)}s"></b>`).join('');
+  const bal=Array.from({length:10},(x,k)=>`<i class="jw-bal" style="left:${(k*9.7+3)%95}%;--c:${cols[k%7]};--d:${((k*.5)%3).toFixed(1)}s;--t:${5+(k%4)}s"></i>`).join('');
+  app.innerHTML=header(titleFor(),S.data&&S.data.from||'home')+`<div class="card stage ypart" style="background-image:url(scn/kotel.jpg)"><div class="jw-conf">${conf}</div>${bal}
+    <div class="yptitle">🎉 כל הכבוד! חוגגים בירושלים! 🎶</div><div class="ypdance">${dancers}</div>
+    <div class="row"><button class="btn sun" id="ypok" type="button">✨ סיימנו!</button></div></div>`;
+  bindCommon();fixBlankImgs();SFX.fanfare();TIMERS.push(setTimeout(()=>SFX.tune&&SFX.tune(),700));TIMERS.push(setTimeout(()=>SFX.tune&&SFX.tune(),7400));
+  const end=()=>{clearTimers();done()};document.getElementById('ypok').onclick=end;TIMERS.push(setTimeout(end,14000));
+}
 function finish(){
+  if(S.stage==='yr'&&S.mg==='yr-words'&&S.data&&!S.data.partied&&S.act!=='mine'){S.data.partied=1;clearTimers();yrParty(()=>finish());return}
   clearTimers();SFX.fanfare();TIMERS.push(setTimeout(()=>voice('done'),900));
   logEv('סיום משחק',titleFor(),S.data&&S.data.st0!=null?S.stars-S.data.st0:'');
   if(S.gkey){const p=prog();const g=p.games[S.gkey]||(p.games[S.gkey]={s:0,d:0});g.d++;saveProg(p)}
