@@ -2277,6 +2277,8 @@ async function saveAssign(code,ids){const tok=ghToken();if(!tok)throw new Error(
   const w={};if(r.ok){try{new Function('window',decodeURIComponent(escape(atob((await r.json()).content.replace(/\n/g,'')))))(w)}catch(e){}}
   const A=Object.assign({},window.MY_ASSIGN||{},w.MY_ASSIGN||{});const k=fmtCode(code);if(ids.length)A[k]=ids;else delete A[k];
   await ghPutFile('assign.js','/* which personal games each patient code sees (saved from the therapist screen) */\nwindow.MY_ASSIGN='+JSON.stringify(A,null,1)+';\n','משחקים אישיים: '+k);window.MY_ASSIGN=A}
+/* GitHub refuses a save when another save landed a moment before: wait and try again (up to 4 times) */
+async function saveAssignRetry(code,ids){for(let i=0;;i++){try{return await saveAssign(code,ids)}catch(e){if(e.message==='nokey'||i>=3)throw e;await new Promise(r=>setTimeout(r,2500*(i+1)))}}}
 /* tries the automatic save; without a key (or on failure) falls back to the copy-and-paste steps */
 async function applyCodes(out,addBlocked,addReplaced,doneMsg){out.innerHTML='<p class="muted">שומר...</p>';
   try{await ghUpdateCodes(addBlocked,addReplaced);out.innerHTML=`<p class="cheer" style="font-size:20px">✓ ${doneMsg}</p><p class="muted" style="font-size:15px">נכנס לתוקף תוך דקה-שתיים.</p>`}
@@ -5164,7 +5166,7 @@ function renderTherapist(){
     const orA=document.getElementById('optRa');const upd=()=>{if(!o||!sel)return;const onS=!!(cb&&cb.checked),onR=!!(cbr&&cbr.checked);o.hidden=!onS;o.disabled=!onS;if(orA){orA.hidden=!onR;orA.disabled=!onR}if(!onS&&!onR&&sel.value==='7')sel.value='5'};const tf=document.getElementById('tf');if(tf)tf.addEventListener('change',upd);if(sel){sel.addEventListener('focus',upd);sel.addEventListener('mousedown',upd)}upd()}
   {const gs=document.getElementById('goalsToSheet');if(gs)gs.onclick=()=>{const seen=new Set();let n=0;savedList().forEach(r=>{const c=fmtCode(r.c);if(seen.has(c)||isBlocked(r.c)||replacedBy(r.c))return;seen.add(c);logSend({code:c,ev:'מטרות',name:r.n||'',target:describe(decode(r.c)||0,r.c)});n++});gs.disabled=true;document.getElementById('goalsStat').textContent='✓ נשלחו '+n+' קודים לגיליון. מעכשיו גם כל קוד חדש נשמר שם עם המטרות שלו.'}}
   document.getElementById('tf').onsubmit=e=>{
-    e.preventDefault();let bits=0;app.querySelectorAll('#tf input[type=checkbox]').forEach(c=>{if(c.checked)bits|=1<<+c.dataset.bit});const anyS=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked}),anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});
+    e.preventDefault();let bits=0;app.querySelectorAll('#tf input[type=checkbox][data-bit]').forEach(c=>{if(c.checked&&c.dataset.bit!=='')bits|=1<<+c.dataset.bit});const anyS=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked}),anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});
     const ss=+document.getElementById('stageSel').value,vs=+document.getElementById('vstageSel').value;if(anyS&&ss!==6)bits|=ss<<18;const vLong=anyV&&vs<6;
     const per=anyS&&window.perSoundSettings?perSoundSettings():null;
     if(per){if(per.some(p=>!p.pos.length)){document.getElementById('terr').textContent='בהגדרה הנפרדת: סמני לפחות מיקום אחד לכל הגה.';return}
@@ -5209,9 +5211,10 @@ function renderTherapist(){
       <p class="muted" style="font-size:15px">הקוד נשמר בטבלה למטה רק במכשיר הזה. כדי לשנות מטרות, יוצרים קוד חדש ושולחים אותו.</p></div>`;
     document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);document.getElementById('copied').textContent='ההודעה הועתקה. אפשר להדביק בוואטסאפ.'}catch(err){const t=document.getElementById('msg');t.select();document.getElementById('copied').textContent='סמנתי את ההודעה. העתיקי עם Ctrl+C.'}};
     {const sw=document.getElementById('msgSwap');if(sw)sw.onclick=()=>{const up=msg===updMsg;msg=up?fullMsg:updMsg;document.getElementById('msg').value=msg;sw.textContent=up?'להודעת העדכון':'להודעת הפתיחה המלאה';document.getElementById('copied').textContent=''}}
+    let pRep=Promise.resolve();
     if(prev.length){const ro=document.createElement('div');ro.className='card form';document.getElementById('result').appendChild(ro);const map={};prev.forEach(c=>map[c]=code);
-      applyCodes(ro,null,map,`הקוד הקודם של ${esc(nick)} (${prev.map(esc).join(', ')}) הוחלף בקוד החדש. מי שנכנס עם הקוד הישן יעבור לבד לקוד החדש, עם כל הכוכבים והמדבקות.`)}
-    if(mg.length||toks.length)saveAssign(code,[...mg,...toks]).then(()=>{const e=document.getElementById('mgSave');if(e)e.textContent=toks.length?'✓ ההגדרות לכל הגה'+(mg.length?' והמשחקים האישיים':'')+' נשמרו. הן ייכנסו לתוקף אצל המטופל תוך דקה-שתיים.':'✓ המשחקים האישיים נשמרו. הם יופיעו אצל המטופל תוך דקה-שתיים.'})
+      pRep=applyCodes(ro,null,map,`הקוד הקודם של ${esc(nick)} (${prev.map(esc).join(', ')}) הוחלף בקוד החדש. מי שנכנס עם הקוד הישן יעבור לבד לקוד החדש, עם כל הכוכבים והמדבקות.`)}
+    if(mg.length||toks.length)pRep.then(()=>saveAssignRetry(code,[...mg,...toks])).then(()=>{const e=document.getElementById('mgSave');if(e)e.textContent=toks.length?'✓ ההגדרות לכל הגה'+(mg.length?' והמשחקים האישיים':'')+' נשמרו. הן ייכנסו לתוקף אצל המטופל תוך דקה-שתיים.':'✓ המשחקים האישיים נשמרו. הם יופיעו אצל המטופל תוך דקה-שתיים.'})
       .catch(e=>{const el=document.getElementById('mgSave');if(el)el.textContent=e.message==='nokey'?'כדי לשמור משחקים אישיים צריך קודם לחבר את המכשיר ל-GitHub (בכרטיס למטה).':'שמירת המשחקים לא הצליחה ('+e.message+'). אפשר לנסות שוב בכרטיס "משחקים אישיים למטופלים".'});
     document.getElementById('result').scrollIntoView({behavior:'smooth'});
   };
@@ -5241,7 +5244,7 @@ function renderTherapist(){
   if(mp){const boxes=[...app.querySelectorAll('.mge')],sv=document.getElementById('mgSaveBtn'),st=document.getElementById('mgStat');
     mp.onchange=()=>{const ids=((window.MY_ASSIGN||{})[mp.value])||[];boxes.forEach(b=>{b.disabled=!mp.value;b.checked=ids.includes(b.value)});sv.disabled=!mp.value;st.textContent=''};
     sv.onclick=async()=>{if(!mp.value)return;sv.disabled=true;st.textContent='שומר...';
-      try{await saveAssign(mp.value,[...boxes.filter(b=>b.checked).map(b=>b.value),...(((window.MY_ASSIGN||{})[mp.value])||[]).filter(x=>typeof x==='string'&&x[0]==='#')]);st.textContent='✓ נשמר. המטופל יראה את השינוי תוך דקה-שתיים.'}
+      try{await saveAssignRetry(mp.value,[...boxes.filter(b=>b.checked).map(b=>b.value),...(((window.MY_ASSIGN||{})[mp.value])||[]).filter(x=>typeof x==='string'&&x[0]==='#')]);st.textContent='✓ נשמר. המטופל יראה את השינוי תוך דקה-שתיים.'}
       catch(e){st.textContent=e.message==='nokey'?'צריך קודם לחבר את המכשיר ל-GitHub (בכרטיס "חיבור ל-GitHub").':'השמירה לא הצליחה ('+e.message+'). נסי שוב.'}
       sv.disabled=false}}
   document.getElementById('chkBtn').onclick=()=>{const b=decode(document.getElementById('chk').value);document.getElementById('chkOut').textContent=b===null?'הקוד לא תקין.':'הקוד פותח: '+describe(b,document.getElementById('chk').value)};
