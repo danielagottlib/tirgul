@@ -3429,7 +3429,7 @@ function renderAct(){
        chrsell   "המוכרת מוכרת": the seller at the market stall; the child buys and says "המוכרת מוכרת לחם"
        chrstreet "מה ברחוב?": things pass along the street; the child stops one and says "האוטובוס ברחוב" */
     const W=window.WORD_IMG||{},J=window.JERU_IMG||{},pic=(e,cls)=>W[e]?`<img class="${cls||''}" src="${W[e]}" alt="" data-e="${e}">`:`<span class="${cls||''}">${e}</span>`;
-    const say=(txt,e,cb)=>TIMERS.push(setTimeout(()=>{saySeq([txt]);sayIt([txt,e],cb)},800));
+    const VOC=s=>s.replace(/המוכרת/g,'הַמּוֹכֶרֶת').replace(/מוכרת/g,'מוֹכֶרֶת').replace(/חמורים/g,'חֲמוֹרִים').replace(/חמור/g,'חֲמוֹר'),say=(txt,e,cb)=>TIMERS.push(setTimeout(()=>{saySeq([VOC(txt)]);sayIt([txt,e],cb)},800));
     if(S.act==='chrlast'){
       if(d.r>=d.rounds.length){finish();return}
       const R=d.rounds[d.r],last=R.reduce((a,b)=>b.to<a.to?b:a);
