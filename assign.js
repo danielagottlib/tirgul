@@ -25,5 +25,10 @@ window.MY_ASSIGN={
  ],
  "22XD-8WDE-SV": [
   "sh-practice"
+ ],
+ "KLW5-6U4P": [
+  "yr-words",
+  "r-special",
+  "chr-words"
  ]
 };
