@@ -1559,6 +1559,7 @@ body{background:#5E8F55}
 .ypd{display:inline-block;font-size:64px;line-height:1;animation:ypdance .55s ease-in-out infinite alternate;animation-delay:var(--d);transform-origin:50% 100%}.ypd img{height:min(130px,17vh);display:block}
 @keyframes ypdance{0%{transform:translateY(0) rotate(calc(var(--r)*-8deg))}100%{transform:translateY(-22px) rotate(calc(var(--r)*8deg))}}
 .ypart .row{position:relative;z-index:3}
+.scnload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#1c5d8c;z-index:5;background:#cfe8f7}
 .r2scene.chrace,.r2scene.chfarm,.r2scene.chstall,.r2scene.chstreet{position:relative;min-height:min(62vh,480px);background:#d8f3dc center/cover no-repeat;border-radius:18px;overflow:hidden}
 .chimg{height:min(80px,11vh);font-size:60px;line-height:1;display:block}
 .r2scene.chrace{background:repeating-linear-gradient(180deg,#7bc47f 0 23%,#fff 23% 24%),#7bc47f}
@@ -2847,6 +2848,20 @@ const CHR_RACE=[['צב','🐢'],['ארנב','🐇'],['סוס','🐴'],['כלב',
 const CHR_SHOP=[['לחם','🍞'],['תפוחים','🍎'],['פרחים','💐'],['ענבים','🍇'],['גבינה','🧀'],['עוגה','🎂'],['בננות','🍌'],['גזר','🥕'],['ביצים','🥚']];
 const CHR_STREET=[['אוטובוס','🚌'],['מכונית','🚗'],['משאית','🚚'],['אופנוע','🏍️'],['כלב','🐕'],['חתול','🐈'],['מונית','🚕'],['אמבולנס','🚑']];
 const CHR_ANIM=[['סוס','🐴','סוּס',0],['פרה','🐄','פָּרָה',1],['כלב','🐕','כֶּלֶב',0],['חתול','🐈','חָתוּל',0],['חמור','🫏','חֲמוֹר',0],['תרנגול','🐓','תַּרְנְגוֹל',0],['ארנב','🐇','אַרְנָב',0],['קוף','🐒','קוֹף',0],['דוב','🐻','דֹּב',0]];
+/* "מחפשים בתמונה": after each find the child says a sentence about it ("מצאתי נשר שעף בשמיים"),
+   and at the end one sentence with everything found ("מצאתי נשר ושיבולים וינשוף") */
+const SCENE_PH={
+ park:{'שמש':'שמש שמחייכת בשמיים','קשת':'קשת צבעונית בשמיים','עפיפון':'עפיפון שעף ברוח','עץ':'עץ גדול','קן':'קן על העץ','ציפור':'ציפור כחולה על העץ','פרפר':'פרפר שעף','דבורה':'דבורה שמזמזמת','מגלשה':'מגלשה בגן השעשועים','אופניים':'אופניים אדומים','ארנב':'ארנב שמסתתר בשיח','זחל':'זחל קטן על הדשא','ילד':'ילד שרץ אחרי כדור','כדור':'כדור שמתגלגל על הדשא','כלב':'כלב שיושב על השביל','חתול':'חתול ששוכב על הספסל','חיפושית':'חיפושית אדומה על עלה','מיץ':'מיץ על הספסל','פרח':'פרח סגול','סל':'סל פיקניק','שבלול':'שבלול שזוחל על האבנים','סלע':'סלע גדול','צב':'צב שהולך על הדשא','ברווז':'ברווז ששוחה בבריכה','בניינים':'בניינים גבוהים','ענן':'ענן לבן בשמיים'},
+ sea:{'שמש':'שמש שמחייכת בשמיים','סירה':'סירה שמפליגה בים','גולש':'גולש על הגלים','דולפין':'דולפין שקופץ מהמים','לוויתן':'לוויתן שמתיז מים','דג':'דג ששוחה במים','תמנון':'תמנון ורוד במים','כלב ים':'כלב ים ששוכב על הסלע','עוגן':'עוגן על החול','עץ דקל':'עץ דקל על החוף','שמשייה':'שמשייה צבעונית','גלגל הצלה':'גלגל הצלה אדום','ארמון':'ארמון חול','אבטיח':'אבטיח על המפה','סרטן':'סרטן במים','קרם':'קרם הגנה על המגבת','משקפי שמש':'משקפי שמש על המגבת','בגד ים':'בגד ים על המגבת','צב':'צב ירוק על החול','כוכב ים':'כוכב ים על החול'},
+ kitchen:{'שעון':'שעון על הקיר','עציץ':'עציץ ליד החלון','תפוז':'תפוז על השיש','קומקום':'קומקום על השולחן','סיר':'סיר על הכיריים','מחבת':'מחבת שתלויה על הקיר','מלח':'מלח ליד הכיריים','סכין':'סכין על הקרש','קערה':'קערה על השיש','דבש':'דבש בצנצנת','פיצה':'פיצה על השולחן','צלחת':'צלחת על השולחן','מזלג':'מזלג ליד הצלחת','כף':'כף על השולחן','כוס':'כוס חלב','מיץ':'מיץ תפוזים','עוגה':'עוגה עם נרות','עוגייה':'עוגייה על הצלחת','ביצה':'ביצה בגביע','סוכרייה':'סוכרייה על הרצפה','זיתים':'זיתים בקערה','כיסא':'כיסא ליד השולחן','חתול':'חתול שישן על הרצפה','גרב':'גרב על הרצפה','דובי':'דובי שיושב בפינה','גזר':'גזר על השיש','חלון':'חלון גדול'},
+ farm:{'שמש':'שמש שמחייכת בשמיים','נשר':'נשר שעף בשמיים','דבורה':'דבורה שעפה ליד הפרחים','גמל':'גמל שעומד ליד האסם','אסם':'אסם אדום','ינשוף':'ינשוף שיושב על הגדר','פרה':'פרה שאוכלת דשא','סוס':'סוס חום','שיבולים':'שיבולים צהובות בשדה','כבשה':'כבשה לבנה','עז':'עז שעומדת על הדשא','תרנגול':'תרנגול שעומד על הגדר','כלב':'כלב שיושב על השביל','ארנב':'ארנב שמציץ מהשיח','גזר':'גזר שגדל באדמה','ארגז':'ארגז עץ','נחש':'נחש שזוחל על השביל','ברווז':'ברווז ששוחה בבריכה','קיפוד':'קיפוד בין העלים','פרחים':'פרחים צבעוניים','עץ':'עץ ירוק'},
+ city:{'מסוק':'מסוק שעף בשמיים','ציפור':'ציפור על החוט','מטוס':'מטוס שטס בשמיים','בניין':'בניין גבוה','סופרמרקט':'סופרמרקט עם ירקות','רמזור':'רמזור ירוק','עץ':'עץ ברחוב','אוטובוס':'אוטובוס צבעוני','כבאית':'כבאית אדומה','אמבולנס':'אמבולנס שנוסע בכביש','רכבת':'רכבת על הגשר','ארגז':'ארגז על המדרכה','קורקינט':'קורקינט על המדרכה','שוטר':'שוטר שמנופף ביד','מזוודה':'מזוודה על המדרכה','כלב':'כלב שיושב ליד התחנה','ירקות':'ירקות בסופרמרקט','ספסל':'ספסל ברחוב','תחנה':'תחנת אוטובוס'}};
+const scenePh=(scid,w)=>((SCENE_PH[scid]||{})[w])||w;
+const sceneAll=ws=>ws.map((w,i)=>i?'ו'+w:w).join(' ');
+/* scene photos load before the picture is shown (a slow connection showed an empty blue box) */
+const SCN_OK={};
+function scnReady(url,d){if(!url||SCN_OK[url]===1)return true;if(SCN_OK[url])return false;SCN_OK[url]=2;
+  const go=(u,tries)=>{const im=new Image();im.onload=()=>{SCN_OK[url]=1;if(S.data===d)render()};im.onerror=()=>{if(tries<2)setTimeout(()=>go(url+(url.includes('?')?'&':'?')+'r='+Date.now(),tries+1),1500);else{SCN_OK[url]=1;if(S.data===d)render()}};im.src=u};go(url,0);return false}
 const YR_SENT=[['העץ ירוק','🌳'],['העלה ירוק','🍃'],['המלפפון ירוק','🥒'],['הצב ירוק','🐢'],['הכובע ירוק','🧢'],['הדשא ירוק','🌱'],
   ['אני יורה חץ','🏹'],['אני יורה כדור','⚽'],['אני יורה לסל','🏀'],['אני יורה מים','💦'],['היורה יורד','🌧️'],
   ['יריתי חץ','🏹'],['יריתי כדור','⚽'],['יריתי לסל','🏀'],['יריתי מים','💦'],
@@ -3863,10 +3878,11 @@ function renderAct(){
     const all=ab?[...sc.items.map(x=>[...x,'n']),...sc.absurd.map(x=>[...x.slice(0,6),'','a'])]:sc.items;
     const L=SOUNDS[S.sound];
     const done=d.found.length>=targets.length;
+    const scUrl=sc.img?((window.SCENE_IMG||{})[sc.id]||(S.act==='scene'?'scn/'+sc.id+'.jpg':'')):'',ready=!sc.img||scnReady(scUrl,d);
     const head=ab?`<p class="drag-hint">מה מצחיק בתמונה? 🤪 מוצאים ${targets.length} דברים משונים!</p>`
                  :`<p class="drag-hint">מחפשים בתמונה דברים עם <span class="letterchip">${L.name}</span> ונוגעים בהם ✨</p>`;
     shell(`<div class="card stage">${head}<div class="progress">${sc.name} · מצאת ${d.found.length} / ${targets.length}${done?'':' <button class="ghost hintbtn" id="hint" type="button">💡 רמז</button>'}</div>
-      <div class="scenebox ${sc.img?'photo':'bg-'+sc.bg} ${done?'all-found':''}" id="sbox">${sc.img?`<div class="photoin" style="background-image:url(${(window.SCENE_IMG||{})[sc.id]||(S.act==='scene'?'scn/'+sc.id+'.jpg':'')})">`:sceneDecor(sc)}
+      <div class="scenebox ${sc.img?'photo':'bg-'+sc.bg} ${done?'all-found':''}" id="sbox">${ready?'':'<div class="scnload">⏳ התמונה נטענת...</div>'}${sc.img?`<div class="photoin" style="background-image:url(${scUrl})">`:sceneDecor(sc)}
       ${all.map((it,ix)=>{const f=d.found.includes(it[1])&&(d.foundAt[it[1]]==null||d.foundAt[it[1]]===ix);
         const lab=f?`<span class="slabel ${ab?'ab':''}">${ab?it[1]:hl(it[1],L.hl)}</span>`:'';return sceneItemHtml(it,ix,f?'glow':'',lab)}).join('')}${sc.img?'<i class="glint"></i></div>':''}
       ${done?'<div class="confetti">'+Array.from({length:24},(x,k)=>`<i style="--x:${(k*37)%100};--d:${(k%6)*.12}s;--c:${['#F6B21E','#12A397','#F06A4F','#8E6CEF'][k%4]}"></i>`).join('')+'</div>':''}
@@ -3883,7 +3899,8 @@ function renderAct(){
       SFX.blip();el.classList.remove('hinted');void el.offsetWidth;el.classList.add('hinted');TIMERS.push(setTimeout(()=>el.classList.remove('hinted'),3500))};
     app.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>{if(done)return;const it=all[+b.dataset.i];const isT=ab?it[7]==='a':targetsAll.includes(it);
       if(isT){if(d.found.includes(it[1]))return;d.found.push(it[1]);d.foundAt[it[1]]=+b.dataset.i;SFX.good();
-        if(d.found.length===targets.length){addStar();SFX.fanfare()}render()}
+        const last=d.found.length===targets.length;if(last){addStar();SFX.fanfare()}render();
+        if(!ab){const s1='מצאתי '+scenePh(sc.id,it[1]);TIMERS.push(setTimeout(()=>{saySeq([s1]);sayIt([s1,it[0]],()=>{if(!last)return;const s2='מצאתי '+sceneAll(d.found);TIMERS.push(setTimeout(()=>{saySeq([s2]);sayIt([s2,'🎉'],()=>{})},500))})},500))}}
       else if(!ab&&sceneHas(it,SOUNDS[S.sound].id)){if(!b.querySelector('.slabel')){const s=document.createElement('span');s.className='slabel grey';s.textContent=it[1];b.appendChild(s);TIMERS.push(setTimeout(()=>s.remove(),1400))}}
       else{SFX.bad();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');
         if(!ab){const old=b.querySelector('.slabel');if(!old){const s=document.createElement('span');s.className='slabel grey';s.textContent=it[1];b.appendChild(s);TIMERS.push(setTimeout(()=>s.remove(),1400))}}}});
