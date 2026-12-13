@@ -1139,6 +1139,12 @@ body{background:#5E8F55}
 .q4tray{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:90px}
 .q4card{width:min(22vw,120px);aspect-ratio:1;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.18);padding:0;cursor:grab;touch-action:none;background:#fff}
 .q4card img,.flying.q4card img{width:100%;height:100%;object-fit:cover;pointer-events:none}.q4card.sel{box-shadow:0 0 0 4px #14A381}
+.seqcol{display:flex;flex-direction:column;gap:4px;min-width:0}.q4hint{font-weight:900;color:#B5532B;font-size:clamp(14px,2.2vw,20px);text-align:center}.q4txt{font-size:13px;line-height:1.3;background:#FFF8E8;border-radius:8px;padding:4px 6px;text-align:center}
+.seqhint{font-size:clamp(26px,4vw,38px);font-weight:900;color:#B5532B;text-align:center;margin:2px 0}.seqov{max-height:94vh;overflow:auto}.seqov .q4big{width:min(60vw,240px)}
+.seqtxt{width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:10px;border-radius:12px;border:2px solid #C9B48A;margin:6px 0;resize:vertical}
+.dends{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}.dend{width:min(40vw,220px);aspect-ratio:1;padding:0;border-radius:18px;border:4px solid #E8D5A8;overflow:hidden;cursor:pointer;background:#fff;transition:transform .2s}.dend:hover{transform:scale(1.05);border-color:#F2A541}.dend img{width:100%;height:100%;object-fit:cover}
+.seqpick{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.seqst{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(42vw,230px);padding:10px;border-radius:18px;border:3px solid #E8D5A8;background:#fff;cursor:pointer;font:inherit;font-size:19px}.seqst img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}.seqst:hover{transform:translateY(-3px)}
+.cinsub{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);max-width:88vw;background:rgba(0,0,0,.6);color:#fff;font-size:clamp(20px,3.2vw,34px);font-weight:800;padding:10px 22px;border-radius:16px;text-align:center;opacity:0;transition:opacity .4s;z-index:2}.cinsub.on{opacity:1}.cinsub b{color:#FFE27A}
 .q4big{width:min(70vw,300px);aspect-ratio:1;margin:6px auto;border-radius:18px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.2);animation:pop .4s}.q4big img{width:100%;height:100%;object-fit:cover}
 /* מציירים במילים */
 .ptboard{position:relative;width:min(100%,640px);aspect-ratio:4/3;max-width:calc((100vh - 330px)*4/3);margin:8px auto;border-radius:18px;overflow:hidden;background:linear-gradient(#8FD3FF 0 52%,#7CC66A 52%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.06);container-type:inline-size}
@@ -2813,6 +2819,16 @@ const SEQ4={
  g:{name:'עוגה ליום הולדת',cap:['הילדה מערבבת בצק בקערה גדולה','הילדה מכניסה את העוגה לתנור','העוגה מוכנה וגבוהה','חוגגים יום הולדת עם העוגה']},
  z:{name:'הזחל הקטן',cap:['על העלה יש ביצה קטנה','יצא זחל והוא אוכל עלה','הזחל ישן בתוך גולם','הזחל הפך לפרפר וצבעוני']},
  ts:{name:'הצמח בעציץ',cap:['הילד שם זרע בעציץ','הילד משקה את העציץ במים','יוצא צמח קטן וירוק','צמח פרח גדול בעציץ']}};
+/* more stories for every sound (pictures in seq/<key>0..3.jpg) */
+const SEQ4_MORE={
+ r:[{k:'r2',name:'הרכבת של רון',cap:['רון בונה רכבת מקוביות','הרכבת נוסעת על השטיח','הרכבת נופלת ומתפרקת','רון בונה רכבת חדשה וארוכה']}],
+ l:[{k:'l2',name:'הלימונדה של לאה',cap:['לאה סוחטת לימונים','לאה מוזגת לימונדה לכוסות','לאה נותנת לימונדה לילדים','כולם שותים לימונדה קרה']}],
+ sh:[{k:'sh2',name:'השבלול והשושנה',cap:['השבלול רואה שושנה גבוהה','השבלול מטפס על הגבעול לאט לאט','השבלול מגיע לשושנה','השבלול ישן בתוך השושנה']}],
+ s:[{k:'s2',name:'סבתא אופה סופגניות',cap:['סבתא מכינה בצק','סבתא מטגנת סופגניות בסיר','סבתא שמה סוכר על הסופגניות','הנכדים אוכלים סופגניות']}],
+ k:[{k:'k2',name:'הכלב והכדור',cap:['הכלב משחק בכדור','הכדור קופץ לתוך הבוץ','הכלב מלוכלך בבוץ','הילד מקלח את הכלב']}],
+ g:[{k:'g2',name:'הגנן והגזרים',cap:['הגנן חופר בגינה','הגנן שותל זרעים','גדלים גזרים גדולים','הגנן מגיש גזרים לחברים']}],
+ z:[{k:'z2',name:'הזברה והזבוב',cap:['זבוב מזמזם ליד הזברה','הזבוב עומד על האוזן של הזברה','הזברה מנענעת את הזנב','הזבוב עף והזברה מחייכת']}],
+ ts:[{k:'ts2',name:'הצב והצפרדע',cap:['הצב והצפרדע יושבים ליד הבריכה','הצפרדע קופצת למים','הצב הולך לאט אחרי הצפרדע','הצב והצפרדע שוחים ביחד']}]};
 /* "מציירים במילים": words the computer can draw, from all the word lists of the site */
 const PT_SKY=new Set(['שמש','ירח','ענן','קשת','ציפור','מטוס','מטוס קטן','מסוק','עפיפון','בלון','כוכב','נשר','דבורה','פרפר','זבוב','דרקון','רקטה','גשם','שלג','ינשוף']);
 const PT_SKYPOS=[[18,14],[45,10],[72,16],[88,8],[30,30],[60,32],[8,30],[82,32]],PT_GROUNDPOS=[[22,66],[50,70],[78,66],[35,86],[65,86],[10,80],[90,82],[50,56],[8,60],[92,58],[22,92],[78,92]];
@@ -2961,13 +2977,13 @@ const REC={state:(navigator.mediaDevices&&window.MediaRecorder&&window.isSecureC
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* recording step shown inside an overlay card; calls done() when finished (or right away if no microphone) */
 /* cinema: a dark full screen; each picture fills the screen (slow zoom) while the child's recording of it plays */
-async function cinema(imgs,blobs,title,done){SFX.unlock&&SFX.unlock();const ov=document.createElement('div');ov.className='cinema';
-  ov.innerHTML=`<div class="cintitle">🎬 ${esc(title||'')}</div><img class="cinimg" alt=""><button class="cinx" type="button">✕</button>`;document.body.appendChild(ov);S.overlay=true;
+async function cinema(imgs,blobs,title,done,texts,hints){SFX.unlock&&SFX.unlock();const ov=document.createElement('div');ov.className='cinema';
+  ov.innerHTML=`<div class="cintitle">🎬 ${esc(title||'')}</div><img class="cinimg" alt=""><div class="cinsub"></div><button class="cinx" type="button">✕</button>`;const sub=ov.querySelector('.cinsub');document.body.appendChild(ov);S.overlay=true;
   let stop=false;const close=()=>{stop=true;ov.remove();S.overlay=false;done&&done()};ov.querySelector('.cinx').onclick=close;
   requestAnimationFrame(()=>ov.classList.add('on'));await sleep(1600);ov.querySelector('.cintitle').classList.add('gone');const im=ov.querySelector('.cinimg');
-  for(let i=0;i<imgs.length&&!stop;i++){im.classList.remove('show');await sleep(450);if(stop)return;im.src=imgs[i];void im.offsetWidth;im.classList.add('show');await sleep(600);
+  for(let i=0;i<imgs.length&&!stop;i++){im.classList.remove('show');await sleep(450);if(stop)return;im.src=imgs[i];void im.offsetWidth;im.classList.add('show');if(texts){const tx=(texts[i]||'').trim();sub.innerHTML=`<b>${(hints||SEQ_HINT)[i]||''}</b>${tx?' '+esc(tx):''}`;sub.classList.add('on')}await sleep(600);
     if(blobs&&blobs[i]){try{await REC.play(blobs[i])}catch(e){}}else await sleep(2500);await sleep(700)}
-  if(stop)return;im.classList.remove('show');ov.querySelector('.cintitle').textContent='🎉 הסוף! 🎉';ov.querySelector('.cintitle').classList.remove('gone');SFX.fanfare();await sleep(2600);if(!stop)close()}/* speech to text (paint, director): listens until the parent/child presses "סיימתי" or up to 90 seconds;
+  if(stop)return;im.classList.remove('show');sub.classList.remove('on');ov.querySelector('.cintitle').textContent='🎉 הסוף! 🎉';ov.querySelector('.cintitle').classList.remove('gone');SFX.fanfare();await sleep(2600);if(!stop)close()}/* speech to text (paint, director): listens until the parent/child presses "סיימתי" or up to 90 seconds;
    if the browser stops after a pause it starts again and keeps what was said */
 function srListen(onLive,onDone){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let acc='',live='',user=false,ended=false;const t0=Date.now();let r=null;
   const fin=()=>{if(ended)return;ended=true;onDone((acc+' '+live).replace(/\s+/g,' ').trim())};
@@ -3005,6 +3021,79 @@ function srListen(onLive,onDone){const SR=window.SpeechRecognition||window.webki
     const first=!(g||REC.state==='ok');
     host.innerHTML=`<div class="recbox"><button class="btn coral recbtn" id="recGo" type="button" aria-label="לוחצים ומדברים">🎤 לוחצים ומדברים</button>${first?'<p class="muted" style="font-size:14px">להורים: בפעם הראשונה הדפדפן ישאל אם לאפשר מיקרופון. לוחצים "אישור" (Allow) פעם אחת.</p>':''}</div>`;
     host.querySelector('#recGo').onclick=()=>{SFX.unlock();run()}});
+}
+/* "סיפור בהמשכים": hint words for the four pictures */
+const SEQ_HINT=['בהתחלה...','ואז...','ואז...','בסוף...'];
+/* "הבמאי": two pictures and two opposite endings (seq/<k>0..3.jpg: 0,1 = beginning, 2 = ending A, 3 = ending B); cap = sentences the parent can offer */
+const DIR_STORIES=[
+ {k:'d1',name:'המגדל',cap:['הילד בונה מגדל מקוביות','המגדל גבוה יותר ויותר','המגדל נפל והקוביות התפזרו','המגדל הכי גבוה והילד שמח']},
+ {k:'d2',name:'הבלון',cap:['הילדה מחזיקה בלון אדום','רוח חזקה נושבת','הבלון עף לשמיים','הילדה מחזיקה חזק והבלון נשאר']},
+ {k:'d3',name:'העוגה',cap:['הילד נושא עוגה גדולה','הילד מועד על צעצוע','העוגה נפלה על הרצפה','הילד תפס את העוגה והיא שלמה']},
+ {k:'d4',name:'הזרע',cap:['הילדה שותלת זרע','הילדה משקה את האדמה','צמחה חמנייה ענקית וגבוהה','צמח פרח קטן קטן']},
+ {k:'d5',name:'יום בחצר',cap:['הילדים משחקים בחצר','מגיעים עננים אפורים','יורד גשם והילדים קופצים בשלוליות','השמש יוצאת ויש קשת']},
+ {k:'d6',name:'הדייגים',cap:['סבא והילד דגים בסירה','משהו מושך את החכה','הם תפסו דג גדול','הם הוציאו נעל ישנה']}];
+/* records one picture of the story: the hint word is shown, the computer also writes what was said (speech to text);
+   afterwards the child/parent can listen, record again and fix the written text */
+function storyRec(o,done){
+  const ov=document.createElement('div');ov.className='overlay';document.body.appendChild(ov);S.overlay=true;
+  let blob=o.blob||null,text=o.text||'',sr=null,srText='';
+  const close=()=>{try{sr&&sr.stop()}catch(e){}ov.remove();S.overlay=false;done(blob,text)};
+  const startSR=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;srText='';let acc='';
+    try{sr=new SR();sr.lang='he-IL';sr.interimResults=true;sr.continuous=true;
+      sr.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;srText=(acc+' '+t).trim()};
+      sr.onend=()=>{acc=srText;if(sr&&sr._on)try{sr.start()}catch(e){}};sr._on=true;sr.start()}catch(e){sr=null}};
+  const stopSR=()=>new Promise(r=>{if(!sr){r();return}sr._on=false;const s=sr;sr=null;let fin=false;const f=()=>{if(!fin){fin=true;r()}};s.addEventListener('end',f);try{s.stop()}catch(e){f()}setTimeout(f,1500)});
+  const head=`<div class="q4big">${o.pic}</div><div class="seqhint">${o.hint}</div>`;
+  const recView=()=>{ov.innerHTML=`<div class="card stage pop-in seqov">${head}<div class="sentence" style="font-size:22px">מה קורה בתמונה?</div><div id="rh"></div>${o.cap?`<p class="note">להורה: אפשר לעזור במשפט: "${esc(o.cap)}"</p>`:''}</div>`;
+    const rh=ov.querySelector('#rh');rh.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#recGo'))startSR()},true);
+    if(REC.state==='no'){review();return}
+    recStep(rh,async()=>{await stopSR();if(srText)text=srText;review()},{max:45000,noPlay:true,onBlob:b=>{blob=b}})};
+  const review=()=>{ov.innerHTML=`<div class="card stage pop-in seqov">${head}
+      <label class="muted" style="font-size:15px">✏️ מה אמרנו (אפשר לתקן את המילים):</label>
+      <textarea class="seqtxt" id="sqt" rows="2" dir="rtl" placeholder="כותבים כאן מה קורה בתמונה...">${esc(text)}</textarea>
+      <div class="row" style="justify-content:center;flex-wrap:wrap">${blob?'<button class="btn ghost" id="sqp" type="button">🔊 שומעים</button>':''}${REC.state!=='no'?'<button class="btn ghost" id="sqr" type="button">🔁 מקליטים שוב</button>':''}<button class="btn leaf" id="sqo" type="button">✔ ממשיכים</button></div></div>`;
+    const ta=ov.querySelector('#sqt');ta.oninput=()=>{text=ta.value};
+    const p=ov.querySelector('#sqp');if(p)p.onclick=()=>REC.play(blob);
+    const r=ov.querySelector('#sqr');if(r)r.onclick=()=>{recView()};
+    ov.querySelector('#sqo').onclick=()=>{text=ta.value.trim();close()}};
+  if(o.edit)review();else recView();
+}
+/* builds a video of the story: every picture with the child's recording and the written words, then saves it to the computer */
+async function storyVideo(imgs,blobs,texts,title,hints){
+  const ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="card stage pop-in"><div class="sentence" style="font-size:24px">🎬 מכינים את הסרטון...</div><div class="meter"><i id="vbar" style="width:0%"></i></div><p class="muted" id="vmsg">זה לוקח כמו אורך הסיפור. לא סוגרים את הדף.</p><button class="btn ghost" id="vx" type="button">ביטול</button></div>`;
+  document.body.appendChild(ov);S.overlay=true;let stop=false;ov.querySelector('#vx').onclick=()=>{stop=true};
+  const end=msg=>{if(msg){ov.querySelector('.card').innerHTML=`<div class="sentence" style="font-size:22px">${msg}</div><button class="btn sun" id="vok" type="button">אישור</button>`;ov.querySelector('#vok').onclick=()=>{ov.remove();S.overlay=false}}else{ov.remove();S.overlay=false}};
+  try{
+    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){end('הדפדפן הזה לא יכול להכין סרטון. נסו בכרום במחשב.');return}
+    const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+    const pics=await Promise.all(imgs.map(src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})));
+    const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
+    const bufs=await Promise.all(blobs.map(b=>b?b.arrayBuffer().then(x=>ac.decodeAudioData(x)).catch(()=>null):null));
+    const segs=[{kind:'title',dur:2.5}];pics.forEach((im,i)=>segs.push({kind:'pic',i,dur:(bufs[i]?bufs[i].duration:3)+1.2}));segs.push({kind:'end',dur:2.5});
+    let t=0;segs.forEach(s=>{s.t0=t;t+=s.dur});const total=t;
+    const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'],mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+    const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const mr=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:3500000}:{});const ch=[];mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    const wrap=(txt,maxW)=>{const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const tt=cur?cur+' '+w:w;if(g.measureText(tt).width>maxW&&cur){lines.push(cur);cur=w}else cur=tt}if(cur)lines.push(cur);return lines};
+    const big=(txt,size,color)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle=color;g.font=`900 ${size}px Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(txt,W/2,H/2)};
+    const draw=now=>{const s=segs.find(x=>now>=x.t0&&now<x.t0+x.dur)||segs[segs.length-1];
+      if(s.kind==='title'){big('🎬 '+title,72,'#FFE27A');return}if(s.kind==='end'){big('🎉 הסוף! 🎉',90,'#FFE27A');return}
+      const im=pics[s.i],k=(now-s.t0)/s.dur;g.fillStyle='#000';g.fillRect(0,0,W,H);
+      if(im){const sc=Math.max(W/im.width,H/im.height)*(1+.08*k),w=im.width*sc,h=im.height*sc;g.globalAlpha=Math.min(1,(now-s.t0)/.4);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);g.globalAlpha=1}
+      g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.font='900 44px Arial, sans-serif';
+      const hint=(hints||SEQ_HINT)[s.i]||'',txt=(texts[s.i]||'').trim();
+      g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.roundRect?g.roundRect(W/2-170,22,340,70,20):g.rect(W/2-170,22,340,70);g.fill();g.fillStyle='#FFE27A';g.fillText(hint,W/2,58);
+      if(txt){g.font='800 40px Arial, sans-serif';const lines=wrap(txt,W-140),lh=52,bh=lines.length*lh+30;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,H-bh,W,bh);g.fillStyle='#fff';lines.forEach((l,j)=>g.fillText(l,W/2,H-bh+15+lh/2+j*lh))}};
+    draw(0);mr.start(250);const t0=ac.currentTime+.3;
+    segs.forEach(s=>{if(s.kind==='pic'&&bufs[s.i]){const src=ac.createBufferSource();src.buffer=bufs[s.i];const gn=ac.createGain();gn.gain.value=1.6;src.connect(gn).connect(dest);src.start(t0+s.t0+.6)}});
+    await new Promise(res=>{const iv=setInterval(()=>{const now=ac.currentTime-t0;if(stop||now>=total){clearInterval(iv);res();return}
+      draw(Math.max(0,now));const b=ov.querySelector('#vbar');if(b)b.style.width=Math.round(100*now/total)+'%'},33)});
+    const out=await new Promise(res=>{mr.onstop=()=>res(new Blob(ch,{type:mr.mimeType||mime||'video/webm'}));mr.stop()});try{ac.close()}catch(e){}
+    if(stop){end();return}
+    const ext=/mp4/.test(out.type)?'mp4':'webm',nm=('הסיפור שלי - '+title+' - '+new Date().toLocaleDateString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');
+    const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.fanfare&&SFX.fanfare();
+    end('✅ הסרטון נשמר במחשב!<br><span style="font-size:17px">הוא נמצא בתיקיית "הורדות" (Downloads).</span>')
+  }catch(e){end('לא הצלחנו להכין את הסרטון 😕')}
 }
 /* small overlay used by games that have their own "אמרתי" button */
 function recOverlay(label,done,opts){
@@ -3099,7 +3188,41 @@ const PHOTO_SCENES=[
  {id:'hut-ts',name:'הגינה ליד הצריף',snd:'ts',img:'@',
   q:['מה תלוי על החבל?','מי יושב ליד הבריכה?','מה יש על השולחן?','מי זוחל בשביל?'],
   items:[['🛖','צריף',19,36,14],['🪴','עציץ',31,53,7],['👗','חצאית',51,44,11],['🐦','ציפור',80,38,7],['🥚','ביצים',85,22,7],['🐸','צפרדע',67,60,8],['🍕','פיצה',24,71,8],['🧃','מיץ',31,69,5],['🐢','צב',60,82,10],['🎨','צבעים',77,76,7],['🐚','צדף',91,90,8],['🌳','עץ',91,49,10],
-   ['🐕','כלב',44,63,9],['🌹','ורדים',7,89,8]]}
+   ['🐕','כלב',44,63,9],['🌹','ורדים',7,89,8]]},
+ {id:'zoo-r',name:'בגן החיות',snd:'r',img:'scn',
+  q:['מי יושב על הסלע?','מה הארנב אוכל?','מי שוחה בבריכה?','מי טיפס על העץ?'],
+  items:[['🐘','פיל',20,21,14],['🦒','ג׳ירפה',51,23,10],['🐒','קוף',89,13,7],['🐻','דוב',67,40,10],['🦁','אריה',13,48,13],['🐅','נמר',38,47,13],['🦏','קרנף',87,58,14],
+   ['🐰','ארנב',39,70,9],['🥕','גזר',41,73,4],['🦋','פרפר',57,75,8],['🦆','ברווז',13,81,9],['🐓','תרנגול',30,86,10],['🐭','עכבר',75,85,8],['🔴','כדור',66,94,6]]},
+ {id:'market-l',name:'בשוק',snd:'l',img:'scn',
+  q:['מה האישה קונה?','מה יש בבקבוק?','מי מסתובב בשוק?','מה קשור לדוכן?'],
+  items:[['🍋','לימונים',21,74,13],['🥒','מלפפונים',34,73,12],['🫑','פלפלים',29,59,10],['🧅','בצלים',37,52,10],['🧅','בצלים',35,41,5],['🍞','לחם',90,41,11],['🍞','לחם',85,55,10],['🥛','חלב',95,54,6],
+   ['🐕','כלב',69,86,13],['🍽️','שולחן',80,63,8],['🧺','סל',88,74,10],['🧺','סל',52,53,6],['🎈','בלונים',69,14,14],['🚩','דגל',86,11,9],
+   ['🍎','תפוחים',13,56,10],['🍉','אבטיח',55,68,9],['👨','מוכר',21,40,8],['🛢️','חבית',71,65,5],['🌸','פרחים',7,86,8]]},
+ {id:'snow-sh',name:'יום שלג בכפר',snd:'sh',img:'scn',
+  q:['מה יש על המזחלת?','מי יושב על הענף?','מה נוסע בכביש?','מה יש על הראש של איש השלג?'],
+  items:[['⛄','איש שלג',23,73,15],['☀️','שמש',62,12,12],['🐑','כבשה',10,61,10],['🌉','גשר',45,59,14],['🕰️','שעון',39,22,9],['🦊','שועל',72,62,11],['🦉','ינשוף',91,49,9],['💰','שק',44,79,10],['🚚','משאית',68,47,13],
+   ['❄️','שלג',52,93,7],['❄️','שלג',8,88,6],['❄️','שלג',66,82,6],['🌤️','שמיים',30,6,8],['🌤️','שמיים',85,5,8],
+   ['🐰','ארנב',81,86,10],['🏠','בית',26,34,14],['🌲','עץ',86,25,12],['🛷','מזחלת',43,88,6]]},
+ {id:'gpa-s',name:'בחווה של סבא',snd:'s',img:'scn',
+  q:['מה יש בסל?','מי טיפס על העץ?','מה יש על הספסל?','מה שט בבריכה?'],
+  items:[['🐴','סוס',13,53,15],['👴','סבא',32,80,12],['🧺','סל',57,89,9],['🪜','סולם',45,82,8],['🐿️','סנאי',44,63,6],['🪑','ספסל',65,49,8],['📖','ספר',68,47,3],['🪑','כיסא',80,42,4],['🛶','סירה',87,77,13],['🚌','אוטובוס',62,28,10],['🏚️','אסם',25,32,15],
+   ['🐕','כלב',75,64,8],['🐈','חתול',84,66,6],['🍎','תפוחים',53,48,12],['🏠','בית',85,30,13],['🌻','פרחים',95,50,6]]},
+ {id:'kitchen-k',name:'במטבח של אמא',snd:'k',img:'scn',
+  q:['מה אמא מבשלת?','מי ישן על השטיח?','מי יושב על החלון?','מה תלוי על הקיר?'],
+  items:[['☕','כוס',94,73,7],['🥄','כף',75,86,10],['🪑','כיסא',12,80,13],['🪑','כיסא',10,56,7],['🫖','קומקום',83,56,8],['🥣','קערה',69,77,12],['🧊','מקרר',12,30,15],['🐕','כלב',35,87,12],['🥬','כרוב',83,74,9],['🍾','בקבוק',90,65,6],['👒','כובע',30,33,8],
+   ['🐈','חתול',84,41,7],['🍰','עוגה',21,63,10],['🕰️','שעון',28,15,8],['🍲','סיר',66,52,7],['🚪','דלת',45,35,9]]},
+ {id:'fun-g',name:'ביריד',snd:'g',img:'scn',
+  q:['מה הילדה אוכלת?','מי מנגן?','מה יש בצנצנת הזכוכית?','מה מסתובב?'],
+  items:[['🎡','גלגל ענק',24,24,24],['🐫','גמל',54,42,6],['🚩','דגל',55,21,4],['🚩','דגל',79,20,4],['🛝','מגלשה',83,49,12],['🚧','גדר',15,58,8],['🚧','גדר',93,58,6],['🌉','גשר',77,71,15],['🐟','דג',33,84,9],['🎸','גיטרה',14,74,9],
+   ['🛒','עגלה',40,62,13],['🍦','גלידה',37,60,4],['🍦','גלידה',52,77,4],['🎈','בלונים',32,43,10],['🐕','כלב',62,91,9],['⛺','אוהל',77,31,14]]},
+ {id:'picnic-z',name:'פיקניק ליד הנחל',snd:'z',img:'scn',
+  q:['מי אוכל עשב?','מה עף בשמיים?','מי זוחל על העלה?','מה יש בקערה?'],
+  items:[['🐛','זחל',28,85,10],['🪰','זבוב',42,85,5],['🍴','מזלג',68,83,6],['💐','זר פרחים',70,60,10],['🐐','עז',17,40,12],['🌰','אגוזים',61,73,8],['📦','ארגז',89,60,12],['🧳','מזוודה',27,71,12],['🌳','עץ זית',82,22,18],['🦆','ברווז',29,55,8],
+   ['🪁','עפיפון',36,11,8],['🧺','סל',78,69,10],['🍽️','צלחת',63,81,6]]},
+ {id:'veg-ts',name:'בגן הירק',snd:'ts',img:'scn',
+  q:['מי יושב על הסלע?','מי עומד על הגדר?','מה יש בסל?','מה גדל באדמה?'],
+  items:[['🐢','צב',30,87,13],['🐸','צפרדע',73,86,9],['🐦','ציפור',78,19,6],['🪴','עציץ',91,78,10],['🥚','ביצים',13,31,8],['🍯','צנצנת',20,32,5],['🔴','צנונים',44,74,13],['🟢','צינור',85,52,12],['🍆','חציל',21,61,10],
+   ['🧑‍🌾','דחליל',58,30,12],['🧣','צעיף',59,22,5],['🦋','פרפר',60,82,8],['🚿','מזלף',71,61,8]]}
 ];
 function sceneHas(it,sid){const w=it[1];
   if(sid==='r')return /ר/.test(w);if(sid==='l')return /ל/.test(w);if(sid==='sh')return String(w).split(' ').some(t=>/ש/.test(t)&&!isSin(t));if(sid==='s')return /ס/.test(w);
@@ -3249,11 +3372,11 @@ function startAct(act,from){
   if(act==='treasure'){const w=items();d.items=Array.from({length:8},(x,i)=>w[i%w.length]);d.dug=[];d.opened=false;d.prize=''}
   if(act==='castle'){d.items=items().slice(0,7);d.n=0;d.busy=false;loadScriptOnce('castle.js?v=1',()=>{if(S.act==='castle')render()})}
   if(act==='cashier'){let w=shuffle(soundWords().filter(x=>!x[0].includes(' ')&&!NOBUY.has(x[0])));if(w.length<3)w=shuffle(soundWords().filter(x=>!x[0].includes(' ')));shopInit(d,w)}
-  if(act==='seqrec'){const sid=SOUNDS[S.sound]&&SOUNDS[S.sound].id;d.sid=SEQ4[sid]?sid:'r';d.st=SEQ4[d.sid];d.placed=[null,null,null,null];d.tray=shuffle([0,1,2,3]);d.phase='order';d.blobs=[];d.k=0;d.sel=null;d.heard=false;
+  if(act==='seqrec'){const sid=SOUNDS[S.sound]&&SOUNDS[S.sound].id;d.sid=SEQ4[sid]?sid:'r';d.stories=[{k:d.sid,...SEQ4[d.sid]},...((SEQ4_MORE[d.sid])||[])];d.st=d.stories[0];d.ik=d.st.k;d.phase0=d.stories.length>1?'pick':'order';d.texts=[];d.placed=[null,null,null,null];d.tray=shuffle([0,1,2,3]);d.phase=d.phase0;d.blobs=[];d.k=0;d.sel=null;d.heard=false;
     loadScriptOnce('seq4.js?v=3',()=>{if(S.act==='seqrec')render()})}
   if(act==='paint'){const s=SOUNDS[S.sound];d.objs=[];d.lines=[];d.phase='idle';d.choices=[];d.pick=[];d.text='';
     const ex=((s&&s.short)||[]).map(x=>x[0]).filter(t=>ptFind(t).length&&okPos(t));d.example=ex.length?pick(ex,1)[0]:'יש ציפור על העץ'}
-  if(act==='vmin'){const ps=VMIN[S.pair]||VMIN[0];d.pairs=ps;d.rounds=shuffle([...ps,...ps].map(p=>({p,t:Math.random()<.5?0:1}))).slice(0,8);d.k=0;d.ok=null;d.first=true}  if(act==='seq'||act==='director'){d.order=shuffle([0,1,2]);d.si=0;d.placed=[];d.cards=shuffle([0,1,2]);d.told=false;loadScriptOnce('story.js?v=1',()=>{if(S.act===act)render()})}
+  if(act==='vmin'){const ps=VMIN[S.pair]||VMIN[0];d.pairs=ps;d.rounds=shuffle([...ps,...ps].map(p=>({p,t:Math.random()<.5?0:1}))).slice(0,8);d.k=0;d.ok=null;d.first=true}  if(act==='director'){d.dorder=shuffle(DIR_STORIES.map((x,j)=>j));d.di=0;d.dph='pick';d.dopts=shuffle([2,3])}if(act==='seq'||act==='director'){d.order=shuffle([0,1,2]);d.si=0;d.placed=[];d.cards=shuffle([0,1,2]);d.told=false;loadScriptOnce('story.js?v=1',()=>{if(S.act===act)render()})}
   if(act==='bingo'){const w=items();d.items=Array.from({length:9},(x,i)=>w[i%w.length]);d.marked=[];d.calls=shuffle([0,1,2,3,4,5,6,7,8]);d.ci=0}
   if(act==='tower'){d.items=items();d.k=0;d.ready=false;loadScriptOnce('castle2.js?v=1',()=>{if(S.act==='tower')render()})}
   if(act==='fishing'){d.items=items().slice(0,8);d.caught=[]}
@@ -3893,7 +4016,7 @@ function renderAct(){
     const all=ab?[...sc.items.map(x=>[...x,'n']),...sc.absurd.map(x=>[...x.slice(0,6),'','a'])]:sc.items;
     const L=SOUNDS[S.sound];
     const done=d.found.length>=targets.length;
-    const scUrl=sc.img?((window.SCENE_IMG||{})[sc.id]||(S.act==='scene'?'scn/'+sc.id+'.jpg':'')):'',ready=!sc.img||scnReady(scUrl,d);
+    const scUrl=sc.img?((window.SCENE_IMG||{})[sc.id]||(S.act==='scene'||sc.img==='scn'?'scn/'+sc.id+'.jpg':'')):'',ready=!sc.img||scnReady(scUrl,d);
     const head=ab?`<p class="drag-hint">מה מצחיק בתמונה? 🤪 מוצאים ${targets.length} דברים משונים!</p>`
                  :`<p class="drag-hint">מחפשים בתמונה דברים עם <span class="letterchip">${L.name}</span> ונוגעים בהם ✨</p>`;
     shell(`<div class="card stage">${head}<div class="progress">${sc.name} · מצאת ${d.found.length} / ${targets.length}${done?'':' <button class="ghost hintbtn" id="hint" type="button">💡 רמז</button>'}</div>
@@ -3992,35 +4115,30 @@ function renderAct(){
           if(tap||over(ev.clientX,ev.clientY))place(el,+el.dataset.c);else el.style.visibility=''};
         document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}});
       const cb=document.getElementById('cine');if(cb)cb.onclick=()=>cinema([0,1,2].map(i=>IMG[st.k[i]]),d.blobs,st.name,()=>{d.si++;d.placed=[];d.blobs=[];d.cards=shuffle([0,1,2]);if(d.si>=N)finish();else render()});    }else{
-      /* director: the child invents the ending and says it; the computer writes what was said, the parent reads it and approves
-         with ✔ (so speech errors are not misunderstood), and the ending appears as a picture made of what was said.
-         Then the real ending of the story is revealed next to it */
-      const SR=window.SpeechRecognition||window.webkitSpeechRecognition,L=SOUNDS[S.sound]||{hl:''},ph=d.dp||'ask';
-      const mine=()=>{const f=ptFind(d.dtext||''),toks=String(d.dtext||'').split(/\s+/);let gi=0,si=0;
-        return `<div class="dmine"><div class="dmbg">${pic(1)}</div>${f.map(([w,e])=>{const sky=PT_SKY.has(w),pos=sky?PT_SKYPOS[si++%8]:PT_GROUNDPOS[gi++%12];
-          const ix=toks.findIndex(t=>t.endsWith(w.split(' ')[0])),nx=ix>=0?(toks[ix+1]||''):'';return `<span class="ptobj new" style="left:${pos[0]}%;top:${pos[1]}%;--s:1.2">${tintPic(w+' '+nx,e)}</span>`}).join('')}
-          <div class="dmcap">${hl(esc(d.dtext||''),L.hl)}</div></div>`};
-      let body='',ctl='';
-      if(ph==='ask'){body=`<div class="sslots">${[0,1].map(i=>`<div class="sslot full"><span class="snum">${i+1}</span>${pic(i)}</div>`).join('')}<div class="sslot mystery"><span class="snum">3</span><span class="sq">?</span></div></div>`;
-        ctl=`<button class="btn leaf" id="dir" type="button">🎤 ממציאים סוף</button>`}
-      else if(ph==='listen'){body=`<div class="sstrip">${[0,1].map(pic).join('')}<span class="sq">?</span></div>`;ctl=`<div class="recbox"><div class="recdot">🔴 מקשיבים... מה קרה בסוף?</div><div class="ptlive">${esc(d.live||'')}</div><button class="ghost" id="dstop" type="button">✋ סיימתי</button></div>`}
-      else if(ph==='confirm'){body=`<div class="sstrip">${[0,1].map(pic).join('')}<span class="sq">?</span></div>`;ctl=`<div class="ptsaid">${esc(d.dtext)}</div><p class="note">להורה: הקריאו לילד מה נכתב. זה מה שהוא אמר?</p>
-        <div class="row"><button class="btn leaf" id="dyes" type="button">✔ נכון!</button><button class="btn sun" id="dagain" type="button">🔁 אומרים שוב</button></div>`}
-      else if(ph==='mine'){body=mine();ctl=`<button class="btn sun" id="dreal" type="button">🎬 ומה קרה בסיפור שלנו?</button>`}
-      else{body=`<div class="dboth">${d.dtext?`<div><b>הסוף שלך</b>${mine()}</div>`:''}<div><b>הסוף שלנו</b><div class="sslot full reveal dreal">${pic(2)}</div></div></div>`;ctl=`<button class="btn sun" id="dnext" type="button">➡️ לסיפור הבא</button>`}
-      const msg={ask:'מה קורה בסוף? ממציאים סוף לסיפור 🎬',listen:'מספרים מה קרה בסוף 🗣️',confirm:'כך כתבתי. נכון?',mine:'זה הסוף שלך! 🎨',told:'כך זה נגמר אצלנו! הסוף שלך היה שונה? 🎬'}[ph];
-      shell(`<div class="card stage"><p class="muted">${msg}</p><div class="progress">${st.name} · ${d.si+1} / ${N}</div>${body}<div class="ptctl">${ctl}</div>
-        ${SR&&(ph==='ask'||ph==='listen')?'<p class="muted" style="font-size:12px">להורים: את מה שהילד אומר כותב שירות הדיבור של הדפדפן (Google).</p>':''}</div>`);
-      const listen=()=>{if(!SR){recOverlay(`<div class="sstrip">${[0,1].map(pic).join('')}<span class="sq">?</span></div><div>מה קרה בסוף?</div>`,()=>{addStar();d.dtext='';d.dp='told';SFX.fanfare();render()},{max:45000});return}
-        try{REC.release&&REC.release()}catch(e){}
-        d.dp='listen';d.live='';render();try{d.sr=srListen(t=>{d.live=t;const lv=app.querySelector('.ptlive');if(lv)lv.textContent=t},t=>{if(S.data!==d||d.dp!=='listen')return;d.live='';if(!t){d.dp='ask';render();return}d.dtext=t;d.dp='confirm';render()})}catch(e){d.dp='ask';render()}};
-      const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f};
-      on('dir',()=>{SFX.unlock&&SFX.unlock();listen()});
-      on('dstop',()=>{d.sr&&d.sr.stop()});
-      on('dyes',()=>{addStar();SFX.good();d.dp='mine';render()});
-      on('dagain',()=>{d.dtext='';listen()});
-      on('dreal',()=>{SFX.fanfare();d.dp='told';render()});
-      on('dnext',()=>{d.dp='ask';d.dtext='';d.si++;if(d.si>=N)finish();else render()});    }
+      /* director: two pictures of a story and two opposite endings. The child chooses the ending, then tells every picture
+         (recorded + written by the computer, with listening, recording again and fixing the words), and the story is shown as
+         a film with the child's voice and words, which can also be saved to the computer as a video */
+      const ds=DIR_STORIES[d.dorder[d.di]],IM=k=>'seq/'+k+'.jpg',dsrc=i=>IM(ds.k+i),dpic=i=>`<img src="${dsrc(i)}" alt="">`,HN=['בהתחלה...','ואז...','בסוף...'];
+      const seqIx=()=>[0,1,d.dend],srcs=()=>seqIx().map(dsrc),NN=Math.min(3,DIR_STORIES.length);d.dblobs=d.dblobs||[];d.dtexts=d.dtexts||[];
+      const film=()=>cinema(srcs(),d.dblobs,ds.name,()=>{d.dseen=true;render()},d.dtexts,HN);
+      const tell=k=>storyRec({pic:dpic(seqIx()[k]),hint:HN[k],cap:ds.cap[k===2?(d.dend===2?2:3):k],blob:d.dblobs[k],text:d.dtexts[k],edit:d.dph==='film'},(b,t)=>{d.dblobs[k]=b;d.dtexts[k]=t;
+        if(d.dph==='film'){render();return}addStar();if(k<2)tell(k+1);else{d.dph='film';render();TIMERS.push(setTimeout(film,600))}});
+      if(!d.dph||d.dph==='pick'){d.dph='pick';
+        shell(`<div class="card stage"><p class="drag-hint">איך הסיפור נגמר? בוחרים את הסוף שרוצים! 🎬</p><div class="progress">${ds.name} · ${d.di+1} / ${NN}</div>
+          <div class="sslots">${[0,1].map(i=>`<div class="sslot full"><span class="snum">${i+1}</span>${dpic(i)}</div>`).join('')}<div class="sslot mystery"><span class="snum">3</span><span class="sq">?</span></div></div>
+          <p class="muted" style="font-size:17px;margin:6px 0">איזה סוף אתה מעדיף?</p>
+          <div class="dends">${d.dopts.map(e=>`<button class="dend" data-e="${e}" type="button">${dpic(e)}</button>`).join('')}</div></div>`);
+        app.querySelectorAll('.dend').forEach(b=>b.onclick=()=>{d.dend=+b.dataset.e;SFX.good();d.dph='tell';render();TIMERS.push(setTimeout(()=>tell(0),500))});return}
+      const strip=`<div class="q4row" style="grid-template-columns:repeat(3,1fr);width:min(100%,560px)">${seqIx().map((p,i)=>`<div class="seqcol"><div class="q4hint">${HN[i]}</div><div class="q4slot full ${d.dblobs[i]||d.dtexts[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${dpic(p)}</div>${d.dph==='film'&&d.dtexts[i]?`<div class="q4txt">${esc(d.dtexts[i])}</div>`:''}</div>`).join('')}</div>`;
+      if(d.dph==='tell'){shell(`<div class="card stage"><p class="drag-hint">מספרים את הסיפור, תמונה אחרי תמונה 🗣️</p><div class="progress">${ds.name}</div>${strip}</div>`);return}
+      shell(`<div class="card stage"><p class="drag-hint">${d.dseen?'איזה סרט! 🎬':'הסרט מתחיל... 🎬'}</p><div class="progress">${ds.name}</div>${strip}
+        <p class="muted" style="font-size:15px">✏️ לתיקון: לוחצים על תמונה – שומעים, מקליטים שוב או מתקנים את המילים</p>
+        <div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn sun" id="dfilm" type="button">🎬 צופים בסרט</button><button class="btn ghost" id="ddl" type="button">💾 הורדת הסרטון למחשב</button><button class="btn leaf" id="dnext" type="button">${d.di+1<NN?'➡️ לסיפור הבא':'⭐ סיימנו!'}</button></div></div>`);
+      app.querySelectorAll('.q4slot').forEach(e=>e.onclick=()=>tell(+e.dataset.s));
+      document.getElementById('dfilm').onclick=film;document.getElementById('ddl').onclick=()=>storyVideo(srcs(),d.dblobs,d.dtexts,ds.name,HN);
+      document.getElementById('dnext').onclick=()=>{d.di++;d.dph='pick';d.dblobs=[];d.dtexts=[];d.dseen=false;d.dopts=shuffle([2,3]);if(d.di>=NN)finish();else render()};
+      return;
+    }
     return;
   }
   if(S.act==='seqrec'){
@@ -4028,9 +4146,14 @@ function renderAct(){
        (1 = first). Then for every picture, in order, the child records what happens; at the end the whole story the child told
        is played back, picture after picture */
     const IMG=window.SEQ4_IMG;if(!IMG){shell('<div class="card stage"><p class="muted">טוען את הסיפור... 🎞️</p></div>');return}
-    const st=d.st,pic=i=>`<img src="${IMG[d.sid+i]}" alt="">`,all=d.placed.every(x=>x!=null);
+    const st=d.st,IM=k=>IMG[k]||('seq/'+k+'.jpg'),src=i=>IM(d.ik+i),pic=i=>`<img src="${src(i)}" alt="">`,all=d.placed.every(x=>x!=null),srcs=()=>[0,1,2,3].map(src);
     const slots=`<div class="q4row">${[0,1,2,3].map(i=>{const c=d.placed[i];const cur=d.phase==='rec'&&d.k===i,pl=d.phase==='play'&&d.k===i;
-      return `<div class="q4slot ${c!=null?'full':''} ${cur||pl?'now':''} ${d.blobs[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]?'<span class="q4ok">🎙️</span>':''}</div>`}).join('')}</div>`;
+      return `<div class="seqcol"><div class="q4hint">${SEQ_HINT[i]}</div><div class="q4slot ${c!=null?'full':''} ${cur||pl?'now':''} ${d.blobs[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]||d.texts[i]?'<span class="q4ok">🎙️</span>':''}</div>${d.phase==='done'&&d.texts[i]?`<div class="q4txt">${esc(d.texts[i])}</div>`:''}</div>`}).join('')}</div>`;
+    const recPic=(s,edit,after)=>storyRec({pic:pic(s),hint:SEQ_HINT[s],cap:st.cap[s],blob:d.blobs[s],text:d.texts[s],edit},(b,t)=>{d.blobs[s]=b;d.texts[s]=t;after()});
+    const film=()=>cinema(srcs(),d.blobs,st.name,()=>{d.heard=true;render()},d.texts);
+    if(d.phase==='pick'){
+      shell(`<div class="card stage"><p class="drag-hint">בוחרים סיפור 🎞️</p><div class="seqpick">${d.stories.map((x,j)=>`<button class="seqst" data-j="${j}" type="button"><img src="${IM(x.k+'0')}" alt=""><b>${esc(x.name)}</b></button>`).join('')}</div></div>`);
+      app.querySelectorAll('.seqst').forEach(b=>b.onclick=()=>{d.st=d.stories[+b.dataset.j];d.ik=d.st.k;d.phase='order';SFX.good();render()});return}
     if(d.phase==='order'){
       const left=d.tray.filter(c=>!d.placed.includes(c));
       shell(`<div class="card stage"><p class="drag-hint">גוררים תמונה למקום שלה ומספרים מה קורה בה. מה קורה קודם? 🎞️</p><div class="progress">${st.name}</div>
@@ -4040,9 +4163,8 @@ function renderAct(){
       const put=(c,s)=>{if(d.placed[s]!=null)return;d.sel=null;
         if(c!==s){SFX.bad();render();const el=app.querySelector(`.q4slot[data-s="${s}"]`);if(el){el.classList.add('no');TIMERS.push(setTimeout(()=>el.classList.remove('no'),600))}return}
         d.placed[s]=c;SFX.good();render();
-        recOverlay(`<div class="q4big">${pic(c)}</div><div>מה קורה בתמונה?</div>`,()=>{addStar();
-          if(d.placed.every(x=>x!=null)){d.phase='done';render();TIMERS.push(setTimeout(()=>cinema([0,1,2,3].map(i=>IMG[d.sid+i]),d.blobs,st.name,()=>{d.heard=true;render()}),700))}else render()},
-          {max:30000,onBlob:b=>{d.blobs[s]=b}})};      const slotAt=(x,y)=>{const el=document.elementFromPoint(x,y);const t=el&&el.closest&&el.closest('.q4slot');return t?+t.dataset.s:-1};
+        recPic(s,false,()=>{addStar();
+          if(d.placed.every(x=>x!=null)){d.phase='done';render();TIMERS.push(setTimeout(film,700))}else render()})};      const slotAt=(x,y)=>{const el=document.elementFromPoint(x,y);const t=el&&el.closest&&el.closest('.q4slot');return t?+t.dataset.s:-1};
       app.querySelectorAll('.q4slot').forEach(e=>e.onclick=()=>{if(d.sel!=null)put(d.sel,+e.dataset.s)});
       app.querySelectorAll('.q4card').forEach(el=>{el.onpointerdown=e=>{if(S.overlay)return;e.preventDefault();const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.classList.add('flying','dragging');
         Object.assign(g.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:50,pointerEvents:'none'});document.body.appendChild(g);el.style.visibility='hidden';
@@ -4053,8 +4175,12 @@ function renderAct(){
           if(s>=0&&d.placed[s]==null)put(+el.dataset.c,s);else if(tap){el.style.visibility='';d.sel=+el.dataset.c;app.querySelectorAll('.q4card').forEach(x=>x.classList.toggle('sel',x===el))}else el.style.visibility=''};
         document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}});
       return}
-    if(d.phase==='done'){shell(`<div class="card stage"><p class="drag-hint">${d.heard?'איזה סרט! 🎬':'הסרט מתחיל... 🎬'}</p><div class="progress">${st.name}</div>${slots}<div class="row"><button class="btn sun" id="q4again" type="button">🎬 צופים שוב</button>${d.heard?'<button class="btn leaf" id="q4end" type="button">⭐ סיימנו!</button>':''}</div></div>`);
-      document.getElementById('q4again').onclick=()=>cinema([0,1,2,3].map(i=>IMG[d.sid+i]),d.blobs,st.name,()=>{d.heard=true;render()});const e2=document.getElementById('q4end');if(e2)e2.onclick=()=>finish();return}
+    if(d.phase==='done'){shell(`<div class="card stage"><p class="drag-hint">${d.heard?'איזה סרט! 🎬':'הסרט מתחיל... 🎬'}</p><div class="progress">${st.name}</div>${slots}
+      <p class="muted" style="font-size:15px">✏️ לתיקון: לוחצים על תמונה – שומעים, מקליטים שוב או מתקנים את המילים</p>
+      <div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn sun" id="q4again" type="button">🎬 צופים שוב</button><button class="btn ghost" id="q4dl" type="button">💾 הורדת הסרטון למחשב</button>${d.heard?'<button class="btn leaf" id="q4end" type="button">⭐ סיימנו!</button>':''}</div></div>`);
+      app.querySelectorAll('.q4slot').forEach(e=>e.onclick=()=>recPic(+e.dataset.s,true,()=>render()));
+      document.getElementById('q4dl').onclick=()=>storyVideo(srcs(),d.blobs,d.texts,st.name);
+      document.getElementById('q4again').onclick=film;const e2=document.getElementById('q4end');if(e2)e2.onclick=()=>finish();return}
     if(d.phase==='rec'){
       shell(`<div class="card stage"><p class="drag-hint">מספרים מה קורה בתמונה ${d.k+1} 🎙️</p><div class="progress">${st.name} · ${d.k+1} / 4</div>${slots}
         <div class="q4big">${pic(d.k)}</div><div id="rh"></div><p class="note">להורה: אפשר לעזור במשפט: "${st.cap[d.k]}"</p></div>`);
@@ -4064,7 +4190,7 @@ function renderAct(){
     shell(`<div class="card stage"><p class="drag-hint">${d.k<0?'הסיפור שלך מוכן! שומעים אותו מההתחלה עד הסוף 🎬':'מקשיבים לסיפור... 👂'}</p><div class="progress">${st.name}</div>${slots}
       ${d.k>=0&&d.k<4?`<div class="q4big">${pic(d.k)}</div>`:''}
       <div class="row">${d.k<0?`<button class="btn sun" id="q4play" type="button">▶ שומעים את כל הסיפור</button>`:''}${d.k<0&&d.heard?`<button class="btn leaf" id="q4end" type="button">⭐ סיימנו!</button>`:''}</div></div>`);
-    const pb=document.getElementById('q4play');if(pb)pb.onclick=()=>cinema([0,1,2,3].map(i=>IMG[d.sid+i]),d.blobs,st.name,()=>{d.heard=true;render()});if(0)pb.onclick=async()=>{const me=S.data;
+    const pb=document.getElementById('q4play');if(pb)pb.onclick=film;if(0)pb.onclick=async()=>{const me=S.data;
       for(let i=0;i<4;i++){if(S.data!==me)return;d.k=i;render();if(d.blobs[i]){try{await REC.play(d.blobs[i])}catch(e){}}else await sleep(1500);await sleep(350)}
       if(S.data!==me)return;d.k=-1;d.heard=true;SFX.fanfare();render()};
     const eb=document.getElementById('q4end');if(eb)eb.onclick=()=>finish();
