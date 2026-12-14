@@ -1191,6 +1191,7 @@ body{background:#5E8F55}
 .sboard.alt{background:#7FB8E0}.sbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bsw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}.bswb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:6px 10px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:28px;line-height:1;cursor:pointer;font-family:inherit}.bswb small{font-size:14px;color:var(--ink,#333)}.bswb.on{border-color:var(--sun);background:#FFF6DC;transform:scale(1.06)}.bswb:disabled{opacity:.45;cursor:default}
 .sertitle{margin:16px 0 6px;font-size:20px}.sertitle small{font-weight:400;color:#888;font-size:15px}.sertitle.lockd{color:#999}
+.vwsay{display:flex;align-items:center;justify-content:center;gap:14px;direction:rtl}.vwpic{font-size:64px;line-height:1}.vwword{font-size:46px;font-weight:800}.vwhand{width:78px;height:78px;object-fit:contain;border-radius:14px;background:#fff;border:3px solid var(--sun);padding:4px}span.vwhand{font-size:52px;display:flex;align-items:center;justify-content:center}
 .stray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;padding:10px;border-radius:16px;background:rgba(255,248,232,.9);border:2px dashed #E39A2D;min-height:70px}
 .sbt{font-size:40px;line-height:1;cursor:grab;touch-action:none;padding:4px;border-radius:12px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12)}.sdrag{font-size:48px;line-height:1}
 /* frog game, illustrated (Nov 2026): a painted pond, lily pads for stones, 9 different 3D bugs */
@@ -2748,6 +2749,8 @@ function stageItems(st,act){
   if(st==='yr')return shuffle(YR_SENT.map(x=>x.slice()));
   if(st==='chr')return shuffle(CHR_SENT.map(x=>x.slice()));
   if(st==='chrw')return shuffle(CHR_WORDS.map(x=>x.slice()));
+  /* one-syllable words with E (עץ, עז, אין, איך, אש, ער): the word and the E hand sign (upside-down bowl) next to it */
+  if(st==='aeword'){const W=[['עֵץ','🌳'],['עֵז','🐐'],['אֵין','🤷'],['אֵיךְ?','❓'],['אֵשׁ','🔥'],['עֵר','👀']];return [...shuffle(W),...shuffle(W),...shuffle(W)].map(x=>[x[0],x[1],'vword','e'])}
   if(st==='vowel'){const A=['A','✋','vowel','a'],E=['E','🫳','vowel','e'];return Array.from({length:20},(x,i)=>i%2?E.slice():A.slice())}
   if(st==='mix'){const X=s.w.x||[],has1=t=>t.split(' ').some(w=>X.some(x=>w===x[0]||w.slice(1)===x[0]||w.slice(2)===x[0]));return shuffle([...X,...[...(s.short||[]),...(s.long||[])].filter(x=>has1(x[0]))])}
   if(st==='ra')return shuffle(RA_OBJ.flatMap(o=>[[RA_SAY.see(o)[0],o[1]],[RA_SAY.saw(o)[0],o[1]],[RA_SAY.want(o,0)[0],o[1]]]));
@@ -3169,6 +3172,7 @@ function recOverlay(label,done,opts){
 /* ---------- "say it" pop-up ---------- */
 function letters(){return (S.stage&&S.sound!==null&&!['pair','vocab'].includes(S.stage)&&S.stage!=='syl'&&SOUNDS[S.sound])?SOUNDS[S.sound].hl:''}
 function itemHtml(it,big){
+  if(it[2]==='vword'){const H=window.VOWEL_IMG||{},hd=H.e?`<img class="vwhand" src="${H.e}" alt="">`:`<span class="vwhand vhe">🫳</span>`;return `<div class="vwsay"><span class="vwpic">${it[1]}</span><div class="vwword">${it[0]}</div>${hd}</div>${big?`<p class="cline">אומרים <b>${it[0]}</b> – היד כמו קערה קטנה הפוכה (E)</p>`:''}`}
   if(it[2]==='vowel'){const H=window.VOWEL_IMG||{};return `<div class="vhsay">${H[it[3]]?`<img src="${H[it[3]]}" alt="">`:`<span class="vhe">${it[1]}</span>`}<div class="vhsyl">${it[0]}</div></div>${big?`<p class="cline">${it[3]==='a'?'היד מורמת כמו תמרור עצור – אומרים A':'היד כמו קערה קטנה הפוכה – אומרים E'}</p>`:''}`}
   if(it[2]==='syl')return `<div class="creature"><div class="cpic" style="font-size:${big?110:64}px">${crit(it[1],big?150:84)}</div><div class="sbub">${it[0]}!</div></div>${big?`<p class="cline">${it[3]} ${it[4]?'אומרת':'אומר'}: <b>${it[0]}</b></p>`:''}`;const L=letters();const t=S.stage==='shs'?rhl(it[0]):L?hl(it[0],L):it[0];const isSent=it[0].includes(' ')&&S.stage!=='syl';
   return `${it[1]?`<div class="pic" style="font-size:${big?110:56}px">${it[1]}</div>`:''}<div class="${isSent?'sentence':'word'}" ${!it[1]?'style="font-size:60px;color:var(--coral)"':''}>${t}</div>`}
@@ -3726,11 +3730,15 @@ function renderAct(){
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
     const FUN=[['balloon','🎈','מפוצצים בלונים'],['bubbles','🫧','מפוצצים בועות'],['puzzle','🧩','פאזל'],['treasure','💎','מחפשים מטמון'],['fishing','🎣','דייגים'],['kite','🪁','מעיפים עפיפון'],['wheel','🎡','גלגל המזל'],['tower','🏰','בונים טירה']];
+    const FUNW=[['balloon','🎈','מפוצצים בלונים'],['train','🚂','רכבת שנוסעת'],['bubbles','🫧','מפוצצים בועות'],['kite','🪁','מעיפים עפיפון'],['tower','🏰','בונים טירה'],['wheel','🎡','גלגל המזל']];
     shell(`<div class="card stage vh"><h2>${esc(d.game.name)}</h2>
       <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
-      <p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
-      <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
+      <h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
+      <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div>
+      <h3 style="margin:18px 0 6px">🌳 מילים עם E: עץ · עז · אין · איך · אש · ער</h3><p class="muted" style="text-align:center">ליד כל מילה יש סימן של קערה הפוכה – הרמז לאמירת E</p>
+      <div class="grid">${FUNW.map(f=>`<button class="tile" data-funw="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
     app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';S.recDl=false;startAct(b.dataset.fun,'mine')});
+    app.querySelectorAll('[data-funw]').forEach(b=>b.onclick=()=>{S.stage='aeword';S.recDl=false;startAct(b.dataset.funw,'mine')});
     return;
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
