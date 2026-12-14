@@ -1188,6 +1188,9 @@ body{background:#5E8F55}
 .sboard{position:relative;width:100%;aspect-ratio:16/10;max-height:calc(100vh - 290px);margin:0 auto;border-radius:20px;overflow:hidden;background:#7CC66A url(kingdom-bg.jpg?v=2) center/cover;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.2);touch-action:none}
 .sbs{position:absolute;transform:translate(-50%,-50%) scale(var(--s));font-size:clamp(34px,6vw,58px);line-height:1;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));animation:sbob 2.4s ease-in-out infinite;animation-delay:var(--d)}.sbs img,.sbt img,.sdrag img{width:1.2em;height:1.2em;object-fit:contain;display:block;pointer-events:none}
 @keyframes sbob{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -6px;rotate:3deg}}
+.sboard.alt{background:#7FB8E0}.sbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bsw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}.bswb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:6px 10px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:28px;line-height:1;cursor:pointer;font-family:inherit}.bswb small{font-size:14px;color:var(--ink,#333)}.bswb.on{border-color:var(--sun);background:#FFF6DC;transform:scale(1.06)}.bswb:disabled{opacity:.45;cursor:default}
+.sertitle{margin:16px 0 6px;font-size:20px}.sertitle small{font-weight:400;color:#888;font-size:15px}.sertitle.lockd{color:#999}
 .stray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;padding:10px;border-radius:16px;background:rgba(255,248,232,.9);border:2px dashed #E39A2D;min-height:70px}
 .sbt{font-size:40px;line-height:1;cursor:grab;touch-action:none;padding:4px;border-radius:12px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12)}.sdrag{font-size:48px;line-height:1}
 /* frog game, illustrated (Nov 2026): a painted pond, lily pads for stones, 9 different 3D bugs */
@@ -1732,7 +1735,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=13"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=13"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -1946,7 +1949,7 @@ function decode(code){
   let c=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');let vlev=0;
   if(c.length===10){const a=AL.indexOf(c[8]),b=AL.indexOf(c[9]);if(a<0||b<0)return null;const n=a*32+b,v=n>>7;if(vCheck(c.slice(0,8),v)!==(n&0x7F))return null;vlev=v;
     /* level 6 in the long part = an adult patient (bit 26): adult screens, no stars, everything open in voicing */
-    const adult=v===6;if(adult)vlev=0;
+    const adult=v===6;if(adult||v===0)vlev=7;/* 7 = voicing fully open (a long code with 'everything open'), not tied to the articulation level */
     const base=decode(c.slice(0,8)+'');if(base===null&&!((window.MY_ASSIGN||{})[fmtCode(c)]||[]).length)return null;return ((base||0)|(vlev<<23)|(adult?ADULTBIT:0))>>>0}
   if(c.length!==8)return null;
   let t=0;for(const ch of c){const v=AL.indexOf(ch);if(v<0)return null;t=t*32+v}
@@ -1999,6 +2002,46 @@ const CHEERS=['כל הכבוד!','מצוין!','איזה יופי!','נהדר!',
 /* ---------- progress, daily goal & sticker album (kept on this device) ---------- */
 const STICKERS=['🦄','🐉','🦖','🚀','🌈','🦁','🐙','🦋','🍩','🎸','🏰','🐬','🦊','🎈','🌟','🐼','🚂','🍦','🦜','🧁','🛸','🐢','🎨','🦓','🍉','🐳','🤖','🎪','🦉','🌻','🐸','🏆','🦩','🍭','🐝','⚽','🎠','🐧','🌋','👑'];
 const PER_STICKER=5,DAY_GOAL=10,MASTER=8;
+/* more sticker series after the first album; every series opens its own landscape on the sticker board, and the child can
+   switch between the landscapes he opened whenever he likes (each landscape keeps its own stuck stickers) */
+const SERIES=[{id:'kingdom',name:'הממלכה',em:'🏰',st:STICKERS},
+  {id:'sea',name:'מתחת לים',em:'🌊',st:['🐠','🐟','🐡','🦈','🐙','🦑','🦀','🦞','🦐','🐚','🐳','🐋','🐬','🦭','🐢','🦦','⚓','🚤','⛵','🏝️','🌊','🐧','🦩','🧭']},
+  {id:'space',name:'החלל',em:'🚀',st:['🚀','🛸','🌙','🌛','⭐','🌟','💫','☄️','🪐','🌍','🌎','🌏','☀️','🌞','🛰️','👽','🤖','🔭','🌌','🌠','🧑‍🚀','🌑','🌕','🎇']},
+  {id:'farm',name:'החווה',em:'🚜',st:['🐄','🐖','🐑','🐐','🐓','🐔','🐣','🐤','🦆','🐎','🐴','🐇','🐕','🐈','🚜','🌾','🌽','🥕','🍎','🍐','🏡','🌳','🍅','🥚']},
+  {id:'snow',name:'יום שלג',em:'⛄',st:['⛄','☃️','❄️','🌨️','🎿','⛷️','🛷','⛸️','🧣','🧤','🧦','🏔️','🌲','🦌','🐻‍❄️','🐧','🦉','🐿️','🍫','☕','🔥','🏠','🕯️','🥾']}];
+(()=>{let o=0;SERIES.forEach(s=>{s.off=o;o+=s.st.length})})();
+const ALLST=SERIES.flatMap(s=>s.st);
+const stkGot=()=>Math.min(ALLST.length,Math.floor(S.stars/PER_STICKER));
+const serGot=s=>Math.max(0,Math.min(s.st.length,stkGot()-s.off));
+const serOf=i=>SERIES.find(s=>i>=s.off&&i<s.off+s.st.length)||SERIES[0];
+/* drawn landscapes for the new series (kingdom keeps its picture) */
+function landSvg(id){const W=(b)=>`<svg class="sbg" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b}</svg>`;
+  const rnd=(n,seed,f)=>{let x=seed,o='';for(let i=0;i<n;i++){x=(x*9301+49297)%233280;const a=x/233280;x=(x*9301+49297)%233280;const b=x/233280;o+=f(a,b,i)}return o};
+  if(id==='sea')return W(`<defs><linearGradient id="lgsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EDBF7"/><stop offset=".55" stop-color="#2A8FD0"/><stop offset="1" stop-color="#16589A"/></linearGradient></defs>
+    <rect width="160" height="100" fill="url(#lgsea)"/><path d="M18 0h14l26 75H44z M70 0h10l18 70H86z M118 0h12l14 72h-12z" fill="#fff" opacity=".09"/>
+    ${rnd(18,7,(a,b)=>`<circle cx="${(a*160).toFixed(1)}" cy="${(b*70+5).toFixed(1)}" r="${(1+a*1.6).toFixed(1)}" fill="none" stroke="#fff" stroke-width=".5" opacity=".7"/>`)}
+    <path d="M0 82Q40 73 80 82T160 79V100H0z" fill="#F2D49B"/><path d="M0 91Q50 85 100 92T160 89V100H0z" fill="#E3BC7A"/>
+    <path d="M14 86Q8 72 15 62Q22 52 14 42M22 86Q28 74 22 66Q17 58 23 50M142 84Q136 70 143 60Q150 50 143 40M150 84Q155 74 150 66" stroke="#2E9E5B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="118" cy="85" rx="13" ry="6" fill="#8C8FA3"/><ellipse cx="128" cy="87" rx="8" ry="4" fill="#A3A6B8"/><path d="M60 88q4-6 8 0q4-6 8 0" stroke="#FF7A8A" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+  if(id==='space')return W(`<defs><linearGradient id="lgsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F2E"/><stop offset="1" stop-color="#33206A"/></linearGradient></defs>
+    <rect width="160" height="100" fill="url(#lgsp)"/>${rnd(70,3,(a,b,i)=>`<circle cx="${(a*160).toFixed(1)}" cy="${(b*78).toFixed(1)}" r="${(i%7?0.35:0.8)}" fill="#fff" opacity="${(0.5+a*0.5).toFixed(2)}"/>`)}
+    <circle cx="124" cy="26" r="13" fill="#F4A259"/><path d="M114 22q10 3 20 0M113 29q11 3 22 0" stroke="#D9773A" stroke-width="1.6" fill="none"/><ellipse cx="124" cy="27" rx="22" ry="5" fill="none" stroke="#FFD58A" stroke-width="1.6" transform="rotate(-14 124 27)"/>
+    <circle cx="30" cy="22" r="6" fill="#4FA3E8"/><path d="M26 19q3 2 6 0q2 3-1 6q-3 0-5-2z" fill="#5CC46A"/>
+    <path d="M0 84Q80 68 160 84V100H0z" fill="#A6ABC0"/><ellipse cx="40" cy="88" rx="9" ry="2.6" fill="#8A8FA6"/><ellipse cx="102" cy="85" rx="6" ry="1.8" fill="#8A8FA6"/><ellipse cx="135" cy="92" rx="10" ry="2.8" fill="#8A8FA6"/>`);
+  if(id==='farm')return W(`<defs><linearGradient id="lgfa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset="1" stop-color="#E2F5FF"/></linearGradient></defs>
+    <rect width="160" height="100" fill="url(#lgfa)"/><circle cx="140" cy="16" r="8" fill="#FFD43B"/><g fill="#fff"><ellipse cx="30" cy="16" rx="11" ry="4.5"/><ellipse cx="38" cy="13" rx="7" ry="4.5"/><ellipse cx="92" cy="22" rx="9" ry="3.6"/><ellipse cx="98" cy="19.5" rx="5.5" ry="3.6"/></g>
+    <path d="M0 58Q40 44 80 56T160 52V100H0z" fill="#A3D977"/><path d="M0 70Q80 58 160 70V100H0z" fill="#6DBA4E"/>
+    <path d="M0 84Q80 76 160 84M0 92Q80 85 160 92" stroke="#5AA33F" stroke-width="1.4" fill="none"/>
+    <rect x="16" y="46" width="24" height="18" fill="#D64541"/><path d="M13 47L28 35L43 47z" fill="#A83232"/><rect x="24" y="53" width="8" height="11" fill="#fff"/><path d="M24 53l8 11M32 53l-8 11" stroke="#D64541" stroke-width="1"/>
+    <g stroke="#B5835A" stroke-width="1.2"><path d="M100 66h56M100 70h56"/>${rnd(8,1,(a,b,i)=>`<path d="M${102+i*7} 63v10"/>`)}</g>`);
+  if(id==='snow')return W(`<defs><linearGradient id="lgsn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D6F2"/><stop offset="1" stop-color="#EEF6FD"/></linearGradient></defs>
+    <rect width="160" height="100" fill="url(#lgsn)"/><path d="M0 66L28 30L52 60L84 20L118 62L144 36L160 52V100H0z" fill="#93ABC6"/>
+    <path d="M28 30L20 40L26 38L30 42L36 37zM84 20L74 33L81 30L86 35L93 31zM144 36L137 45L143 43L147 46L151 43z" fill="#fff"/>
+    <path d="M0 76Q80 64 160 77V100H0z" fill="#fff"/>
+    ${[[14,70],[24,74],[132,72],[146,75]].map(([x,y])=>`<path d="M${x} ${y-16}L${x-6} ${y-6}H${x+6}zM${x} ${y-11}L${x-7} ${y}H${x+7}z" fill="#2F6B4F"/><rect x="${x-1}" y="${y}" width="2" height="3" fill="#6B4A2E"/>`).join('')}
+    <rect x="96" y="66" width="18" height="12" fill="#C9734A"/><path d="M93 67L105 58L117 67z" fill="#fff"/><rect x="102" y="71" width="5" height="7" fill="#7A4A2E"/>
+    ${rnd(30,11,(a,b)=>`<circle cx="${(a*160).toFixed(1)}" cy="${(b*95).toFixed(1)}" r="${(0.6+a).toFixed(1)}" fill="#fff" opacity=".9"/>`)}`);
+  return ''}
 function dkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function prog(){try{const p=JSON.parse(store.get('prog-'+S.code)||'null');if(p&&typeof p==='object')return Object.assign({days:{},ctx:{},games:{}},p)}catch(e){}return {days:{},ctx:{},games:{}}}
 function saveProg(p){store.set('prog-'+S.code,JSON.stringify(p))}
@@ -2219,7 +2262,7 @@ function addStar(n=1){SFX.star();const before=Math.floor(S.stars/PER_STICKER);S.
   if(S.ctx){day.c[S.ctx]=(day.c[S.ctx]||0)+n;p.ctx[S.ctx]=(p.ctx[S.ctx]||0)+n;if(S.gkey){const g=p.games[S.gkey]||(p.games[S.gkey]={s:0,d:0});g.s+=n}}
   saveProg(p);
   const after=Math.floor(S.stars/PER_STICKER);
-  if(after>before&&after<=STICKERS.length)toast(STICKERS[after-1],'מדבקה חדשה באלבום!');
+  if(after>before&&after<=ALLST.length){const sr=serOf(after-1);toast(ALLST[after-1],(after-1===sr.off&&sr.off>0)?'נפתח נוף חדש: '+sr.name+'! '+sr.em:'מדבקה חדשה באלבום!')}
   else if(day.t-n<DAY_GOAL&&day.t>=DAY_GOAL)toast('🎯','הגעת ליעד של היום!')}
 /* codes of children who finished treatment are listed in blocked.js on the site; such a code no longer opens the site */
 const normCode=c=>String(c||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
@@ -2227,7 +2270,20 @@ function isBlocked(code){return (window.BLOCKED||[]).some(b=>normCode(b)===normC
 /* a new code can replace an old one (window.REPLACED in blocked.js): the old code moves the child to the new code, keeping stars & stickers */
 const fmtCode=c=>{const x=normCode(c);return x.length>8?x.slice(0,4)+'-'+x.slice(4,8)+'-'+x.slice(8):x.slice(0,4)+'-'+x.slice(4)};
 function replacedBy(code){const R=window.REPLACED||{};let c=fmtCode(code),n=0;while(R[c]&&n++<10)c=fmtCode(R[c]);return c===fmtCode(code)?null:c}
-function migrateCode(oldC,newC){const forms=[String(oldC).toUpperCase(),fmtCode(oldC),normCode(oldC)];['stars-','prog-','name-','g-'].forEach(k=>{if(store.get(k+newC)!=null)return;for(const f of forms){const v=store.get(k+f);if(v!=null){store.set(k+newC,v);break}}})}
+const CODE_KEYS=['prog-','name-','g-','gender-','kidg-','board-','bscene-'];
+const codeForms=c=>{const u=String(c||'').toUpperCase();return [...new Set([u,u.trim(),u.replace(/\s+/g,''),fmtCode(c),normCode(c)])]};
+/* stars are kept per code on the device; a code typed once with a dash and once without (or a new code that replaced an old one)
+   used to start again from 0 stars, so the stickers "disappeared". Stars take the highest count found, the rest is copied if missing */
+function migrateCode(oldC,newC){const forms=codeForms(oldC).filter(f=>f!==newC);
+  let best=+(store.get('stars-'+newC)||0);forms.forEach(f=>{const v=+(store.get('stars-'+f)||0);if(v>best)best=v});if(best)store.set('stars-'+newC,String(best));
+  CODE_KEYS.forEach(k=>{if(store.get(k+newC)!=null)return;for(const f of forms){const v=store.get(k+f);if(v!=null){store.set(k+newC,v);break}}});
+  SERIES.forEach(s=>{const k='board-'+s.id+'-';if(store.get(k+newC)!=null)return;for(const f of forms){const v=store.get(k+f);if(v!=null){store.set(k+newC,v);break}}})}
+/* stars Daniela gives back (gifts.js on the site: window.GIFTS={'CODE':[{id,stars}]}), each gift once per device */
+function applyGifts(){try{const me=fmtCode(S.code),GF=window.GIFTS||{};
+  /* a gift given to an old code follows the child to the code that replaced it */
+  const codes=Object.keys(GF).filter(c=>fmtCode(c)===me||replacedBy(c)===me);let add=0;
+  codes.forEach(c=>(GF[c]||[]).forEach(g=>{const k='gift-'+g.id;if(store.get(k))return;store.set(k,'1');add+=(+g.stars||0);if(g.min&&S.stars+add<+g.min)add=+g.min-S.stars}));
+  if(add>0){S.stars+=add;store.set('stars-'+S.code,String(S.stars));setTimeout(()=>{try{toast('🎁','דניאלה החזירה לך '+Math.floor(add/PER_STICKER)+' מדבקות!')}catch(e){}},1500)}}catch(e){}}
 function blockFileText(addBlocked,addReplaced){const B=new Set((window.BLOCKED||[]).map(fmtCode));(addBlocked||[]).forEach(c=>B.add(fmtCode(c)));
   const R={};Object.entries(window.REPLACED||{}).forEach(([o,n])=>R[fmtCode(o)]=fmtCode(n));Object.entries(addReplaced||{}).forEach(([o,n])=>R[fmtCode(o)]=fmtCode(n));
   return 'window.BLOCKED=[\n'+[...B].map(c=>"'"+c+"'").join(',\n')+'\n];\nwindow.REPLACED={\n'+Object.entries(R).map(([o,n])=>"'"+o+"':'"+n+"'").join(',\n')+'\n};\n'}
@@ -2325,7 +2381,8 @@ function login(code){
   const nb=replacedBy(code);if(nb){migrateCode(code,nb);code=nb}
   if(isBlocked(code))return false;
   const bits=decode(code);if(bits===null)return false;
-  S.bits=bits;S.code=code.toUpperCase();S.stars=+(store.get('stars-'+S.code)||0);S.view=store.get('name-'+S.code)?'welcome':'name';store.set('kid-code',S.code);logVisit();newLevelsNote(bits);return true;
+  const cc=fmtCode(code);migrateCode(code,cc);
+  S.bits=bits;S.code=cc;S.stars=+(store.get('stars-'+S.code)||0);applyGifts();S.view=store.get('name-'+S.code)?'welcome':'name';store.set('kid-code',S.code);logVisit();newLevelsNote(bits);return true;
 }
 function go(view,extra){clearTimers();Object.assign(S,{view},extra||{});render();window.scrollTo(0,0)}
 
@@ -2487,24 +2544,31 @@ function render(){
   if(S.view==='board')return renderBoard();
 }
 function renderAlbum(){
-  const got=Math.min(STICKERS.length,Math.floor(S.stars/PER_STICKER)),rem=PER_STICKER-S.stars%PER_STICKER;
+  const got=stkGot(),rem=PER_STICKER-S.stars%PER_STICKER,cur=got<ALLST.length?serOf(got):null;
   app.innerHTML=header('האלבום שלי','home')+`<div class="card stage">
-    <p class="muted">כל ${PER_STICKER} כוכבים ⭐ שווים מדבקה חדשה!</p>
-    ${got<STICKERS.length?`<div class="nextbar" aria-hidden="true"><i style="width:${(S.stars%PER_STICKER)/PER_STICKER*100}%"></i></div><p>${rem===1?'עוד כוכב אחד':'עוד '+rem+' כוכבים'} עד המדבקה הבאה</p>`:'<h2>אספת את כל המדבקות! 👑</h2>'}
-    <p class="progress">${got} / ${STICKERS.length} מדבקות</p>
-    ${got?'<button class="btn sun" id="toboard" type="button" style="margin-bottom:12px">🏰 מדביקים בממלכה!</button>':''}<div class="album">${STICKERS.map((s,i)=>i<got?`<div class="stk got" style="--i:${i}">${s}</div>`:`<div class="stk lock" aria-hidden="true"><span>${s}</span></div>`).join('')}</div></div>`;
+    <p class="muted">כל ${PER_STICKER} כוכבים ⭐ שווים מדבקה חדשה! כל סדרה שמתחילים פותחת נוף חדש להדבקה.</p>
+    ${got<ALLST.length?`<div class="nextbar" aria-hidden="true"><i style="width:${(S.stars%PER_STICKER)/PER_STICKER*100}%"></i></div><p>${rem===1?'עוד כוכב אחד':'עוד '+rem+' כוכבים'} עד המדבקה הבאה</p>`:'<h2>אספת את כל המדבקות! 👑</h2>'}
+    <p class="progress">${got} / ${ALLST.length} מדבקות</p>
+    ${got?'<button class="btn sun" id="toboard" type="button" style="margin-bottom:12px">🎨 מדביקים בנופים!</button>':''}
+    ${SERIES.map(s=>{const n=serGot(s),open=n>0||s.off===0;return `<h3 class="sertitle${open?'':' lockd'}">${open?s.em:'🔒'} ${s.name} <small>${n} / ${s.st.length}</small></h3>
+      ${!open&&s.off>got?`<p class="muted" style="margin:0 0 6px">נפתח אחרי שמסיימים את ${serOf(s.off-1).name}</p>`:''}
+      <div class="album">${s.st.map((x,i)=>i<n?`<div class="stk got" style="--i:${i}">${x}</div>`:`<div class="stk lock" aria-hidden="true"><span>${x}</span></div>`).join('')}</div>`}).join('')}</div>`;
   bindCommon();const tb=document.getElementById('toboard');if(tb)tb.onclick=()=>go('board');
 }
 /* sticker board: the stickers the child collected are taken out of the album and stuck on the kingdom picture (forest, stream,
    castle), like a magnet board: drag from the tray to stick, drag to move, touch to make bigger, drag back down to take off.
    Saved on this device for this child */
 function renderBoard(){
-  const got=Math.min(STICKERS.length,Math.floor(S.stars/PER_STICKER)),key='board-'+S.code;let B=[];try{B=JSON.parse(store.get(key)||'[]')||[]}catch(e){B=[]}
+  let sid=store.get('bscene-'+S.code)||'kingdom';let ser=SERIES.find(s=>s.id===sid);if(!ser||(ser.off>0&&!serGot(ser))){ser=SERIES[0];sid='kingdom'}
+  const got=serGot(ser),key=ser.off===0?'board-'+S.code:'board-'+ser.id+'-'+S.code;let B=[];try{B=JSON.parse(store.get(key)||'[]')||[]}catch(e){B=[]}
   const save=()=>{try{store.set(key,JSON.stringify(B))}catch(e){}};
-  app.innerHTML=header('מדביקים בממלכה','home')+`<div class="card stage"><p class="muted">גוררים מדבקה אל התמונה. נוגעים במדבקה כדי להגדיל אותה, וגוררים למטה כדי להוריד 🏰</p>
-    <div class="sboard" id="sboard">${B.map((o,k)=>`<span class="sbs" data-k="${k}" style="left:${o.x}%;top:${o.y}%;--s:${o.s||1};--d:${(k%5)*.4}s">${STICKERS[o.i]||''}</span>`).join('')}</div>
-    <div class="stray" id="stray">${got?STICKERS.slice(0,got).map((s,i)=>`<span class="sbt" data-i="${i}">${s}</span>`).join(''):'<p class="muted">עוד אין מדבקות. אוספים כוכבים במשחקים ⭐</p>'}</div></div>`;
+  app.innerHTML=header('מדביקים בנופים','home')+`<div class="card stage">
+    <div class="bsw">${SERIES.map(s=>{const open=s.off===0||serGot(s)>0;return `<button type="button" class="bswb${s.id===sid?' on':''}" data-s="${s.id}" ${open?'':'disabled'} aria-label="${s.name}">${open?s.em:'🔒'}<small>${s.name}</small></button>`}).join('')}</div>
+    <p class="muted">גוררים מדבקה אל התמונה. נוגעים במדבקה כדי להגדיל אותה, וגוררים למטה כדי להוריד ${ser.em}</p>
+    <div class="sboard${ser.off?' alt':''}" id="sboard">${ser.off?landSvg(ser.id):''}${B.map((o,k)=>`<span class="sbs" data-k="${k}" style="left:${o.x}%;top:${o.y}%;--s:${o.s||1};--d:${(k%5)*.4}s">${ser.st[o.i]||''}</span>`).join('')}</div>
+    <div class="stray" id="stray">${got?ser.st.slice(0,got).map((s,i)=>`<span class="sbt" data-i="${i}">${s}</span>`).join(''):'<p class="muted">עוד אין מדבקות. אוספים כוכבים במשחקים ⭐</p>'}</div></div>`;
   bindCommon();
+  app.querySelectorAll('.bswb').forEach(b=>b.onclick=()=>{if(b.disabled)return;store.set('bscene-'+S.code,b.dataset.s);SFX.blip&&SFX.blip();renderBoard()});
   const bd=document.getElementById('sboard'),inB=(x,y)=>{const r=bd.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
   const pct=(x,y)=>{const r=bd.getBoundingClientRect();return [Math.max(3,Math.min(97,(x-r.left)/r.width*100)),Math.max(4,Math.min(96,(y-r.top)/r.height*100))]};
   const drag=(src,e,onDrop,onTap)=>{e.preventDefault();const r=src.getBoundingClientRect(),g=src.cloneNode(true);g.classList.add('sdrag');
@@ -2550,7 +2614,7 @@ function renderHome(){
     app.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>go('sound',{sound:+b.dataset.sound}));
     app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>go('lang',{lang:b.dataset.lang}));
     app.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>go('pair',{pair:+b.dataset.pair}));return}
-  const p=prog(),td=today(p),sk=streak(p),stk=Math.min(STICKERS.length,Math.floor(S.stars/PER_STICKER)),girl=kidG()==='g';
+  const p=prog(),td=today(p),sk=streak(p),stk=stkGot(),girl=kidG()==='g';
   const sum=pre=>Object.keys(p.ctx).filter(k=>k.startsWith(pre)).reduce((a,k)=>a+p.ctx[k],0);
   const badge=n=>n?`<span class="tbadge" aria-label="${starsWord(n)}">⭐ ${n}</span>`:'';
   const tiles=[];
@@ -2563,7 +2627,7 @@ function renderHome(){
   const dash=`<div class="card dash">
     <div class="ring" role="img" aria-label="היום: ${starsWord(td.t)} מתוך ${DAY_GOAL}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#EEF3F7" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="${pct>=1?'#22A86A':'#F6B21E'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}" opacity="${td.t?1:0}"/></svg><div class="rv">${td.t}<small>מתוך ${DAY_GOAL} היום</small></div></div>
     <div><h2>${goalLine}</h2>
-      <div class="dstats">${sk>1?`<span class="pill fire">🔥 ${sk===2?'יומיים':sk+' ימים'} ברציפות</span>`:''}<button class="pill alb" id="album" type="button">📒 האלבום שלי · ${stk}/${STICKERS.length}</button></div></div></div>`;
+      <div class="dstats">${sk>1?`<span class="pill fire">🔥 ${sk===2?'יומיים':sk+' ימים'} ברציפות</span>`:''}<button class="pill alb" id="album" type="button">📒 האלבום שלי · ${stk}/${ALLST.length}</button></div></div></div>`;
   app.innerHTML=`<div class="brand small"><img class="logo" src="${LOGO}" alt="דניאלה גוטליב, קלינאית תקשורת M.A."></div>`+header(kidName()?'שלום '+esc(kidName())+'!':'התרגילים שלי')+dash+`<p class="muted">${girl?'במה תרצי':'במה תרצה'} להתאמן היום?</p><div class="grid ${tiles.length>8?'many':''}">${tiles.join('')}</div><div class="row"><button class="btn coral" id="bye">👋 סיימנו להיום</button></div>`;
   bindCommon();document.getElementById('bye').onclick=()=>go('bye');document.getElementById('album').onclick=()=>go('album');
   app.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>go('sound',{sound:+b.dataset.sound}));
@@ -2589,7 +2653,7 @@ function renderPair(){
   const v=VOICING[S.pair];
   const A=vLab(v.a[0]),B=vLab(v.b[0]);
   const acts=[['vbuzz','🐝','הגרון המזמזם','שומעים ומרגישים: רועש או שקט'],['vquiz','👂','רועש או שקט?','מקשיבים לצליל ובוחרים'],['vsortg','🧺','ממיינים מילים 1','המחשב משמיע את שתי האפשרויות'],['vsort','🧺','ממיינים מילים 2','שומעים את המילה ומחליטים לבד'],['vmin','🔀','זוגות מילים','אות אחת משנה את כל המילה'],['games','🎮','משחקי אמירה','מילים עם '+A+' ועם '+B]];
-  const vv=(S.bits>>>23)&7,ms=vv&&vv<6?vv:maxStage(S.bits),open=ms>=6?acts:acts.slice(0,ms);
+  const vv=(S.bits>>>23)&7,ms=vv===7?6:vv&&vv<6?vv:maxStage(S.bits),open=ms>=6?acts:acts.slice(0,ms);
   app.innerHTML=header(v.name,'home')+`<div class="grid">${open.map(a=>`<button class="tile" data-act="${a[0]}"><span class="big">${a[1]}</span>${a[2]}<span class="sub">${a[3]}</span></button>`).join('')}</div>`;
   bindCommon();
   app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='games')go('games',{stage:'pair',gback:'pair'});else startAct(b.dataset.act,'pair')});
@@ -3347,7 +3411,7 @@ function startAct(act,from){
   if(act==='train'){d.ready=null;d.items=items();d.k=0;d.round=0;d.rounds=Math.min(3,Math.ceil(d.items.length/4));d.platform=[];d.loaded=[];fillPlatform(d)}
   if(act==='line'){d.items=items();d.k=0;d.round=0;d.rounds=3;newLineRound(d)}
   if(act==='pscene'){const sid=SOUNDS[S.sound].id;d.scenes=PHOTO_SCENES.filter(sc=>sc.snd===sid);
-    if(!d.scenes.length)d.scenes=PHOTO_SCENES.filter(sc=>sc.items.filter(it=>sceneHas(it,sid)).length>=3);if(!d.scenes.length)d.scenes=PHOTO_SCENES.slice(0,1);d.si=0;d.found=[];d.foundAt={};loadScriptOnce('scenes-e.js?v=1',()=>{if(S.act==='pscene')render()})}
+    if(!d.scenes.length)d.scenes=PHOTO_SCENES.filter(sc=>sc.items.filter(it=>sceneHas(it,sid)).length>=3);if(!d.scenes.length)d.scenes=PHOTO_SCENES.slice(0,1);d.si=0;d.found=[];d.foundAt={}}
   if(act==='scene'){const sid=SOUNDS[S.sound].id;d.scenes=[...SCENES.map(sc=>[sc,sc.items.filter(it=>sceneHas(it,sid)&&okPos(it[1],it[6]==='k')).length]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).map(x=>x[0])];if(!d.scenes.length)d.scenes=[SCENES[0]];d.si=0;d.found=[];d.foundAt={}}
   if(act==='absurd'){let sid=SOUNDS[S.sound].id;if(!(CARDS[sid]||[]).length)sid='r';
     d.sid=sid;d.cards=shuffle(CARDS[sid]);d.ci=0;d.used=[];d.phase='deck';
@@ -3372,11 +3436,10 @@ function startAct(act,from){
   if(act==='treasure'){const w=items();d.items=Array.from({length:8},(x,i)=>w[i%w.length]);d.dug=[];d.opened=false;d.prize=''}
   if(act==='castle'){d.items=items().slice(0,7);d.n=0;d.busy=false;loadScriptOnce('castle.js?v=1',()=>{if(S.act==='castle')render()})}
   if(act==='cashier'){let w=shuffle(soundWords().filter(x=>!x[0].includes(' ')&&!NOBUY.has(x[0])));if(w.length<3)w=shuffle(soundWords().filter(x=>!x[0].includes(' ')));shopInit(d,w)}
-  if(act==='seqrec'){const sid=SOUNDS[S.sound]&&SOUNDS[S.sound].id;d.sid=SEQ4[sid]?sid:'r';d.stories=[{k:d.sid,...SEQ4[d.sid]},...((SEQ4_MORE[d.sid])||[])];d.st=d.stories[0];d.ik=d.st.k;d.phase0=d.stories.length>1?'pick':'order';d.texts=[];d.placed=[null,null,null,null];d.tray=shuffle([0,1,2,3]);d.phase=d.phase0;d.blobs=[];d.k=0;d.sel=null;d.heard=false;
-    loadScriptOnce('seq4.js?v=3',()=>loadScriptOnce('seq-b.js?v=1',()=>{if(S.act==='seqrec')render()}))}
+  if(act==='seqrec'){const sid=SOUNDS[S.sound]&&SOUNDS[S.sound].id;d.sid=SEQ4[sid]?sid:'r';d.stories=[{k:d.sid,...SEQ4[d.sid]},...((SEQ4_MORE[d.sid])||[])];d.st=d.stories[0];d.ik=d.st.k;d.phase0=d.stories.length>1?'pick':'order';d.texts=[];d.placed=[null,null,null,null];d.tray=shuffle([0,1,2,3]);d.phase=d.phase0;d.blobs=[];d.k=0;d.sel=null;d.heard=false}
   if(act==='paint'){const s=SOUNDS[S.sound];d.objs=[];d.lines=[];d.phase='idle';d.choices=[];d.pick=[];d.text='';
     const ex=((s&&s.short)||[]).map(x=>x[0]).filter(t=>ptFind(t).length&&okPos(t));d.example=ex.length?pick(ex,1)[0]:'יש ציפור על העץ'}
-  if(act==='vmin'){const ps=VMIN[S.pair]||VMIN[0];d.pairs=ps;d.rounds=shuffle([...ps,...ps].map(p=>({p,t:Math.random()<.5?0:1}))).slice(0,8);d.k=0;d.ok=null;d.first=true}  if(act==='director'){d.dorder=shuffle(DIR_STORIES.map((x,j)=>j));d.di=0;d.dph='pick';d.dopts=shuffle([2,3]);loadScriptOnce('seq-d.js?v=1',()=>{if(S.act==='director')render()})}if(act==='seq'||act==='director'){d.order=shuffle([0,1,2]);d.si=0;d.placed=[];d.cards=shuffle([0,1,2]);d.told=false;loadScriptOnce('story.js?v=1',()=>{if(S.act===act)render()})}
+  if(act==='vmin'){const ps=VMIN[S.pair]||VMIN[0];d.pairs=ps;d.rounds=shuffle([...ps,...ps].map(p=>({p,t:Math.random()<.5?0:1}))).slice(0,8);d.k=0;d.ok=null;d.first=true}  if(act==='director'){d.dorder=shuffle(DIR_STORIES.map((x,j)=>j));d.di=0;d.dph='pick';d.dopts=shuffle([2,3])}if(act==='seq'||act==='director'){d.order=shuffle([0,1,2]);d.si=0;d.placed=[];d.cards=shuffle([0,1,2]);d.told=false;loadScriptOnce('story.js?v=1',()=>{if(S.act===act)render()})}
   if(act==='bingo'){const w=items();d.items=Array.from({length:9},(x,i)=>w[i%w.length]);d.marked=[];d.calls=shuffle([0,1,2,3,4,5,6,7,8]);d.ci=0}
   if(act==='tower'){d.items=items();d.k=0;d.ready=false;loadScriptOnce('castle2.js?v=1',()=>{if(S.act==='tower')render()})}
   if(act==='fishing'){d.items=items().slice(0,8);d.caught=[]}
@@ -4016,7 +4079,7 @@ function renderAct(){
     const all=ab?[...sc.items.map(x=>[...x,'n']),...sc.absurd.map(x=>[...x.slice(0,6),'','a'])]:sc.items;
     const L=SOUNDS[S.sound];
     const done=d.found.length>=targets.length;
-    const scUrl=sc.img?((window.SCENE_IMG||{})[sc.id]||(S.act==='scene'?'scn/'+sc.id+'.jpg':'')):'',ready=!sc.img||(scUrl?scnReady(scUrl,d):sc.img!=='scn');
+    const scUrl=sc.img?((window.SCENE_IMG||{})[sc.id]||(S.act==='scene'||sc.img==='scn'?'scn/'+sc.id+'.jpg':'')):'',ready=!sc.img||scnReady(scUrl,d);
     const head=ab?`<p class="drag-hint">מה מצחיק בתמונה? 🤪 מוצאים ${targets.length} דברים משונים!</p>`
                  :`<p class="drag-hint">מחפשים בתמונה דברים עם <span class="letterchip">${L.name}</span> ונוגעים בהם ✨</p>`;
     shell(`<div class="card stage">${head}<div class="progress">${sc.name} · מצאת ${d.found.length} / ${targets.length}${done?'':' <button class="ghost hintbtn" id="hint" type="button">💡 רמז</button>'}</div>
@@ -4118,7 +4181,7 @@ function renderAct(){
       /* director: two pictures of a story and two opposite endings. The child chooses the ending, then tells every picture
          (recorded + written by the computer, with listening, recording again and fixing the words), and the story is shown as
          a film with the child's voice and words, which can also be saved to the computer as a video */
-      if(!window.SEQ_D){shell('<div class="card stage"><p class="muted">טוען את הסיפורים... 🎬</p></div>');return}const ds=DIR_STORIES[d.dorder[d.di]],IM=k=>window.SEQ4_IMG[k],dsrc=i=>IM(ds.k+i),dpic=i=>`<img src="${dsrc(i)}" alt="">`,HN=['בהתחלה...','ואז...','בסוף...'];
+      const ds=DIR_STORIES[d.dorder[d.di]],IM=k=>'seq/'+k+'.jpg',dsrc=i=>IM(ds.k+i),dpic=i=>`<img src="${dsrc(i)}" alt="">`,HN=['בהתחלה...','ואז...','בסוף...'];
       const seqIx=()=>[0,1,d.dend],srcs=()=>seqIx().map(dsrc),NN=Math.min(3,DIR_STORIES.length);d.dblobs=d.dblobs||[];d.dtexts=d.dtexts||[];
       const film=()=>cinema(srcs(),d.dblobs,ds.name,()=>{d.dseen=true;render()},d.dtexts,HN);
       const tell=k=>storyRec({pic:dpic(seqIx()[k]),hint:HN[k],cap:ds.cap[k===2?(d.dend===2?2:3):k],blob:d.dblobs[k],text:d.dtexts[k],edit:d.dph==='film'},(b,t)=>{d.dblobs[k]=b;d.dtexts[k]=t;
@@ -4145,8 +4208,8 @@ function renderAct(){
     /* story level: four pictures of a story around the sound are mixed up. The child drags them into the numbered places
        (1 = first). Then for every picture, in order, the child records what happens; at the end the whole story the child told
        is played back, picture after picture */
-    const IMG=window.SEQ4_IMG;if(!IMG||!window.SEQ_B){shell('<div class="card stage"><p class="muted">טוען את הסיפור... 🎞️</p></div>');return}
-    const st=d.st,IM=k=>IMG[k]||'',src=i=>IM(d.ik+i),pic=i=>`<img src="${src(i)}" alt="">`,all=d.placed.every(x=>x!=null),srcs=()=>[0,1,2,3].map(src);
+    const IMG={};
+    const st=d.st,IM=k=>'seq/'+k+'.jpg',src=i=>IM(d.ik+i),pic=i=>`<img src="${src(i)}" alt="">`,all=d.placed.every(x=>x!=null),srcs=()=>[0,1,2,3].map(src);
     const slots=`<div class="q4row">${[0,1,2,3].map(i=>{const c=d.placed[i];const cur=d.phase==='rec'&&d.k===i,pl=d.phase==='play'&&d.k===i;
       return `<div class="seqcol"><div class="q4hint">${SEQ_HINT[i]}</div><div class="q4slot ${c!=null?'full':''} ${cur||pl?'now':''} ${d.blobs[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]||d.texts[i]?'<span class="q4ok">🎙️</span>':''}</div>${d.phase==='done'&&d.texts[i]?`<div class="q4txt">${esc(d.texts[i])}</div>`:''}</div>`}).join('')}</div>`;
     const recPic=(s,edit,after)=>storyRec({pic:pic(s),hint:SEQ_HINT[s],cap:st.cap[s],blob:d.blobs[s],text:d.texts[s],edit},(b,t)=>{d.blobs[s]=b;d.texts[s]=t;after()});
@@ -5192,7 +5255,7 @@ function finish(){
   clearTimers();SFX.fanfare();TIMERS.push(setTimeout(()=>voice('done'),900));
   logEv('סיום משחק',titleFor(),S.data&&S.data.st0!=null?S.stars-S.data.st0:'');
   if(S.gkey){const p=prog();const g=p.games[S.gkey]||(p.games[S.gkey]={s:0,d:0});g.d++;saveProg(p)}
-  const rem=PER_STICKER-S.stars%PER_STICKER,allStk=Math.floor(S.stars/PER_STICKER)>=STICKERS.length;
+  const rem=PER_STICKER-S.stars%PER_STICKER,allStk=Math.floor(S.stars/PER_STICKER)>=ALLST.length;
   app.innerHTML=header(titleFor(),backTo())+`<div class="card stage"><div class="pic">🏆</div><h2>סיימת! כל הכבוד!</h2>
     <p class="muted">${S.stars===1?'יש לך כבר כוכב אחד.':'יש לך כבר '+S.stars+' כוכבים.'}${allStk?'':' '+(rem===1?'עוד כוכב אחד':'עוד '+rem+' כוכבים')+' ותקבל'+(kidG()==='g'?'י':'')+' מדבקה חדשה!'}</p><div class="row"><button class="btn sun" id="again">עוד פעם</button><button class="btn" data-go="${backTo()}">למשחק אחר</button></div></div>`;
   bindCommon();document.getElementById('again').onclick=()=>startAct(S.act,S.data.from);
@@ -5210,7 +5273,7 @@ function describe(bits,code){
   const ovr=code&&SOUNDS.some(s=>sndOvr(s.id,code));if(parts.length&&ovr){t='היגוי: '+SOUNDS.filter((s,i)=>has(bits,i)).map(s=>{const o=sndOvr(s.id,code),m=maxStageFor(bits,s.id,code),pp=positionsFor(bits,s.id,code).map(x=>({s:'תחילה',m:'אמצע',e:'סוף',c:'צרורות'})[x]).filter(Boolean);return s.name+' ('+pp.join(', ')+'; '+(o&&o.st===7?(s.id==='r'?'עד משפטים קצרים + ר עם א':'עד משפטים ארוכים + ש עם ס'):m>=6?'הכל פתוח':'עד '+STAGES[m-1][2])+')'}).join(' · ')}
   else if(parts.length){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[1]);t+=' ('+(p.length?p.join(', '):'תחילה, אמצע וסוף')+'; '+(((bits>>>18)&7)===7?'עד השלב הנוסף: ר עם א (אחרי משפטים קצרים) / ש עם ס (אחרי משפטים ארוכים)':'עד שלב '+maxStage(bits)+': '+STAGES[maxStage(bits)-1][2])+')'}
   const l=GOAL_LANG.filter(g=>has(bits,g.bit)).map(g=>g.name);
-  const v=VOICING.filter(x=>has(bits,x.bit)).map(x=>x.name),vv=(bits>>>23)&7,vs=vv&&vv<6?vv:(parts.length?maxStage(bits):6);
+  const v=VOICING.filter(x=>has(bits,x.bit)).map(x=>x.name),vv=(bits>>>23)&7,vs=vv===7?6:vv&&vv<6?vv:(parts.length?maxStage(bits):6);
   const mg=code?myAssigned(code).map(g=>g.name):[];
   return [bits&ADULTBIT?'🧑 טיפול מבוגרים':'',t,v.length?'קולי/בלתי קולי: '+v.join(', ')+' ('+(vs>=6?'הכל פתוח':'עד '+VSTEPS[vs-1])+')':'',l.length?'שפה: '+l.join(', '):'',mg.length?'משחקים אישיים: '+mg.join(', '):''].filter(Boolean).join(' · ');
 }const SITE_URL='https://danielagottlib.github.io/tirgul/';
@@ -5329,7 +5392,7 @@ function renderTherapist(){
   {const gs=document.getElementById('goalsToSheet');if(gs)gs.onclick=()=>{const seen=new Set();let n=0;savedList().forEach(r=>{const c=fmtCode(r.c);if(seen.has(c)||isBlocked(r.c)||replacedBy(r.c))return;seen.add(c);logSend({code:c,ev:'מטרות',name:r.n||'',target:describe(decode(r.c)||0,r.c)});n++});gs.disabled=true;document.getElementById('goalsStat').textContent='✓ נשלחו '+n+' קודים לגיליון. מעכשיו גם כל קוד חדש נשמר שם עם המטרות שלו.'}}
   document.getElementById('tf').onsubmit=e=>{
     e.preventDefault();let bits=0;app.querySelectorAll('#tf input[type=checkbox][data-bit]').forEach(c=>{if(c.checked&&c.dataset.bit!=='')bits|=1<<+c.dataset.bit});const anyS=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked}),anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});
-    const ss=+document.getElementById('stageSel').value,vs=+document.getElementById('vstageSel').value;if(anyS&&ss!==6)bits|=ss<<18;const vLong=anyV&&vs<6;
+    const ss=+document.getElementById('stageSel').value,vs=+document.getElementById('vstageSel').value;if(anyS&&ss!==6)bits|=ss<<18;const vLong=anyV&&(vs<6||anyS);/* with an articulation sound too, 'everything open' needs the long code, or voicing would follow the articulation level */
     const per=anyS&&window.perSoundSettings?perSoundSettings():null;
     if(per){if(per.some(p=>!p.pos.length)){document.getElementById('terr').textContent='בהגדרה הנפרדת: סמני לפחות מיקום אחד לכל הגה.';return}
       bits&=~(0x1C00|(1<<21)|(7<<18));per.forEach(p=>p.pos.forEach(x=>{const k='smec'.indexOf(x);if(k>=0)bits|=1<<POSBIT[k]}));
@@ -5343,7 +5406,7 @@ function renderTherapist(){
     if(!anySound)bits&=~(0x601C00|(7<<18));
     document.getElementById('terr').textContent='';
     /* a fresh code that no saved patient and no personal-games patient already has */
-    const used=new Set([...savedList().map(r=>fmtCode(r.c)),...Object.keys(window.MY_ASSIGN||{})]);const adultSel=((app.querySelector('#tf input[name=who]:checked')||{}).value==='adult');const mk=()=>adultSel?encodeLong(bits,6):vLong?encodeLong(bits,vs):encode(bits);let code=mk(),tries=0;while(used.has(fmtCode(code))&&tries++<300)code=mk();
+    const used=new Set([...savedList().map(r=>fmtCode(r.c)),...Object.keys(window.MY_ASSIGN||{})]);const adultSel=((app.querySelector('#tf input[name=who]:checked')||{}).value==='adult');const mk=()=>adultSel?encodeLong(bits,6):vLong?encodeLong(bits,vs<6?vs:0):encode(bits);let code=mk(),tries=0;while(used.has(fmtCode(code))&&tries++<300)code=mk();
     const nick=document.getElementById('nick').value.trim(),site=SITE_URL;
     const l=savedList();const prev=nick?l.filter(r=>r.n===nick&&!isBlocked(r.c)&&!replacedBy(r.c)).map(r=>r.c):[];
     /* a new code for an existing patient replaces the patient's older rows in the list (the old codes still lead to the new one) */
@@ -5355,7 +5418,7 @@ function renderTherapist(){
       lvl.push(`• ההגה ${s.name}${po?' ('+po.pos.map(x=>({s:'בתחילת מילה',m:'באמצע מילה',e:'בסוף מילה',c:'בצרורות'})[x]).join(', ')+')':''}: ${ms>=6?'כל הרמות – מהברות ועד תיאור תמונות וסיפור':'תרגול עד רמת '+STAGES[ms-1][2]}${!has(ob,i)?' (חדש!)':ms>om?' (רמה חדשה!)':''}`)});
     {const ri=SOUNDS.findIndex(s=>s.id==='r');if(ri>=0&&has(nb,ri)&&shsOpenFor(nb,'r',code))lvl.push('• שלב ר עם א: רואה, ראיתי, רוצה – משחקים מיוחדים'+(has(ob,ri)&&shsOpenFor(ob,'r',prev[0])?'':' (חדש!)'))}
     {const si=SOUNDS.findIndex(s=>s.id==='sh');if(si>=0&&has(nb,si)&&shsOpenFor(nb,'sh',code))lvl.push('• שלב ש עם ס: משפטים וצירופים שמשלבים ש עם ס / שׂ'+(has(ob,si)&&shsOpenFor(ob,'sh',prev[0])?'':' (חדש!)'))}
-    VOICING.forEach(v=>{if(!has(nb,v.bit))return;const st=x=>{const vv=(x>>>23)&7;return vv&&vv<6?vv:(SOUNDS.some((s,i)=>has(x,i))?maxStage(x):6)},ns=st(nb),os=has(ob,v.bit)?st(ob):0;
+    VOICING.forEach(v=>{if(!has(nb,v.bit))return;const st=x=>{const vv=(x>>>23)&7;return vv===7?6:vv&&vv<6?vv:(SOUNDS.some((s,i)=>has(x,i))?maxStage(x):6)},ns=st(nb),os=has(ob,v.bit)?st(ob):0;
       lvl.push(`• הבחנה בין הגאים קוליים ובלתי קוליים (${v.name}): ${ns>=6?'כל השלבים פתוחים':'עד שלב "'+VSTEPS[ns-1]+'"'}${!has(ob,v.bit)?' (חדש!)':ns>os?' (שלב חדש!)':''}`)});
     GOAL_LANG.forEach(g=>{if(has(nb,g.bit))lvl.push(`• ${g.name}${has(ob,g.bit)?'':' (חדש!)'}`)});
     myGames().filter(g=>mg.includes(g.id)).forEach(g=>lvl.push(`• משחק אישי: ${g.name}`));
