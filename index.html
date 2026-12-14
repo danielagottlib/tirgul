@@ -2210,9 +2210,11 @@ const niq=t=>String(t).replace(/[א-ת][א-ת']*/g,w=>NIQ[w]||w);
 /* single words are said by the Google voice (the computer voice misreads words: KOV, TEAPUZ, TEIK); the computer voice is the fallback */
 /* every word and sentence is said by the Google Hebrew (woman's) voice; the device voice (a man's voice that mispronounces) is not used */
 /* if Google cannot be reached: only a woman's device voice (Hila / Carmit / Google), never the man's voice (Asaf) */
-function femaleSay(t){try{const v=speechSynthesis.getVoices().filter(x=>/^(he|iw)/i.test(x.lang)).find(x=>/hila|carmit|google/i.test(x.name));if(!v)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u);return true}catch(e){return false}}
+function femaleSay(t){if(noVoice())return false;try{const v=speechSynthesis.getVoices().filter(x=>/^(he|iw)/i.test(x.lang)).find(x=>/hila|carmit|google/i.test(x.name));if(!v)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u);return true}catch(e){return false}}
 function gChunks(t){const out=[];let cur='';String(t).split(/\s+/).forEach(w=>{if((cur+' '+w).trim().length>180){if(cur)out.push(cur);cur=w}else cur=(cur+' '+w).trim()});if(cur)out.push(cur);return out}
-function sayWord(w){if(SFX.muted||!String(w||'').trim())return;{const v=window.SHS_VOC&&SHS_VOC[String(w).trim()];if(v){saySeq([v]);return}}saySeq(gChunks(niq(String(w).trim())))}
+/* the E word games (stage aeword): no narration at all, only written instructions and recording */
+const noVoice=()=>S.stage==='aeword'&&S.view!=='home';
+function sayWord(w){if(SFX.muted||noVoice()||!String(w||'').trim())return;{const v=window.SHS_VOC&&SHS_VOC[String(w).trim()];if(v){saySeq([v]);return}}saySeq(gChunks(niq(String(w).trim())))}
 /* ---------- Daniela's own recorded voice: put the files in the audio/ folder; a missing file falls back quietly ---------- */
 /* recordings are made by Daniela from the therapist screen and saved to audio/<key>.webm */
 const VREC=[['done2','בסוף פעילות','כל הכבוד!'],['byeB','פרידה מבן','להתראות, היית מעולה!'],['byeG','פרידה מבת','להתראות, היית מעולה!'],['cheer1','עידוד 1','מצוין!'],['cheer2','עידוד 2','איזה יופי!'],['cheer3','עידוד 3','נהדר!'],
@@ -2235,21 +2237,21 @@ function playPh(ph){if(SFX.muted)return;
     if(G>1&&AC){try{const ac=window._phAC||(window._phAC=new AC());if(ac.state!=='running')ac.resume();
       if(ac.state==='running'){const s=ac.createMediaElementSource(a),g=ac.createGain();g.gain.value=G;s.connect(g);g.connect(ac.destination)}}catch(e){}}
     a.onplaying=()=>{started=true;PHREC[ph]=true};a.onerror=fb;a.play().catch(e=>{if(e&&e.name==='AbortError')return;fb()})}catch(e){fb()}}/* the word sorting says the start twice and then the whole word: "דֶּ... דֶּ... דֶּלֶת" (Google voice, device voice if it cannot play) */
-function saySeq(arr,onDone){if(SFX.muted){onDone&&onDone();return}const me=(window._seqId=(window._seqId||0)+1);let k=0;
+function saySeq(arr,onDone){if(SFX.muted||noVoice()){onDone&&onDone();return}const me=(window._seqId=(window._seqId||0)+1);let k=0;
   const next=()=>{if(me!==window._seqId)return;if(k>=arr.length){onDone&&onDone();return}const t=arr[k++];let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,k<arr.length?380:0)};
     try{if(window._sylA)window._sylA.pause();const a=new Audio(ttsUrl(t));window._sylA=a;
       a.onended=go;const bad=()=>{if(me!==window._seqId)return;femaleSay(t);setTimeout(go,1200)};a.onerror=bad;a.play().catch(e=>{if(e&&e.name==='AbortError')return;bad()})}catch(e){go()}};next()}/* first syllables in the word-sorting game: Google's Hebrew voice (much clearer than the device voices); if it cannot play, the device voice */
 /* words the site says are kept as sound files on the site (tts-a.js, tts-b.js), made once from Google's Hebrew voice;
    Google itself refuses some requests when many are sent, so it is only used for words that have no file yet */
 function ttsHash(t){let h=5381;for(let i=0;i<t.length;i++)h=(Math.imul(h,33)^t.charCodeAt(i))>>>0;return h.toString(16)}
-function ttsUrl(t){t=String(t||'').trim();const h=ttsHash(t);return (window.TTS_DATA&&TTS_DATA[h])||'https://translate.google.com/translate_tts?ie=UTF-8&tl=iw&client=tw-ob&q='+encodeURIComponent(t)}function saySyl(t){if(SFX.muted)return;let done=false;const fb=()=>{if(done)return;done=true;femaleSay(t)};
+function ttsUrl(t){t=String(t||'').trim();const h=ttsHash(t);return (window.TTS_DATA&&TTS_DATA[h])||'https://translate.google.com/translate_tts?ie=UTF-8&tl=iw&client=tw-ob&q='+encodeURIComponent(t)}function saySyl(t){if(SFX.muted||noVoice())return;let done=false;const fb=()=>{if(done)return;done=true;femaleSay(t)};
   try{if(window._sylA)window._sylA.pause();const a=new Audio(ttsUrl(t));window._sylA=a;
     a.onerror=()=>{if(window._sylA===a)fb()};a.play().then(()=>{done=true}).catch(e=>{if(e&&e.name==='AbortError')return;if(window._sylA===a)fb()})}catch(e){fb()}}
 const vPh=x=>({'ב':'b','פ':'p','ד':'d','ת':'t','ג':'g','ק':'k','ז':'z','ס':'s','V':'v','F':'f'})[x]||'p';
 const VOICE={door:'audio/door.webm',welcomeB:'audio/welcomeB.webm',welcomeG:'audio/welcomeG.webm',byeB:'audio/byeB.webm',byeG:'audio/byeG.webm',done:'audio/done2.webm',
   cheer:['audio/cheer1.webm','audio/cheer2.webm','audio/cheer3.webm']};
 let VA=null;const VT=Math.floor(Date.now()/600000);
-function voice(key,fallback,alt){if(SFX.muted)return;let src=VOICE[key];if(Array.isArray(src))src=src[Math.floor(Math.random()*src.length)];
+function voice(key,fallback,alt){if(SFX.muted||noVoice())return;let src=VOICE[key];if(Array.isArray(src))src=src[Math.floor(Math.random()*src.length)];
   const talk=on=>document.querySelectorAll('.hero').forEach(h=>h.classList.toggle('talking',on));
   let fell=false;const fb=()=>{talk(false);if(fell)return;fell=true;if(alt)alt();if(fallback)greet(fallback)};
   if(!src){fb();return}
@@ -3730,7 +3732,7 @@ function renderAct(){
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
     const FUN=[['balloon','🎈','מפוצצים בלונים'],['bubbles','🫧','מפוצצים בועות'],['puzzle','🧩','פאזל'],['treasure','💎','מחפשים מטמון'],['fishing','🎣','דייגים'],['kite','🪁','מעיפים עפיפון'],['wheel','🎡','גלגל המזל'],['tower','🏰','בונים טירה']];
-    const FUNW=[['balloon','🎈','מפוצצים בלונים'],['train','🚂','רכבת שנוסעת'],['bubbles','🫧','מפוצצים בועות'],['kite','🪁','מעיפים עפיפון'],['tower','🏰','בונים טירה'],['wheel','🎡','גלגל המזל']];
+    const FUNW=[['train','🚂','רכבת שנוסעת'],['eggs','🥚','ביצים מפתיעות'],['monster','😋','המפלצון הרעב'],['frog','🐸','הצפרדע הרעבה'],['memory','🃏','זיכרון'],['line','✏️','מותחים קו']];
     shell(`<div class="card stage vh"><h2>${esc(d.game.name)}</h2>
       <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
       <h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
