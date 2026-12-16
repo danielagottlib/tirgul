@@ -30,5 +30,10 @@ window.MY_ASSIGN={
   "yr-words",
   "r-special",
   "chr-words"
+ ],
+ "43ZF-FBUA": [
+  "yr-words",
+  "r-special",
+  "chr-words"
  ]
 };
