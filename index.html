@@ -1191,7 +1191,8 @@ body{background:#5E8F55}
 .sboard.alt{background:#7FB8E0}.sbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bsw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}.bswb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:6px 10px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:28px;line-height:1;cursor:pointer;font-family:inherit}.bswb small{font-size:14px;color:var(--ink,#333)}.bswb.on{border-color:var(--sun);background:#FFF6DC;transform:scale(1.06)}.bswb:disabled{opacity:.45;cursor:default}
 .sertitle{margin:16px 0 6px;font-size:20px}.sertitle small{font-weight:400;color:#888;font-size:15px}.sertitle.lockd{color:#999}
-.vwsay{display:flex;align-items:center;justify-content:center;gap:14px;direction:rtl}.vwpic{font-size:64px;line-height:1}.vwword{font-size:46px;font-weight:800}.vwhand{width:78px;height:78px;object-fit:contain;border-radius:14px;background:#fff;border:3px solid var(--sun);padding:4px}span.vwhand{font-size:52px;display:flex;align-items:center;justify-content:center}
+.vwsay{display:flex;align-items:center;justify-content:center;gap:14px;direction:rtl}.vwpic{font-size:64px;line-height:1}.vwword{font-size:46px;font-weight:800}.vwfix{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:4px solid var(--sun);border-radius:20px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}.vwfix img{width:120px;height:120px;object-fit:contain}.vwfix span{font-size:80px;line-height:1}.vwfix b{font-size:30px;line-height:1}
+.vwhand{width:150px;height:150px;object-fit:contain;border-radius:14px;background:#fff;border:3px solid var(--sun);padding:4px}span.vwhand{font-size:52px;display:flex;align-items:center;justify-content:center}
 .stray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;padding:10px;border-radius:16px;background:rgba(255,248,232,.9);border:2px dashed #E39A2D;min-height:70px}
 .sbt{font-size:40px;line-height:1;cursor:grab;touch-action:none;padding:4px;border-radius:12px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12)}.sdrag{font-size:48px;line-height:1}
 /* frog game, illustrated (Nov 2026): a painted pond, lily pads for stones, 9 different 3D bugs */
@@ -3494,6 +3495,7 @@ function startAct(act,from){
     const okP=pool.filter(x=>x[1]&&!face.test(x[1])&&x[1]!==prev),best=okP.filter(x=>W[x[1]]);
     let pz=pick(best.length>=3?best:okP.length?okP:pool,1)[0]||pool[0];S.lastPuzzle=pz[1];d.puzzle=pz}
   if(act==='story'){d.round=0;d.trio=null;d.count=0}
+  if(S.stage==='aeword'&&act!=='mine')loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d&&!S.overlay)render()});
   if(act==='mine'){d.game=myGames().find(g=>g.id===S.mg)||myGames()[0];d.items=shuffle(d.game.items.slice()).slice(0,d.game.rounds||99);d.k=0;d.n=0;d.done=[];d.phase='play';S.gkey='mine|'+d.game.id;
     if(d.game.kind==='come'){d.items=d.game.items.slice();d.done=[];d.cur=null}
     if(d.game.kind==='vowelhand'){loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d)render()})}
@@ -3529,7 +3531,9 @@ function newRound(){
 
 function renderAct(){
   const d=S.data;let body='';
-  const shell=b=>{app.innerHTML=header(titleFor(),backTo())+b;bindCommon()};
+  /* the E word games: the upside-down bowl hand stays on the screen all the time, as the cue for E */
+  const vwFix=()=>{if(S.stage!=='aeword'||S.act==='mine')return '';const H=window.VOWEL_IMG||{};return `<div class="vwfix">${H.e?`<img src="${H.e}" alt="">`:'<span>🫳</span>'}<b>E</b></div>`};
+  const shell=b=>{app.innerHTML=header(titleFor(),backTo())+b+vwFix();bindCommon()};
   if(S.act==='yrbike'){
     /* "אופניים ל..." (י+ר): three children of different sizes and three bikes (small, medium, big).
        The child taps a bike and then the child it fits, and says "אופניים לרוני" */
