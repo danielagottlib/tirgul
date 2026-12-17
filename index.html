@@ -2752,8 +2752,8 @@ function stageItems(st,act){
   if(st==='yr')return shuffle(YR_SENT.map(x=>x.slice()));
   if(st==='chr')return shuffle(CHR_SENT.map(x=>x.slice()));
   if(st==='chrw')return shuffle(CHR_WORDS.map(x=>x.slice()));
-  /* one-syllable words with E (עץ, עז, אין, איך, אש, ער): the word and the E hand sign (upside-down bowl) next to it */
-  if(st==='aeword'){const W=[['עֵץ','🌳'],['עֵז','🐐'],['אֵין','🤷'],['אֵיךְ?','❓'],['אֵשׁ','🔥'],['עֵר','👀']];return [...shuffle(W),...shuffle(W),...shuffle(W)].map(x=>[x[0],x[1],'vword','e'])}
+  /* one-syllable words with E (עץ, עז, אין, איך, אש, ער, עט): the word and the E hand sign (upside-down bowl) next to it */
+  if(st==='aeword'){const W=[['עֵץ','🌳'],['עֵז','🐐'],['אֵין','🤷'],['אֵיךְ?','❓'],['אֵשׁ','🔥'],['עֵר','👀'],['עֵט','🖊️']];return [...shuffle(W),...shuffle(W),...shuffle(W)].map(x=>[x[0],x[1],'vword','e'])}
   if(st==='vowel'){const A=['A','✋','vowel','a'],E=['E','🫳','vowel','e'];return Array.from({length:20},(x,i)=>i%2?E.slice():A.slice())}
   if(st==='mix'){const X=s.w.x||[],has1=t=>t.split(' ').some(w=>X.some(x=>w===x[0]||w.slice(1)===x[0]||w.slice(2)===x[0]));return shuffle([...X,...[...(s.short||[]),...(s.long||[])].filter(x=>has1(x[0]))])}
   if(st==='ra')return shuffle(RA_OBJ.flatMap(o=>[[RA_SAY.see(o)[0],o[1]],[RA_SAY.saw(o)[0],o[1]],[RA_SAY.want(o,0)[0],o[1]]]));
@@ -3741,7 +3741,7 @@ function renderAct(){
       <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
       <h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
       <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div>
-      <h3 style="margin:18px 0 6px">🌳 מילים עם E: עץ · עז · אין · איך · אש · ער</h3><p class="muted" style="text-align:center">ליד כל מילה יש סימן של קערה הפוכה – הרמז לאמירת E</p>
+      <h3 style="margin:18px 0 6px">🌳 מילים עם E: עץ · עז · אין · איך · אש · ער · עט</h3><p class="muted" style="text-align:center">ליד כל מילה יש סימן של קערה הפוכה – הרמז לאמירת E</p>
       <div class="grid">${FUNW.map(f=>`<button class="tile" data-funw="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
     app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';S.recDl=false;startAct(b.dataset.fun,'mine')});
     app.querySelectorAll('[data-funw]').forEach(b=>b.onclick=()=>{S.stage='aeword';S.recDl=false;startAct(b.dataset.funw,'mine')});
