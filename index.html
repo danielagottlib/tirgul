@@ -1238,6 +1238,10 @@ body{background:#5E8F55}
 .pzdot+.pzs{background:#dff3ff;border-color:#64b5f6;color:#0b4a7a}
 .pzdot{font-style:normal;font-size:1.2em;color:#999}
 .pzr{color:#d1495b;font-weight:900}
+.sylq{margin:10px auto 0;padding:0 22px;max-width:520px;font-size:20px;line-height:1.7;text-align:right}
+.sylt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px}
+.syltic{font-size:64px;line-height:1}.syltcat{font-size:15px;font-weight:700;color:#7a6a55;background:#f3ead9;border-radius:99px;padding:3px 14px}
+.syltq{font-size:clamp(22px,3.4vw,30px);font-weight:800;text-align:center;line-height:1.45;max-width:640px}
 .pzimg{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle}
 .pzchar.rival{z-index:1}
 .a-wave{transform-origin:15% 90%;animation:pzgrow .8s both,pzwob .6s ease-in-out .8s infinite}
@@ -2908,7 +2912,57 @@ const RA_TORCH=[{title:'מצאו עם הפנס את כל החיות',items:[['כ
  {title:'מצאו עם הפנס את כל הילדים',items:[['ילד','👦','יֶלֶד','k1'],['ילדה','👧','יַלְדָּה','k2'],['תינוק','👶','תִּינוֹק','k3'],['ילד','👦','יֶלֶד','k4'],['ילדה','👧','יַלְדָּה','k5'],['ילד','👦','יֶלֶד','k6'],['ילדה','👧','יַלְדָּה','k7'],['תינוק','👶','תִּינוֹק','k8'],['ילד','👦','יֶלֶד','k9'],['ילדה','👧','יַלְדָּה','k10']]}];
 /* the children in 'ישראל רוצה...' are the picture-book children of torch-kids.js */
 const RA_KIDPIC={'ישראל':'k9','ראובן':'k1','אורי':'k4','אוריה':'k10'};
-function raTorchScene(d){const cells=shuffle([...Array(20).keys()]).slice(0,10);d.objs=shuffle(RA_TORCH[d.s].items.slice()).map((o,i)=>({o,x:6+(cells[i]%5)*19+Math.floor(Math.random()*7),y:8+Math.floor(cells[i]/5)*22+Math.floor(Math.random()*7)}));d.found=[];d.lx=200;d.ly=160}/* "דיבור בצלילים" cards: sentence, niqqud (for the voice), syllables per word, picture index */
+function raTorchScene(d){const cells=shuffle([...Array(20).keys()]).slice(0,10);d.objs=shuffle(RA_TORCH[d.s].items.slice()).map((o,i)=>({o,x:6+(cells[i]%5)*19+Math.floor(Math.random()*7),y:8+Math.floor(cells[i]/5)*22+Math.floor(Math.random()*7)}));d.found=[];d.lx=200;d.ly=160}/* "דיבור בצלילים" – more adult practice: no given sentence. The patient describes a photo, or answers a language task,
+   in his own words, syllable by syllable; he records himself and can download the recording */
+const SYL_PICQ=['מי נמצא בתמונה?','מה עושים שם?','איפה זה קורה?','מה לדעתכם יקרה אחר כך?'];
+const SYL_TASKS=[
+ ['☕','הסבר תהליך','הסבירו איך מכינים כוס קפה או תה – שלב אחרי שלב.'],
+ ['🛒','הסבר תהליך','ספרו איך עושים קניות בסופרמרקט – מהכניסה ועד הקופה.'],
+ ['💡','הסבר תהליך','הסבירו איך מחליפים נורה שנשרפה.'],
+ ['🍳','הסבר תהליך','ספרו איך מכינים חביתה.'],
+ ['🍎','שיום לפי קטגוריה','אמרו חמישה פירות.'],
+ ['🚗','שיום לפי קטגוריה','אמרו חמישה כלי תחבורה.'],
+ ['👔','שיום לפי קטגוריה','אמרו חמישה מקצועות.'],
+ ['🏙️','שיום לפי קטגוריה','אמרו חמש ערים בארץ.'],
+ ['☂️','הגדרה','מה זו מטרייה? מתי משתמשים בה?'],
+ ['🔑','הגדרה','מה זה מפתח? איפה משתמשים בו?'],
+ ['📱','הגדרה','מה זה טלפון נייד? מה אפשר לעשות איתו?'],
+ ['🍽️','מצב יומיומי','המנה במסעדה הגיעה קרה. מה תגידו למלצר?'],
+ ['📞','מצב יומיומי','אתם מתקשרים לקבוע תור לרופא. מה תגידו?'],
+ ['🚌','מצב יומיומי','אתם צריכים לשאול את נהג האוטובוס איפה לרדת. מה תשאלו?'],
+ ['🎁','מצב יומיומי','ספרו לחבר על מתנה שקיבלתם.'],
+ ['🗺️','שיחה','ספרו על מקום שאהבתם לטייל בו. למה אהבתם אותו?'],
+ ['🍲','שיחה','מה המאכל האהוב עליכם? איך מכינים אותו?'],
+ ['📅','שיחה','ספרו מה עשיתם אתמול – מהבוקר ועד הערב.'],
+ ['🌦️','שיחה','איזו עונה אתם הכי אוהבים? למה?'],
+ ['⚖️','דומה ושונה','במה דומים ובמה שונים כלב וחתול?'],
+ ['⚖️','דומה ושונה','במה דומים ובמה שונים אוטובוס ורכבת?'],
+ ['🔀','הפכים','אמרו את ההפך של כל מילה, ומשפט עם כל אחת: חם, גבוה, מהר, פתוח.'],
+ ['✍️','השלמת משפט','השלימו את המשפט: "כשיורד גשם, אני…"'],
+ ['✍️','השלמת משפט','השלימו את המשפט: "בסוף השבוע אני אוהב…"']];
+function sylMenu(d,shell){
+  const M=[['cards','🔵','משפטים בצלילים','משפט כתוב עם עיגול לכל הברה'],['pic','🖼️','מתארים תמונה','מתארים במילים שלכם מה רואים בתמונה'],['lang','💬','משימות שפה','מסבירים, מונים, מגדירים, משווים ומספרים']];
+  shell(`<div class="card stage dad"><h2 class="dadh">דיבור בצלילים</h2><p class="muted" style="text-align:center">בוחרים תרגול. בכל תרגול מדברים בצלילים – הברה אחר הברה, בקצב רגוע</p>
+    <div class="dadsteps">${M.map(m=>`<button class="dadstep" data-m="${m[0]}" type="button"><span class="dn">${m[1]}</span><span class="dt"><b>${m[2]}</b><small>${m[3]}</small></span></button>`).join('')}</div></div>`);
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.m;d.k=0;d.said=false;d.blob=null;SFX.blip();render()})}
+function sylMore(d,shell){
+  const P=window.SYL_IMG,pic=d.mode==='pic';
+  if(pic&&!P){shell('<div class="card stage dad"><p class="muted">טוען את התמונות...</p></div>');return}
+  const N=pic?P.length:SYL_TASKS.length;if(!(d.k<N))d.k=0;const T=pic?null:SYL_TASKS[d.k];
+  const body=pic?`<div class="sylcard"><img class="sylpic" src="${P[d.k]}" alt=""><ul class="sylq">${SYL_PICQ.map(q=>`<li>${q}</li>`).join('')}</ul><p class="syltip">מתארים את התמונה במילים שלכם – בצלילים, הברה אחר הברה</p></div>`
+    :`<div class="sylcard sylt"><div class="syltic">${T[0]}</div><div class="syltcat">${T[1]}</div><div class="syltq">${esc(T[2])}</div><p class="syltip">עונים במילים שלכם – בצלילים, הברה אחר הברה</p></div>`;
+  shell(`<div class="card stage dad syl"><div class="dadtop"><button class="ghost" id="sylmenu" type="button">→ לתפריט</button><h2 class="dadh">${pic?'מתארים תמונה':'משימות שפה'}</h2><span class="dadprog">${d.k+1} / ${N}</span></div>
+    ${body}<div id="sylrec"></div>${d.said?`<div class="row">${d.blob?'<button class="btn ghost" id="sylsave" type="button">💾 הורדת ההקלטה למחשב</button>':''}<button class="btn ghost" id="sylagain" type="button">🔁 עוד פעם</button><button class="btn sun" id="sylnext" type="button">הבא ←</button></div>`:'<div class="row"><button class="ghost" id="sylskip" type="button">דילוג ←</button></div>'}</div>`);
+  document.getElementById('sylmenu').onclick=()=>{d.mode=null;d.k=0;d.said=false;d.blob=null;render()};
+  const nx=()=>{d.said=false;d.blob=null;d.k=(d.k+1)%N;render()};
+  ['sylnext','sylskip'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=nx});
+  const ag=document.getElementById('sylagain');if(ag)ag.onclick=()=>{d.said=false;d.blob=null;render()};
+  const sv=document.getElementById('sylsave');if(sv)sv.onclick=()=>{try{const b=d.blob,ext=/mp4|m4a|aac/.test(b.type)?'m4a':/ogg/.test(b.type)?'ogg':'webm',nm=('הקלטה - '+(pic?'תיאור תמונה '+(d.k+1):T[1]+' '+(d.k+1))+' - '+new Date().toLocaleString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.blip()}catch(e){}};
+  if(!d.said){const host=document.getElementById('sylrec'),ok=()=>{d.said=true;render()};
+    if(REC.state==='no'){host.innerHTML='<button class="btn leaf" id="sylok" type="button">✓ סיימתי</button>';host.querySelector('#sylok').onclick=ok}
+    else recStep(host,ok,{onBlob:b=>{d.blob=b},max:120000})}}
+
+/* "דיבור בצלילים" cards: sentence, niqqud (for the voice), syllables per word, picture index */
 const SYL_CARDS=[{t:'איש הולך על המדרכה',v:'אִישׁ הוֹלֵךְ עַל הַמִּדְרָכָה',s:[1,2,1,4],i:0},{t:'אישה קונה לחם במכולת',v:'אִשָּׁה קוֹנָה לֶחֶם בַּמַּכֹּלֶת',s:[2,2,2,4],i:1},{t:'האיש שותה קפה',v:'הָאִישׁ שׁוֹתֶה קָפֶה',s:[2,2,2],i:2},
  {t:'הרופא בודק את החולה',v:'הָרוֹפֵא בּוֹדֵק אֶת הַחוֹלֶה',s:[3,2,1,3],i:3},{t:'הנהג עוצר ברמזור',v:'הַנֶּהָג עוֹצֵר בָּרַמְזוֹר',s:[3,2,3],i:4},{t:'האישה משקה את העציצים',v:'הָאִשָּׁה מַשְׁקָה אֶת הָעֲצִיצִים',s:[3,2,1,4],i:5},
  {t:'הסבא קורא עיתון',v:'הַסַּבָּא קוֹרֵא עִתּוֹן',s:[3,2,2],i:6},{t:'הילדים משחקים בפארק',v:'הַיְּלָדִים מְשַׂחֲקִים בַּפָּארְק',s:[4,3,2],i:7},{t:'המלצר מגיש ארוחה',v:'הַמֶּלְצַר מַגִּישׁ אֲרוּחָה',s:[3,2,3],i:8}];/* adult mode: a code with only the adult ד program shows no stars, daily goal, album or stickers */
@@ -3289,8 +3343,8 @@ const PZPOS=[[12,22],[32,15],[56,22],[82,16],[14,52],[37,47],[64,45],[87,53]],PZ
 /* a cluster word: the first two letters (with their marks) are coloured */
 function pzCl(w){let k=0,i=0;for(;i<w.length;i++){const c=w.charCodeAt(i);if(c>=0x5D0&&c<=0x5EA){k++;if(k===3)break}}return [w.slice(0,i),w.slice(i)]}
 function pzWord(g,it){if(g.grp==='coda')return `<span class="pzw">${it[1].map(x=>`<span class="pzs">${x}</span>`).join('<i class="pzdot">·</i>')}</span>`;const c=pzCl(it[1]);return `<span class="pzw"><span class="pzc">${c[0]}</span>${c[1]}</span>`}
-/* an item is an emoji, or '@name' = a real picture (from rbox.js) */
-function pzEm(x){if(String(x).charAt(0)!=='@')return x;const s=(window.RBOX_IMG||{})[x.slice(1)];return s?`<img class="pzimg" src="${s}" alt="">`:'⏳'}
+/* an item is an emoji, or '@name' = a real picture file scn/name.png (a file, not base64: her internet filter cuts big base64 scripts) */
+function pzEm(x){return String(x).charAt(0)!=='@'?x:`<img class="pzimg" src="scn/${x.slice(1)}.png" alt="">`}
 /* ח+ר words are written with a hyphen between ח (or כ) and ר: ר-חובות, אח-רון */
 function pzDash(x){return String(x).replace(/([חכ][\u0591-\u05C7]*)(?=ר)|(ר[\u0591-\u05C7]*)(?=[חכ])/g,'$1$2-')}
 /* sounds made in the browser: a cheerful tune for the dancing robot, and clapping + whistles for the race winner */
@@ -3308,7 +3362,7 @@ function pzSent(g,it,html){const s=pzStartTxt(g),w=html&&(g.grp==='coda'||g.grp=
   if(html&&g.hlAll)return pzHl(g,(s.p?s.p+(s.glue?'':' '):'')+w+(g.t?' '+g.t:''));if(g.hlS)return (s.p?H(s.p)+(s.glue?'':' '):'')+w+(g.t?' '+g.t:'');return (s.p?s.p+(s.glue?'':' '):'')+H(w)+(g.t?' '+H(g.t):'')}
 function pzStart(d,id){const g=PZ.find(x=>x.id===id);d.pz=id;d.pzc=0;d.pzfin=false;d.pzshown=false;d.busy=false;d.cpos=(g.start||[50,86]).slice();d.mole=0;d.moleTok=Math.random();S.gkey='mine|pz-'+id;
   const pos=g.pos?g.pos.slice():shuffle(PZPOS.slice()).slice(0,g.n);const ws=shuffle(g.w.slice()),its=shuffle(Array.from({length:g.n},(x,i)=>ws[i%ws.length]));
-  d.pzi=pos.map((p,i)=>({it:its[i],x:p[0],y:p[1],done:false}));if(g.mode==='mole'){const tok=d.moleTok;setTimeout(()=>pzMole(d,tok),1800)}if(g.img)loadScriptOnce(g.img,()=>{if(S.data===d)render()})}
+  d.pzi=pos.map((p,i)=>({it:its[i],x:p[0],y:p[1],done:false}));if(g.mode==='mole'){const tok=d.moleTok;setTimeout(()=>pzMole(d,tok),1800)}}
 function pzRain(list){for(let k=0;k<20;k++){const s=document.createElement('span');s.className='pzrain';s.textContent=list[k%list.length];s.style.left=(Math.random()*94)+'vw';s.style.animationDelay=(Math.random()*1.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),6000)}}
 function pzSay(g,it,done){
   const ov=document.createElement('div');ov.className='overlay';
@@ -3431,7 +3485,7 @@ PZ.push(
   fin:{big:'🐋',anim:'grow',rain:['🪼','✨','🫧'],msg:'כל הים נדלק – והלווייתן בא לראות!',sky:'linear-gradient(#1aa3c9,#7fe3ef)'}},
  {grp:'rinit',id:'roni',icon:'👦',name:'רוני רוצה רימון',bg:'linear-gradient(#fff0f0,#ffc9c9)',deco:['🌳','🧺','🌳'],hl:'r',
   help:'נוגעים ברימון, אומרים את המשפט – והרימון עף לרוני',
-  s:'רוֹנִי רוֹצֶה',w:[['@pomegranate','רִימוֹן']],n:6,mode:'fly',box:'👦',img:'rbox.js?v=3',
+  s:'רוֹנִי רוֹצֶה',w:[['@pomegranate','רִימוֹן']],n:6,mode:'fly',box:'👦',
   fin:{big:'😋',anim:'bounce',rain:['❤️','😂','❤️'],msg:'רוני אכל את כל הרימונים – וקיבל שפם אדום! 😂'}},
  {grp:'rinit',id:'run',icon:'🏃',name:'רצים במרוץ',bg:'linear-gradient(#dff3ff,#bde59e)',deco:['🌳','🚩','🌳','📣'],hl:'r',seq:true,
   help:'נוגעים בדגל הבא, אומרים את המשפט – ורצים קדימה',
@@ -4044,16 +4098,17 @@ function renderAct(){
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
        🔊 plays the sentence; "בקצב" lights the circles one by one with a soft beat; the patient records himself and can download it */
+    if(!d.mode){sylMenu(d,shell);return}if(d.mode!=='cards'){sylMore(d,shell);return}
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');
-    shell(`<div class="card stage dad syl"><div class="dadtop"><button class="ghost" id="sylprev" type="button" ${d.k?'':'disabled'}>→ הקודם</button><h2 class="dadh">דיבור בצלילים</h2><span class="dadprog">${d.k+1} / ${N}</span></div>
+    shell(`<div class="card stage dad syl"><div class="dadtop"><button class="ghost" id="sylprev" type="button" ${d.k?'':'disabled'}>→ הקודם</button><h2 class="dadh">דיבור בצלילים</h2><span class="dadprog">${d.k+1} / ${N}</span></div><div class="row" style="margin:0"><button class="ghost" id="sylmenu" type="button">☰ לתפריט התרגולים</button></div>
       <div class="sylcard"><img class="sylpic" src="${P[c.i]}" alt=""><div class="sylline">${words}</div><p class="syltip">אמרו את המשפט בצלילים – היעזרו בעיגולים להמחשה: כל עיגול הוא צליל אחד</p></div>
       <div class="row"><button class="btn ghost" id="sylhear" type="button">🔊 השמעה</button></div>
       <div id="sylrec"></div>${d.said?`<div class="row">${d.blob?'<button class="btn ghost" id="sylsave" type="button">💾 הורדת ההקלטה למחשב</button>':''}<button class="btn sun" id="sylnext" type="button">${d.k+1<N?'הכרטיסייה הבאה ←':'✓ סיום'}</button></div>`:''}</div>`);
     const beat=()=>{const dots=[...app.querySelectorAll('.syld i')];let j=0;dots.forEach(x=>x.classList.remove('on','now'));
       const step=()=>{if(S.data!==d)return;if(j>0)dots[j-1].classList.replace('now','on');if(j>=dots.length)return;dots[j].classList.add('now');SFX.tick();j++;TIMERS.push(setTimeout(step,620))};step()};
-    document.getElementById('sylhear').onclick=()=>saySeq([c.v]);
+    document.getElementById('sylhear').onclick=()=>saySeq([c.v]);document.getElementById('sylmenu').onclick=()=>{d.mode=null;d.k=0;d.said=false;d.blob=null;render()};
     document.getElementById('sylprev').onclick=()=>{if(!d.k)return;d.k--;d.said=false;d.blob=null;render()};
     const sv=document.getElementById('sylsave');if(sv)sv.onclick=()=>{try{const b=d.blob,ext=/mp4|m4a|aac/.test(b.type)?'m4a':/ogg/.test(b.type)?'ogg':'webm',nm=('הקלטה - דיבור בצלילים - '+c.t+' - '+new Date().toLocaleString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.blip()}catch(e){}};
     const nx=document.getElementById('sylnext');if(nx)nx.onclick=()=>{d.said=false;d.blob=null;if(d.k+1<N){d.k++;render()}else{d.k=0;render()}};
