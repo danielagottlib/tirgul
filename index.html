@@ -1211,7 +1211,7 @@ body{background:#5E8F55}
 .pzbox{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);font-size:clamp(56px,10vw,100px);line-height:1;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .pzstack{display:flex;flex-direction:column-reverse;align-items:center;margin-bottom:-.3em}
 .pzstack i{display:block;width:.5em;height:.42em;border-radius:50%;margin-top:-.1em;box-shadow:inset -4px -5px 0 rgba(0,0,0,.13);animation:pzin .4s ease-out}
-.pzchar{position:absolute;transform:translate(-50%,-50%);font-size:clamp(44px,8vw,80px);line-height:1;transition:left .8s ease-in-out,top .8s ease-in-out;pointer-events:none;z-index:2}
+.pzchar{position:absolute;transform:translate(-50%,-50%);font-size:clamp(60px,11vw,110px);line-height:1;transition:left .8s ease-in-out,top .8s ease-in-out;pointer-events:none;z-index:2}
 .pzfly{position:fixed;z-index:50;line-height:1;transition:transform .75s cubic-bezier(.5,-.2,.6,1),opacity .75s;pointer-events:none}
 .pzfin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.3);z-index:3;padding:10px}
 .pzfrow{display:flex;gap:12px;align-items:flex-end}
@@ -3287,7 +3287,8 @@ const PZPOS=[[12,22],[32,15],[56,22],[82,16],[14,52],[37,47],[64,45],[87,53]],PZ
 function pzCl(w){let k=0,i=0;for(;i<w.length;i++){const c=w.charCodeAt(i);if(c>=0x5D0&&c<=0x5EA){k++;if(k===3)break}}return [w.slice(0,i),w.slice(i)]}
 function pzWord(g,it){if(g.grp==='coda')return `<span class="pzw">${it[1].map(x=>`<span class="pzs">${x}</span>`).join('<i class="pzdot">·</i>')}</span>`;const c=pzCl(it[1]);return `<span class="pzw"><span class="pzc">${c[0]}</span>${c[1]}</span>`}
 function pzStartTxt(g){let p=Array.isArray(g.s)?g.s[kidG()==='g'?1:0]:(g.s||'');return {p:p.replace(/\|$/,''),glue:p.endsWith('|')}}
-function pzSent(g,it,html){const s=pzStartTxt(g),w=html&&(g.grp==='coda'||g.grp==='clu')?pzWord(g,it):(g.grp==='coda'?it[1].join(''):it[1]);const out=(s.p?s.p+(s.glue?'':' '):'')+w+(g.t?' '+g.t:'');return html&&g.hl?pzHl(g,out):out}
+function pzSent(g,it,html){const s=pzStartTxt(g),w=html&&(g.grp==='coda'||g.grp==='clu')?pzWord(g,it):(g.grp==='coda'?it[1].join(''):it[1]);const H=x=>html&&g.hl?pzHl(g,x):x;/* colour only the practice word (and the end of the sentence); hlAll = the whole sentence */
+  if(html&&g.hlAll)return pzHl(g,(s.p?s.p+(s.glue?'':' '):'')+w+(g.t?' '+g.t:''));return (s.p?s.p+(s.glue?'':' '):'')+H(w)+(g.t?' '+H(g.t):'')}
 function pzStart(d,id){const g=PZ.find(x=>x.id===id);d.pz=id;d.pzc=0;d.pzfin=false;d.pzshown=false;d.busy=false;d.cpos=(g.start||[50,86]).slice();d.mole=0;d.moleTok=Math.random();S.gkey='mine|pz-'+id;
   const pos=g.pos?g.pos.slice():shuffle(PZPOS.slice()).slice(0,g.n);const ws=shuffle(g.w.slice()),its=shuffle(Array.from({length:g.n},(x,i)=>ws[i%ws.length]));
   d.pzi=pos.map((p,i)=>({it:its[i],x:p[0],y:p[1],done:false}));if(g.mode==='mole'){const tok=d.moleTok;setTimeout(()=>pzMole(d,tok),1800)}}
@@ -3350,8 +3351,8 @@ function pzGame(d,shell){
    seq: only the next item can be tapped (climbing). lamp: items are dark until said. paint: items turn black. */
 PZ.push(
  {grp:'rfin',id:'magic',icon:'🧙',name:'הקוסם אומר…',bg:'linear-gradient(#3b2a6b,#7a5cc7)',deco:['✨','⭐','✨','⭐'],hl:'r',
-  help:'נוגעים בכובע, אומרים את המשפט – והקוסם יוצר את מה שאמרו!',
-  s:'הַקּוֹסֵם אוֹמֵר:',w:[['💡','אוֹר!'],['⛰️','הַר!'],['🕳️','בּוֹר!'],['🫏','חֲמוֹר!'],['🕯️','נֵר!'],['📖','סֵפֶר!'],['🐦','צִפּוֹר!'],['🏙️','עִיר!'],['🐂','שׁוֹר!']],n:6,mode:'reveal',hide:'🎩',over:'✨',center:'🧙',
+  help:'נוגעים בקופסת קסמים, אומרים את המשפט – והקוסם יוצר את מה שאמרו!',
+  s:'הַקּוֹסֵם אוֹמֵר:',w:[['💡','אוֹר!'],['⛰️','הַר!'],['🕳️','בּוֹר!'],['🫏','חֲמוֹר!'],['🕯️','נֵר!'],['📖','סֵפֶר!'],['🐦','צִפּוֹר!'],['🏙️','עִיר!'],['🐂','שׁוֹר!']],n:6,mode:'reveal',hide:'🎁',over:'✨',center:'🧙',
   pos:[[14,24],[34,15],[66,15],[86,24],[17,72],[83,72]],
   fin:{big:'🐇',anim:'grow',rain:['✨','🎩','⭐'],msg:'ומהכובע קפץ ארנב! 🐇'}},
  {grp:'rfin',id:'light',icon:'💡',name:'מדליקים אור',bg:'linear-gradient(#24263a,#3a3550)',deco:['🛋️','🪴','🎁','🎈','🎁','🎈'],hl:'r',lamp:true,
@@ -3401,12 +3402,12 @@ PZ.push(
   fin:{big:'🐈‍⬛',anim:'walkin',rain:['🖤','⭐','🐾'],msg:'חתולה שחורה באה לבקר!'}}
 );
 PZ.push(
- {grp:'zohar',id:'race',icon:'🏎️',name:'מרוץ המכוניות הזוהרות',bg:'linear-gradient(#0f1027,#25204a)',deco:['⭐','🌙','⭐','✨'],hl:'r',seq:true,glow:true,
+ {grp:'zohar',id:'race',icon:'🏎️',name:'מרוץ המכוניות הזוהרות',bg:'linear-gradient(#0f1027,#25204a)',deco:['⭐','🌙','⭐','✨'],hl:'r',hlAll:true,seq:true,glow:true,
   help:'מרוץ בלילה! נוגעים בכוכב הבא, אומרים את המשפט – והמכונית דוהרת קדימה',
   s:'הַמְּכוֹנִיּוֹת הַזּוֹהֲרוֹת נוֹסְעוֹת',w:[['⭐','בִּמְהִירוּת!']],n:6,mode:'move',char:'🏎️',over:'✨',
   pos:[[86,72],[70,60],[54,70],[38,58],[24,46],[12,30]],start:[96,84],
   fin:{big:'🏁',big2:'🏆',anim:'grow',rain:['✨','🏆','⭐'],msg:'ניצחת במרוץ הזוהר!'}},
- {grp:'zohar',id:'jelly',icon:'🪼',name:'מדוזות זוהרות בים',bg:'linear-gradient(#08254a,#0c4f7a)',deco:['🫧','🐚','🫧','🪸','🫧','🪸'],hl:'r',lamp:true,glow:true,
+ {grp:'zohar',id:'jelly',icon:'🪼',name:'מדוזות זוהרות בים',bg:'linear-gradient(#08254a,#0c4f7a)',deco:['🫧','🐚','🫧','🪸','🫧','🪸'],hl:'r',hlAll:true,lamp:true,glow:true,
   help:'בים חשוך! נוגעים במדוזה, אומרים את המשפט – והיא נדלקת ושוחה',
   s:'הַמְּדוּזוֹת הַזּוֹהֲרוֹת שׂוֹחוֹת',w:[['🪼','בִּמְהִירוּת!']],n:6,mode:'swap',flutter:true,
   fin:{big:'🐋',anim:'grow',rain:['🪼','✨','🫧'],msg:'כל הים נדלק – והלווייתן בא לראות!',sky:'linear-gradient(#1aa3c9,#7fe3ef)'}},
