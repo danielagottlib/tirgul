@@ -1237,6 +1237,16 @@ body{background:#5E8F55}
 .pzs{background:#fff3c4;border:3px solid var(--sun);border-radius:14px;padding:0 10px;color:#7a3e00}
 .pzdot+.pzs{background:#dff3ff;border-color:#64b5f6;color:#0b4a7a}
 .pzdot{font-style:normal;font-size:1.2em;color:#999}
+.pzr{color:#d1495b;font-weight:900}
+.pzi.off .pzb{filter:grayscale(1) brightness(.45)}
+.pzi.paint .pzb{filter:brightness(0);animation:pzgrow .5s ease-out}
+.pzi.glow .pzb{filter:drop-shadow(0 0 10px #fff59d) drop-shadow(0 0 22px #7cf3ff)}
+.pzi.dance .pzb{animation:pzwob .5s ease-in-out infinite}
+.pzi.nextp .pzb{animation:pzhop .9s ease-in-out infinite}
+.pzi.popin .pzb{animation:pzgrow .6s cubic-bezier(.3,1.6,.5,1)}
+.pzi:disabled:not(.done){cursor:default}
+.pzhole{display:block}.pzup{position:absolute;left:50%;top:-.45em;transform:translateX(-50%);animation:pzin .35s ease-out}
+.pzcen.huge{top:52%;font-size:clamp(160px,34vw,340px);opacity:.9;z-index:0}
 .pzc{color:#d1495b;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
 .vwfix{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:4px solid var(--sun);border-radius:20px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}.vwfix img{width:120px;height:120px;object-fit:contain}.vwfix span{font-size:80px;line-height:1}.vwfix b{font-size:30px;line-height:1}
 .vwhand{width:150px;height:150px;object-fit:contain;border-radius:14px;background:#fff;border:3px solid var(--sun);padding:4px}span.vwhand{font-size:52px;display:flex;align-items:center;justify-content:center}
@@ -3277,10 +3287,10 @@ const PZPOS=[[12,22],[32,15],[56,22],[82,16],[14,52],[37,47],[64,45],[87,53]],PZ
 function pzCl(w){let k=0,i=0;for(;i<w.length;i++){const c=w.charCodeAt(i);if(c>=0x5D0&&c<=0x5EA){k++;if(k===3)break}}return [w.slice(0,i),w.slice(i)]}
 function pzWord(g,it){if(g.grp==='coda')return `<span class="pzw">${it[1].map(x=>`<span class="pzs">${x}</span>`).join('<i class="pzdot">·</i>')}</span>`;const c=pzCl(it[1]);return `<span class="pzw"><span class="pzc">${c[0]}</span>${c[1]}</span>`}
 function pzStartTxt(g){let p=Array.isArray(g.s)?g.s[kidG()==='g'?1:0]:(g.s||'');return {p:p.replace(/\|$/,''),glue:p.endsWith('|')}}
-function pzSent(g,it,html){const s=pzStartTxt(g),w=html?pzWord(g,it):(g.grp==='coda'?it[1].join(''):it[1]);return (s.p?s.p+(s.glue?'':' '):'')+w+(g.t?' '+g.t:'')}
-function pzStart(d,id){const g=PZ.find(x=>x.id===id);d.pz=id;d.pzc=0;d.pzfin=false;d.pzshown=false;d.busy=false;d.cpos=[50,86];S.gkey='mine|pz-'+id;
-  const pos=g.pos?g.pos.slice():shuffle(PZPOS.slice()).slice(0,g.n);const its=shuffle(Array.from({length:g.n},(x,i)=>g.w[i%g.w.length]));
-  d.pzi=pos.map((p,i)=>({it:its[i],x:p[0],y:p[1],done:false}))}
+function pzSent(g,it,html){const s=pzStartTxt(g),w=html&&(g.grp==='coda'||g.grp==='clu')?pzWord(g,it):(g.grp==='coda'?it[1].join(''):it[1]);const out=(s.p?s.p+(s.glue?'':' '):'')+w+(g.t?' '+g.t:'');return html&&g.hl?pzHl(g,out):out}
+function pzStart(d,id){const g=PZ.find(x=>x.id===id);d.pz=id;d.pzc=0;d.pzfin=false;d.pzshown=false;d.busy=false;d.cpos=(g.start||[50,86]).slice();d.mole=0;d.moleTok=Math.random();S.gkey='mine|pz-'+id;
+  const pos=g.pos?g.pos.slice():shuffle(PZPOS.slice()).slice(0,g.n);const ws=shuffle(g.w.slice()),its=shuffle(Array.from({length:g.n},(x,i)=>ws[i%ws.length]));
+  d.pzi=pos.map((p,i)=>({it:its[i],x:p[0],y:p[1],done:false}));if(g.mode==='mole'){const tok=d.moleTok;setTimeout(()=>pzMole(d,tok),1800)}}
 function pzRain(list){for(let k=0;k<20;k++){const s=document.createElement('span');s.className='pzrain';s.textContent=list[k%list.length];s.style.left=(Math.random()*94)+'vw';s.style.animationDelay=(Math.random()*1.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),6000)}}
 function pzSay(g,it,done){
   const ov=document.createElement('div');ov.className='overlay';
@@ -3300,6 +3310,9 @@ function pzAnim(g,d,b,i,done){
   if(g.mode==='move'){d.cpos=[p.x,p.y-12];const c=document.getElementById('pzchar');if(c){c.style.left=d.cpos[0]+'%';c.style.top=d.cpos[1]+'%'}setTimeout(done,900);return}
   b.classList.add('pop');setTimeout(done,350)}
 function renderProsody(d,shell){
+  if(d.pz){pzGame(d,shell);return}
+  pzMenu(d,shell,[['✂️ קודה אמצעית','מילים עם הברה סגורה באמצע – אומרים אותן בחלוקה: <b>פִּטְ · רִיָּה</b>','coda'],['🔗 צרורות','מילים שמתחילות בשני עיצורים צמודים: <b>כְּרוּב, בְּרוֹקוֹלִי, פְּרִי</b>','clu']])}
+function pzGame(d,shell){
   if(!d.pz){
     const tile=g=>`<button class="tile" data-pz="${g.id}" type="button"><span class="big">${g.icon}</span>${g.name}</button>`;
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2>
@@ -3309,13 +3322,15 @@ function renderProsody(d,shell){
     return}
   const g=PZ.find(x=>x.id===d.pz);
   const deco=(g.deco||[]).map((e,k)=>`<span class="pzdeco" style="left:${PZDECO[k%6][0]}%;top:${PZDECO[k%6][1]}%">${e}</span>`).join('');
-  const items=d.pzi.map((p,i)=>{const gone=(g.mode==='fly'||g.mode==='stack')&&p.done;
-    return `<button class="pzi${p.done?' done':''}${g.flutter&&!p.done?' flut':''}${g.sleep&&p.done?' sleep':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${gone?';visibility:hidden':''}" type="button"${p.done?' disabled':''}><span class="pzb">${p.it[0]}</span>${g.cover&&!p.done?`<span class="pzcov">${g.cover}</span>`:''}${g.over&&p.done?`<span class="pzov">${g.over}</span>`:''}</button>`}).join('');
+  const next=d.pzi.findIndex(p=>!p.done);
+  const items=d.pzi.map((p,i)=>{const gone=(g.mode==='fly'||g.mode==='stack')&&p.done,lock=(g.seq&&i!==next)||(g.mode==='mole'&&i!==d.mole&&!p.done);
+    const em=g.mode==='mole'?(p.done?'⭐':i===d.mole?'<span class="pzhole">🕳️</span><span class="pzup">'+p.it[0]+'</span>':'🕳️'):(g.mode==='reveal'&&!p.done?g.hide:p.it[0]);
+    return `<button class="pzi${p.done?' done':''}${g.flutter&&!p.done&&!g.lamp?' flut':''}${g.flutter&&g.lamp&&p.done?' flut':''}${g.sleep&&p.done?' sleep':''}${g.lamp&&!p.done?' off':''}${g.paint&&p.done?' paint':''}${g.glow&&(p.done||!g.lamp)?' glow':''}${g.dance&&p.done?' dance':''}${g.seq&&i===next?' nextp':''}${g.mode==='reveal'&&p.done?' popin':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${gone?';visibility:hidden':''}" type="button"${p.done||lock?' disabled':''}><span class="pzb">${em}</span>${g.cover&&!p.done?`<span class="pzcov">${g.cover}</span>`:''}${g.over&&p.done?`<span class="pzov">${g.over}</span>`:''}</button>`}).join('');
   const stack=g.mode==='stack'?`<div class="pzstack">${d.pzi.filter(p=>p.done).map(p=>`<i style="background:${p.it[2]}"></i>`).join('')}</div>`:'';
   const box=g.box?`<div class="pzbox" id="pzbox">${stack}${g.box}</div>`:'';
-  const center=g.center?`<div class="pzcen">${g.center}</div>`:'';
+  const center=g.center?`<div class="pzcen${g.bigcenter?' huge':''}">${g.center}</div>`:'';
   const ch=g.mode==='move'?`<div class="pzchar" id="pzchar" style="left:${d.cpos[0]}%;top:${d.cpos[1]}%">${g.char}</div>`:'';
-  const fin=d.pzfin?`<div class="pzfin"><div class="pzfrow"><span class="pzfbig a-${g.fin.anim}">${g.fin.big}</span>${g.fin.big2?`<span class="pzfbig a-walkin" style="animation-delay:1.3s">${g.fin.big2}</span>`:''}</div><div class="pzfmsg">${g.fin.msg}</div>
+  const fin=d.pzfin?`<div class="pzfin"><div class="pzfrow"><span class="pzfbig a-${g.fin.anim}">${g.fin.big}</span>${g.fin.big2?`<span class="pzfbig a-walkin" style="animation-delay:1.3s">${g.fin.big2}</span>`:''}</div><div class="pzfmsg">${Array.isArray(g.fin.msg)?g.fin.msg[kidG()==='g'?1:0]:g.fin.msg}</div>
     <div class="row"><button class="btn sun" id="pzagain" type="button">🔁 עוד פעם</button><button class="btn ghost" id="pzother" type="button">משחק אחר</button></div></div>`:'';
   shell(`<div class="card stage pzcard"><div class="pztop"><button class="ghost" id="pzback" type="button">→ לכל המשחקים</button><h2 class="pzt">${g.icon} ${g.name}</h2><span class="pzprog">${d.pzc} / ${g.n}</span></div>
     <p class="muted pzhelp">${g.help}</p>
@@ -3327,6 +3342,104 @@ function renderProsody(d,shell){
   app.querySelectorAll('.pzi').forEach(b=>b.onclick=()=>{if(S.overlay||d.busy)return;const i=+b.dataset.i,p=d.pzi[i];if(!p||p.done)return;try{SFX.blip()}catch(e){}
     pzSay(g,p.it,()=>{if(S.data!==d)return;d.busy=true;const el=app.querySelector(`.pzi[data-i="${i}"]`)||b;pzAnim(g,d,el,i,()=>{p.done=true;d.pzc++;d.busy=false;if(d.pzc>=g.n)d.pzfin=true;if(S.data===d)render()})})});
 }
+
+/* more themed games on the same engine:
+   rfin = ר at the end of a word (sentences), rak = the word רק, chr = ח+ר words.
+   hl: 'r' colours every ר in the sentence, 'chr' colours ח and ר.
+   extra modes: reveal = a hidden thing (hide) is revealed · mole = a mole pops in and out of holes.
+   seq: only the next item can be tapped (climbing). lamp: items are dark until said. paint: items turn black. */
+PZ.push(
+ {grp:'rfin',id:'magic',icon:'🧙',name:'הקוסם אומר…',bg:'linear-gradient(#3b2a6b,#7a5cc7)',deco:['✨','⭐','✨','⭐'],hl:'r',
+  help:'נוגעים בכובע, אומרים את המשפט – והקוסם יוצר את מה שאמרו!',
+  s:'הַקּוֹסֵם אוֹמֵר:',w:[['💡','אוֹר!'],['⛰️','הַר!'],['🕳️','בּוֹר!'],['🫏','חֲמוֹר!'],['🕯️','נֵר!'],['📖','סֵפֶר!'],['🐦','צִפּוֹר!'],['🏙️','עִיר!'],['🐂','שׁוֹר!']],n:6,mode:'reveal',hide:'🎩',over:'✨',center:'🧙',
+  pos:[[14,24],[34,15],[66,15],[86,24],[17,72],[83,72]],
+  fin:{big:'🐇',anim:'grow',rain:['✨','🎩','⭐'],msg:'ומהכובע קפץ ארנב! 🐇'}},
+ {grp:'rfin',id:'light',icon:'💡',name:'מדליקים אור',bg:'linear-gradient(#24263a,#3a3550)',deco:['🛋️','🪴','🎁','🎈','🎁','🎈'],hl:'r',lamp:true,
+  help:'בבית חושך! נוגעים במנורה, אומרים את המשפט – והיא נדלקת',
+  s:['אֲנִי מַדְלִיק','אֲנִי מַדְלִיקָה'],w:[['💡','אוֹר']],n:6,mode:'swap',over:'✨',
+  fin:{big:'🎂',big2:'🥳',anim:'grow',rain:['🎉','🎈','🎊'],msg:'הפתעה! כולם חיכו לך במסיבה!',sky:'linear-gradient(#fff4c2,#ffd1e8)'}},
+ {grp:'rfin',id:'climb',icon:'⛰️',name:'מטפסים על ההר',bg:'linear-gradient(#bfe6ff,#e8f6ff)',deco:['☁️','☁️','🦅'],hl:'r',seq:true,
+  help:'נוגעים בדגל הבא, אומרים את המשפט – ועולים עוד צעד',
+  s:['אֲנִי מְטַפֵּס עַל','אֲנִי מְטַפֶּסֶת עַל'],w:[['🚩','הָהָר']],n:6,mode:'move',char:'🧗',over:'✅',center:'🏔️',bigcenter:true,
+  pos:[[16,80],[28,68],[40,56],[52,44],[61,32],[69,20]],start:[8,90],
+  fin:{big:'🏆',anim:'bounce',rain:['🎉','☁️','⭐'],msg:'הגעת לפסגה! איזה נוף מלמעלה!'}},
+ {grp:'rfin',id:'birds',icon:'🐦',name:'מאכילים ציפורים',bg:'linear-gradient(#dff4ff,#bfe3a6)',deco:['🌳','🌿','🌳','🌻'],hl:'r',
+  help:'נוגעים בציפור רעבה, אומרים את המשפט – והיא מקבלת זרעים',
+  s:['אֲנִי נוֹתֵן זְרָעִים','אֲנִי נוֹתֶנֶת זְרָעִים'],w:[['🐦','לַצִּפּוֹר']],n:6,mode:'swap',over:'🌾',
+  fin:{big:'🎶',big2:'🐦',anim:'grow',rain:['🐦','🎵','🎶'],msg:'הציפורים שרות לך שיר תודה!'}},
+ {grp:'rfin',id:'donkey',icon:'🫏',name:'החמור הרעב',bg:'linear-gradient(#fff3d1,#cfe8a0)',deco:['🌾','🌾','🏡','🌾'],hl:'r',
+  help:'נוגעים בגזר, אומרים את המשפט – והגזר עף לחמור',
+  s:'הַחֲמוֹר אוֹכֵל',w:[['🥕','גֶּזֶר']],n:6,mode:'fly',box:'🫏',
+  fin:{big:'🫏',anim:'spin',rain:['🥕','🎉','💛'],msg:'אִי־אָה! החמור רוקד מרוב שמחה!'}},
+ {grp:'rak',id:'monkey',icon:'🐒',name:'הקוף רוצה רק בננה',bg:'linear-gradient(#e6ffd9,#9fd17a)',deco:['🍎','🍇','🍐','🍊','🥝','🍉'],hl:'r',
+  help:'הקוף רוצה רק בננות! נוגעים בבננה ואומרים את המשפט',
+  s:'הַקּוֹף רוֹצֶה',w:[['🍌','רַק בָּנָנָה!']],n:6,mode:'fly',box:'🐒',
+  fin:{big:'🐒',anim:'spin',rain:['🍌','😂','🍌'],msg:'אוֹפְּס! הקוף החליק על קליפת בננה! 😂'}},
+ {grp:'chr',id:'mole',icon:'🕳️',name:'תופסים חפרפרת בחור',bg:'linear-gradient(#cfeebd,#8cc26b)',deco:['🌷','🌼','🌿','🌷'],hl:'chr',
+  help:'החפרפרת קופצת מחור לחור – תופסים אותה ואומרים את המשפט',
+  s:'תָּפַסְתִּי חֲפַרְפֶּרֶת',w:[['🐹','בַּחוֹר!']],n:6,mode:'mole',
+  fin:{big:'🐹',big2:'🎉',anim:'bounce',rain:['🐹','🎉','⭐'],msg:'כל החפרפרות יצאו מהחורים לרקוד!'}},
+ {grp:'chr',id:'bugs',icon:'🐞',name:'מחפשים חרקים',bg:'linear-gradient(#e9f9df,#a8d88a)',deco:['🌸','🌿','🌼','🌿'],hl:'chr',
+  help:'מרימים עלה, אומרים את המשפט – ומגלים חרק',
+  s:['אֲנִי מוֹצֵא','אֲנִי מוֹצֵאת'],w:[['🐞','חֲרָקִים'],['🐛','חֲרָקִים'],['🐜','חֲרָקִים'],['🦗','חֲרָקִים'],['🐝','חֲרָקִים'],['🦋','חֲרָקִים']],n:6,mode:'reveal',hide:'🍃',
+  fin:{big:'🐞',big2:'🎶',anim:'bounce',rain:['🐞','🐛','🎶'],msg:'החרקים עושים מסיבה בגינה!'}},
+ {grp:'chr',id:'choose',icon:'🎒',name:'אני בוחר/ת לטיול',bg:'linear-gradient(#fff6dd,#ffd9a0)',deco:['☀️','🌳','⛰️'],hl:'chr',
+  help:'בוחרים מה לקחת לטיול, אומרים את המשפט – והוא נכנס לתיק',
+  s:['אֲנִי בּוֹחֵר','אֲנִי בּוֹחֶרֶת'],w:[['🧃','מִיץ'],['🍎','תַּפּוּחַ'],['🧸','דֻּבִּי'],['⚽','כַּדּוּר'],['🪁','עֲפִיפוֹן'],['🍪','עוּגִיָּה']],n:6,mode:'fly',box:'🎒',
+  fin:{big:'🚌',anim:'walkin',rain:['🎒','☀️','🎉'],msg:'התיק מוכן – יוצאים לטיול!'}},
+ {grp:'chr',id:'guy',icon:'🧍‍♂️',name:'הבחור מתכונן',bg:'linear-gradient(#e8f1ff,#c9dcff)',deco:['🪞','🚪','🪴'],hl:'chr',
+  help:'נוגעים בחפץ, אומרים את המשפט – והבחור לוקח אותו',
+  s:'הַבָּחוּר לוֹקֵחַ',w:[['🎩','כּוֹבַע'],['👓','מִשְׁקָפַיִם'],['🧣','צָעִיף'],['🎒','תִּיק'],['☂️','מִטְרִיָּה'],['🎸','גִּיטָרָה']],n:6,mode:'fly',box:'🧍‍♂️',
+  fin:{big:'🕺',anim:'bounce',rain:['🎸','🎵','✨'],msg:'הבחור מוכן – ועכשיו הוא רוקד!'}},
+ {grp:'chr',id:'streets',icon:'🚗',name:'נוסעים ברחובות',bg:'linear-gradient(#dcefff,#cfcfcf)',deco:['🚦','🌳','🚦','🌳'],hl:'chr',
+  help:'נוגעים בבניין, אומרים את המשפט – והמכונית נוסעת אליו',
+  s:['אֲנִי נוֹסֵעַ','אֲנִי נוֹסַעַת'],w:[['🏠','בָּרְחוֹבוֹת'],['🏫','בָּרְחוֹבוֹת'],['🏪','בָּרְחוֹבוֹת'],['🏥','בָּרְחוֹבוֹת'],['🏦','בָּרְחוֹבוֹת'],['⛲','בָּרְחוֹבוֹת']],n:6,mode:'move',char:'🚗',over:'✅',
+  fin:{big:'🎡',big2:'🎢',anim:'grow',rain:['🎡','🎈','🎢'],msg:'הגענו ללונה פארק!'}},
+ {grp:'chr',id:'black',icon:'🖤',name:'הכול נהיה שחור',bg:'linear-gradient(#fffbe8,#ffe7b0)',deco:['🎨','🖌️','🎨'],hl:'chr',paint:true,
+  help:'נוגעים בתמונה, אומרים את המשפט – והיא נצבעת בשחור',
+  s:'הִנֵּה',t:'שְׁחוֹרוֹת',w:[['👟','נַעֲלַיִם'],['🧤','כְּפָפוֹת'],['🐦','צִפּוֹרִים'],['🐜','נְמָלִים'],['🐑','כְּבָשִׂים'],['🪨','אֲבָנִים']],n:6,mode:'swap',
+  fin:{big:'🐈‍⬛',anim:'walkin',rain:['🖤','⭐','🐾'],msg:'חתולה שחורה באה לבקר!'}}
+);
+PZ.push(
+ {grp:'zohar',id:'race',icon:'🏎️',name:'מרוץ המכוניות הזוהרות',bg:'linear-gradient(#0f1027,#25204a)',deco:['⭐','🌙','⭐','✨'],hl:'r',seq:true,glow:true,
+  help:'מרוץ בלילה! נוגעים בכוכב הבא, אומרים את המשפט – והמכונית דוהרת קדימה',
+  s:'הַמְּכוֹנִיּוֹת הַזּוֹהֲרוֹת נוֹסְעוֹת',w:[['⭐','בִּמְהִירוּת!']],n:6,mode:'move',char:'🏎️',over:'✨',
+  pos:[[86,72],[70,60],[54,70],[38,58],[24,46],[12,30]],start:[96,84],
+  fin:{big:'🏁',big2:'🏆',anim:'grow',rain:['✨','🏆','⭐'],msg:'ניצחת במרוץ הזוהר!'}},
+ {grp:'zohar',id:'jelly',icon:'🪼',name:'מדוזות זוהרות בים',bg:'linear-gradient(#08254a,#0c4f7a)',deco:['🫧','🐚','🫧','🪸','🫧','🪸'],hl:'r',lamp:true,glow:true,
+  help:'בים חשוך! נוגעים במדוזה, אומרים את המשפט – והיא נדלקת ושוחה',
+  s:'הַמְּדוּזוֹת הַזּוֹהֲרוֹת שׂוֹחוֹת',w:[['🪼','בִּמְהִירוּת!']],n:6,mode:'swap',flutter:true,
+  fin:{big:'🐋',anim:'grow',rain:['🪼','✨','🫧'],msg:'כל הים נדלק – והלווייתן בא לראות!',sky:'linear-gradient(#1aa3c9,#7fe3ef)'}},
+ {grp:'rinit',id:'roni',icon:'👦',name:'רוני רוצה רימון',bg:'linear-gradient(#fff0f0,#ffc9c9)',deco:['🌳','🧺','🌳'],hl:'r',
+  help:'נוגעים ברימון, אומרים את המשפט – והרימון עף לרוני',
+  s:'רוֹנִי רוֹצֶה',w:[['🔴','רִימוֹן']],n:6,mode:'fly',box:'👦',
+  fin:{big:'😋',anim:'bounce',rain:['🔴','😂','❤️'],msg:'רוני אכל את כל הרימונים – וקיבל שפם אדום! 😂'}},
+ {grp:'rinit',id:'run',icon:'🏃',name:'רצים במרוץ',bg:'linear-gradient(#dff3ff,#bde59e)',deco:['🌳','🚩','🌳','📣'],hl:'r',seq:true,
+  help:'נוגעים בדגל הבא, אומרים את המשפט – ורצים קדימה',
+  s:['אֲנִי רָץ','אֲנִי רָצָה'],w:[['🚩','רָחוֹק!']],n:6,mode:'move',char:'🏃',over:'✅',
+  pos:[[84,74],[68,62],[52,72],[36,60],[22,48],[10,32]],start:[95,86],
+  fin:{big:'🥇',anim:'grow',rain:['🎉','🥇','⭐'],msg:'הגעת ראשון/ה! מדליית זהב!'}},
+ {grp:'rinit',id:'robot',icon:'🤖',name:'הרובוטים רוקדים',bg:'linear-gradient(#2a2f45,#4b5375)',deco:['🔩','⚙️','🔩','⚙️'],hl:'r',lamp:true,
+  help:'הרובוטים כבויים! נוגעים ברובוט, אומרים את המשפט – והוא מתחיל לרקוד',
+  s:'',w:[['🤖','רוֹבּוֹט רוֹקֵד!']],n:6,mode:'swap',over:'🎵',dance:true,
+  fin:{big:'🪩',anim:'spin',rain:['🎵','🤖','✨'],msg:'מסיבת רובוטים!',sky:'linear-gradient(#5b2a86,#e05cff)'}},
+ {grp:'rinit',id:'rocket',icon:'🚀',name:'רקטה לירח',bg:'linear-gradient(#050b2b,#1b2a6b)',deco:['⭐','✨','⭐','🪐'],hl:'r',seq:true,
+  help:'נוגעים בכוכב הבא, אומרים את המשפט – והרקטה עולה למעלה',
+  s:'',w:[['⭐','רָקֵטָה רָצָה לְמַעְלָה!']],n:6,mode:'move',char:'🚀',over:'✨',
+  pos:[[50,84],[36,70],[60,56],[40,42],[62,28],[50,14]],start:[50,96],
+  fin:{big:'🌕',big2:'👽',anim:'grow',rain:['⭐','👽','🚀'],msg:'הגעת לירח – וחייזר אומר לך שלום!'}}
+);
+/* the sounds being practised are coloured in the sentence */
+function pzHl(g,html){if(g.hl==='r')return html.replace(/ר[֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);if(g.hl==='chr')return html.replace(/[חר][֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);return html}
+/* the mole moves to another hole every few seconds */
+function pzMole(d,tok){if(S.data!==d||d.pz!=='mole'||d.pzfin||d.moleTok!==tok)return;
+  if(!S.overlay&&!d.busy){const open=d.pzi.map((p,i)=>i).filter(i=>!d.pzi[i].done&&i!==d.mole);if(open.length){d.mole=open[Math.floor(Math.random()*open.length)];render()}}
+  setTimeout(()=>pzMole(d,tok),1800)}
+function pzTiles(grp){return PZ.filter(g=>g.grp===grp).map(g=>`<button class="tile" data-pz="${g.id}" type="button"><span class="big">${g.icon}</span>${g.name}</button>`).join('')}
+function pzMenu(d,shell,secs){
+  shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2>${secs.map(s=>`<h3 class="pzh">${s[0]}</h3>${s[1]?`<p class="muted" style="text-align:center">${s[1]}</p>`:''}<div class="grid">${pzTiles(s[2])}</div>`).join('')}</div>`);
+  pzBind(d)}
+function pzBind(d){app.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{pzStart(d,b.dataset.pz);render()})}
 
 /* ---------- "say it" pop-up ---------- */
 function letters(){return (S.stage&&S.sound!==null&&!['pair','vocab'].includes(S.stage)&&S.stage!=='syl'&&SOUNDS[S.sound])?SOUNDS[S.sound].hl:''}
@@ -3853,19 +3966,22 @@ function renderAct(){
     else if(d.at!=null)b.style.right=d.at+'%';
     return;
   }
+  if(S.act==='mine'&&d.game.kind==='chrwords'&&d.pz){pzGame(d,shell);return}
   if(S.act==='mine'&&d.game.kind==='chrwords'){
     /* "ח+ר": games where the practice word is part of the game itself */
     const G5=['achora','chrlast','chrdonk','chrsell','chrstreet'],E={achora:'🐴⬅️🎂'};
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">אחורה · אחרון · חמורים · מוכרת · רחוב – בוחרים משחק 🎉</p>
-      <div class="grid">${G5.map(g=>{const G=GAMES[g]||['🎮',g,''];return `<button class="tile" data-g="${g}" type="button"><span class="big">${E[g]||G[0]}</span>${esc(G[1])}<span class="sub">${esc(G[2]||'')}</span></button>`}).join('')}</div></div>`);
+      <div class="grid">${G5.map(g=>{const G=GAMES[g]||['🎮',g,''];return `<button class="tile" data-g="${g}" type="button"><span class="big">${E[g]||G[0]}</span>${esc(G[1])}<span class="sub">${esc(G[2]||'')}</span></button>`}).join('')}</div>
+      <h3 class="pzh">🆕 עוד משחקים: בוחר · בחור · חורים · חרקים · רחובות · שחורות</h3><div class="grid">${pzTiles('chr')}</div></div>`);pzBind(d);
     app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sound=SOUNDS.findIndex(s=>s.id==='r');S.stage='chr';S.recDl=false;startAct(b.dataset.g,'mine')});
     return;
   }
+  if(S.act==='mine'&&d.game.kind==='rspecial'&&d.pz){pzGame(d,shell);return}
   if(S.act==='mine'&&d.game.kind==='rspecial'){
     /* "תרגול ספציפי עבור ר": copies of the four special ר games */
     const G4=['radoc','rarak','ramoto','razhir'];
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">בוחרים משחק 🎉</p>
-      <div class="grid">${G4.map(g=>{const G=GAMES[g]||['🎮',g,''];return `<button class="tile" data-g="${g}" type="button"><span class="big">${G[0]}</span>${esc(G[1])}<span class="sub">${esc(G[2]||'')}</span></button>`}).join('')}</div></div>`);
+      <div class="grid">${G4.map(g=>{const G=GAMES[g]||['🎮',g,''];return `<button class="tile" data-g="${g}" type="button"><span class="big">${G[0]}</span>${esc(G[1])}<span class="sub">${esc(G[2]||'')}</span></button>`}).join('')}${pzTiles('rak')}</div></div>`);pzBind(d);
     app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sound=SOUNDS.findIndex(s=>s.id==='r');S.stage='ra';S.recDl=false;startAct(b.dataset.g,'mine')});
     return;
   }
@@ -3888,6 +4004,9 @@ function renderAct(){
     return;
   }
   if(S.act==='mine'&&d.game.kind==='prosody'){renderProsody(d,shell);return}
+  /* ר games on the same themed-game engine: ר at the end, ר at the start, זוהרות ומהירות */
+  if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
+    pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
