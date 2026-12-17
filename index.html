@@ -1243,7 +1243,8 @@ body{background:#5E8F55}
 .syltic{font-size:64px;line-height:1}.syltcat{font-size:15px;font-weight:700;color:#7a6a55;background:#f3ead9;border-radius:99px;padding:3px 14px}
 .syltq{font-size:clamp(22px,3.4vw,30px);font-weight:800;text-align:center;line-height:1.45;max-width:640px}
 .pzimg{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle}
-.pzchar.rival{z-index:1}
+.pzchar.rival{z-index:1;transition:left .9s ease}
+.pzfinish{position:absolute;right:1%;top:22%;bottom:22%;width:5%;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/16px 16px;display:flex;align-items:flex-start;justify-content:center;font-size:30px;border-radius:4px}
 .a-wave{transform-origin:15% 90%;animation:pzgrow .8s both,pzwob .6s ease-in-out .8s infinite}
 .pzi.off .pzb{filter:grayscale(1) brightness(.45)}
 .pzi.paint .pzb{filter:brightness(0);animation:pzgrow .5s ease-out}
@@ -3401,7 +3402,9 @@ function pzGame(d,shell){
   const stack=g.mode==='stack'?`<div class="pzstack">${d.pzi.filter(p=>p.done).map(p=>`<i style="background:${p.it[2]}"></i>`).join('')}</div>`:'';
   const box=g.box?`<div class="pzbox" id="pzbox">${stack}${g.box}</div>`:'';
   const center=g.center?`<div class="pzcen${g.bigcenter?' huge':''}">${g.center}</div>`:'';
-  const riv=(g.rivals||[]).map((r,k)=>`<div class="pzchar rival" style="left:${Math.max(16,(g.start||[93])[0]-d.pzc*12.5+(k?-1:3))}%;top:${r[1]}%">${r[0]}</div>`).join('');
+  /* rival cars: one leads for a while, but the child's car always wins at the end */
+  const RO=[[0,4,6,3,-2,-6,-10],[0,-3,2,5,1,-4,-8]],cx=d.pzc?g.pos[Math.min(d.pzc,g.pos.length)-1][0]:(g.start||[7])[0];
+  const riv=(g.rivals||[]).map((r,k)=>`<div class="pzchar rival" style="left:${Math.max(4,Math.min(95,cx+RO[k][Math.min(d.pzc,6)]))}%;top:${r[1]}%;filter:${r[2]||'none'}">${r[0]}</div>`).join('')+(g.finish?`<div class="pzfinish">${g.finish}</div>`:'');
   const ch=g.mode==='move'?`<div class="pzchar" id="pzchar" style="left:${d.cpos[0]}%;top:${d.cpos[1]}%">${g.char}</div>`:'';
   const fin=d.pzfin?`<div class="pzfin"><div class="pzfrow"><span class="pzfbig a-${g.fin.anim}">${g.fin.big}</span>${g.fin.big2?`<span class="pzfbig a-${g.fin.anim2||'walkin'}"${g.fin.anim2?'':' style="animation-delay:1.3s"'}>${g.fin.big2}</span>`:''}</div><div class="pzfmsg">${Array.isArray(g.fin.msg)?g.fin.msg[kidG()==='g'?1:0]:g.fin.msg}</div>
     <div class="row"><button class="btn sun" id="pzagain" type="button">🔁 עוד פעם</button><button class="btn ghost" id="pzother" type="button">משחק אחר</button></div></div>`:'';
@@ -3474,10 +3477,10 @@ PZ.push(
   fin:{big:'🐈‍⬛',anim:'walkin',rain:['🖤','⭐','🐾'],msg:'חתולה שחורה באה לבקר!'}}
 );
 PZ.push(
- {grp:'zohar',id:'race',icon:'🏎️',name:'מרוץ המכוניות',bg:'linear-gradient(#86c96a 0 20%,#fff 20% 21%,#5a5a5a 21% 79%,#fff 79% 80%,#86c96a 80%)',deco:['👏','🏁','🌳','🌳'],hl:'r',seq:true,
+ {grp:'zohar',id:'race',icon:'🏎️',name:'מרוץ המכוניות',bg:'linear-gradient(#86c96a 0 20%,#fff 20% 21%,#5a5a5a 21% 79%,#fff 79% 80%,#86c96a 80%)',deco:['👏','👏','🌳','🌳'],hl:'r',seq:true,
   help:'מרוץ! נוגעים בדגל הבא, אומרים את המשפט – והאוטו שלך נוסע קדימה. מי יגיע ראשון?',
-  s:'הָאוֹטוֹ נוֹסֵעַ',w:[['🚩','בִּמְהִי-רוּת!']],n:6,mode:'move',char:'🏎️',over:'✅',rivals:[['🚙',33],['🚕',67]],
-  pos:[[80,50],[66,50],[52,50],[38,50],[24,50],[10,50]],start:[93,50],
+  s:'הָאוֹטוֹ נוֹסֵעַ',w:[['🚩','בִּמְהִי-רוּת!']],n:6,mode:'move',char:'🏎️',over:'✅',rivals:[['🏎️',30,'hue-rotate(210deg)'],['🏎️',70,'hue-rotate(95deg)']],finish:'🏁',
+  pos:[[20,50],[34,50],[48,50],[62,50],[76,50],[90,50]],start:[7,50],
   fin:{big:'🏆',big2:'🏁',anim:'grow',anim2:'wave',sound:'cheer',rain:['👏','🏁','🎉','🚩'],msg:'ניצחת במרוץ! כולם מוחאים כפיים ומנופפים בדגלים!'}},
  {grp:'zohar',id:'jelly',icon:'🪼',name:'מדוזות זוהרות בים',bg:'linear-gradient(#08254a,#0c4f7a)',deco:['🫧','🐚','🫧','🪸','🫧','🪸'],hl:'r',hlAll:true,lamp:true,glow:true,
   help:'בים חשוך! נוגעים במדוזה, אומרים את המשפט – והיא נדלקת ושוחה',
@@ -3841,7 +3844,7 @@ function startAct(act,from){
   if(act==='mine'){d.game=myGames().find(g=>g.id===S.mg)||myGames()[0];d.items=shuffle(d.game.items.slice()).slice(0,d.game.rounds||99);d.k=0;d.n=0;d.done=[];d.phase='play';S.gkey='mine|'+d.game.id;
     if(d.game.kind==='come'){d.items=d.game.items.slice();d.done=[];d.cur=null}
     if(d.game.kind==='vowelhand'){loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d)render()})}
-    if(d.game.kind==='sylspeech'){d.k=0;d.said=false;loadScriptOnce('syl.js?v=1',()=>{if(S.data===d)render()})}
+    if(d.game.kind==='sylspeech'){d.k=0;d.said=false;d.mode=null;/* real jpg files (her internet filter cut the base64 syl.js) */window.SYL_IMG=[0,1,2,3,4,5,6,7,8].map(i=>'scn/syl'+i+'.jpg')}
     if(d.game.kind==='dadult'){d.step=null;d.k=0;loadScriptOnce('dadult.js?v=1',()=>{if(S.data===d)render()});loadScriptOnce('tts-dad.js?v=1',()=>{})}
     if(d.game.kind==='space'){const ks=Object.keys(SPACE_REL),objs=d.game.items;d.qs=shuffle([...ks,...ks].map((r,i)=>({r,o:objs[(i*3+Math.floor(Math.random()*objs.length))%objs.length]}))).slice(0,d.game.rounds||8);d.k=0;d.placed=false;d.first=-1}}
   S.data=d;
