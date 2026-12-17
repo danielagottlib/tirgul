@@ -1191,7 +1191,54 @@ body{background:#5E8F55}
 .sboard.alt{background:#7FB8E0}.sbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bsw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}.bswb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:6px 10px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:28px;line-height:1;cursor:pointer;font-family:inherit}.bswb small{font-size:14px;color:var(--ink,#333)}.bswb.on{border-color:var(--sun);background:#FFF6DC;transform:scale(1.06)}.bswb:disabled{opacity:.45;cursor:default}
 .sertitle{margin:16px 0 6px;font-size:20px}.sertitle small{font-weight:400;color:#888;font-size:15px}.sertitle.lockd{color:#999}
-.vwsay{display:flex;align-items:center;justify-content:center;gap:14px;direction:rtl}.vwpic{font-size:64px;line-height:1}.vwword{font-size:46px;font-weight:800}.vwfix{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:4px solid var(--sun);border-radius:20px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}.vwfix img{width:120px;height:120px;object-fit:contain}.vwfix span{font-size:80px;line-height:1}.vwfix b{font-size:30px;line-height:1}
+.vwsay{display:flex;align-items:center;justify-content:center;gap:14px;direction:rtl}.vwpic{font-size:64px;line-height:1}.vwword{font-size:46px;font-weight:800}.pzh{margin:16px 0 4px;text-align:center}
+.pztop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pzt{margin:0;font-size:clamp(20px,3vw,28px)}
+.pzprog{font-weight:800;background:#fff6d6;border:2px solid var(--sun);border-radius:999px;padding:4px 12px}
+.pzhelp{text-align:center;margin:6px 0 10px}
+.pzscene{position:relative;width:100%;aspect-ratio:16/10;max-height:64vh;border-radius:22px;overflow:hidden;box-shadow:inset 0 -10px 0 rgba(0,0,0,.07);transition:background 1.2s}
+.pzdeco{position:absolute;transform:translate(-50%,-50%);font-size:clamp(28px,5.5vw,58px);opacity:.85;pointer-events:none}
+.pzi{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;margin:0;cursor:pointer;font-size:clamp(38px,7vw,74px);line-height:1;transition:transform .25s;z-index:1}
+.pzi:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.12)}
+.pzi:disabled{cursor:default}
+.pzi .pzb{display:inline-block}
+.pzi .pzcov{position:absolute;right:-8px;bottom:-4px;font-size:.55em}
+.pzi .pzov{position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:.78em;animation:pzdrop .5s ease-out}
+.pzi.sleep .pzb{transform:rotate(-14deg);filter:saturate(.7)}
+.pzi.flut .pzb{animation:pzflut 1.6s ease-in-out infinite}
+.pzi.pop{transform:translate(-50%,-50%) scale(1.3)}
+.pzcen{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:clamp(90px,17vw,170px);line-height:1;pointer-events:none}
+.pzbox{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);font-size:clamp(56px,10vw,100px);line-height:1;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.pzstack{display:flex;flex-direction:column-reverse;align-items:center;margin-bottom:-.3em}
+.pzstack i{display:block;width:.5em;height:.42em;border-radius:50%;margin-top:-.1em;box-shadow:inset -4px -5px 0 rgba(0,0,0,.13);animation:pzin .4s ease-out}
+.pzchar{position:absolute;transform:translate(-50%,-50%);font-size:clamp(44px,8vw,80px);line-height:1;transition:left .8s ease-in-out,top .8s ease-in-out;pointer-events:none;z-index:2}
+.pzfly{position:fixed;z-index:50;line-height:1;transition:transform .75s cubic-bezier(.5,-.2,.6,1),opacity .75s;pointer-events:none}
+.pzfin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.3);z-index:3;padding:10px}
+.pzfrow{display:flex;gap:12px;align-items:flex-end}
+.pzfbig{display:inline-block;font-size:clamp(80px,16vw,170px);line-height:1}
+.pzfmsg{font-size:clamp(20px,3.2vw,32px);font-weight:800;background:#fff;color:#333;border-radius:18px;padding:8px 18px;box-shadow:0 6px 16px rgba(0,0,0,.15);text-align:center}
+.a-walkin{animation:pzwalk 1.5s ease-out both,pzhop .5s ease-in-out 1.5s 4}
+.a-bounce{animation:pzgrow 1s cubic-bezier(.3,1.6,.5,1) both,pzhop .55s ease-in-out 1s infinite}
+.a-grow{animation:pzgrow 1.4s cubic-bezier(.3,1.6,.5,1) both}
+.a-spin{animation:pzspin 1.2s ease-out both,pzwob .4s ease-in-out 1.2s 6}
+.pzrain{position:fixed;top:105vh;z-index:60;font-size:36px;pointer-events:none;animation:pzrise 3.6s ease-in forwards}
+@keyframes pzrise{to{transform:translateY(-125vh) rotate(40deg)}}
+@keyframes pzwalk{from{transform:translateX(80vw)}to{transform:none}}
+@keyframes pzhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes pzgrow{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+@keyframes pzspin{from{transform:scale(.2) rotate(-360deg)}to{transform:none}}
+@keyframes pzwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes pzflut{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(6px,-10px) rotate(8deg)}}
+@keyframes pzin{from{transform:translateY(-40px);opacity:0}}
+@keyframes pzdrop{from{transform:translate(-50%,-30px);opacity:0}}
+.pzsay .pzbig{font-size:110px;line-height:1.1}
+.pzline{font-size:clamp(24px,4vw,36px);font-weight:700;margin:6px 0 10px;line-height:1.6}
+.pzw{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.pzs{background:#fff3c4;border:3px solid var(--sun);border-radius:14px;padding:0 10px;color:#7a3e00}
+.pzdot+.pzs{background:#dff3ff;border-color:#64b5f6;color:#0b4a7a}
+.pzdot{font-style:normal;font-size:1.2em;color:#999}
+.pzc{color:#d1495b;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.vwfix{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:4px solid var(--sun);border-radius:20px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}.vwfix img{width:120px;height:120px;object-fit:contain}.vwfix span{font-size:80px;line-height:1}.vwfix b{font-size:30px;line-height:1}
 .vwhand{width:150px;height:150px;object-fit:contain;border-radius:14px;background:#fff;border:3px solid var(--sun);padding:4px}span.vwhand{font-size:52px;display:flex;align-items:center;justify-content:center}
 .stray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;padding:10px;border-radius:16px;background:rgba(255,248,232,.9);border:2px dashed #E39A2D;min-height:70px}
 .sbt{font-size:40px;line-height:1;cursor:grab;touch-action:none;padding:4px;border-radius:12px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12)}.sdrag{font-size:48px;line-height:1}
@@ -3172,6 +3219,115 @@ function recOverlay(label,done,opts){
   document.body.appendChild(ov);S.overlay=true;recStep(ov.querySelector('#rh'),()=>{ov.remove();S.overlay=false;done()},opts);
 }
 
+/* ---------- "מילים במורכבות פרוזודית": two groups of themed games.
+   קודה אמצעית = a closed syllable in the middle (פִּטְ·רִיָּה): the word is shown in two parts and said that way.
+   צרורות = two consonants together at the start (כְּרוּב): the first two letters are coloured.
+   Every tap = one template sentence (recorded); when all are done the game ends with a special surprise.
+   s: [boy, girl] start of the sentence (or one string); '|' at its end = no space before the word; t: end of the sentence.
+   mode: fly = the item flies into the box · swap = the item changes in place · move = a character flies to it · stack = scoops pile up */
+const PZ=[
+ {grp:'coda',id:'mush',icon:'🍄',name:'קוטפים פטריות ביער',bg:'linear-gradient(#cdeec0,#6aa85a)',deco:['🌲','🌳','🌲','🌿','🌲','🌳'],
+  help:'נוגעים בפטריה, אומרים את המשפט – והיא עפה לסלסילה',
+  s:['אֲנִי קוֹטֵף','אֲנִי קוֹטֶפֶת'],w:[['🍄',['פִּטְ','רִיָּה']]],n:6,mode:'fly',box:'🧺',
+  fin:{big:'🦔',anim:'walkin',rain:['🍄','💚','🌟'],msg:'קיפוד רעב הגיע לאכול מהסלסילה! 🦔'}},
+ {grp:'coda',id:'brush',icon:'🪥',name:'מצחצחים שיניים לתנין',bg:'linear-gradient(#e3f6ff,#93d5f5)',deco:['🫧','🫧','🫧','🫧'],
+  help:'נוגעים בשן מלוכלכת, אומרים את המשפט – והיא מבריקה',
+  s:['אֲנִי מְצַחְצֵחַ עִם','אֲנִי מְצַחְצַחַת עִם'],w:[['🦷',['מִבְ','רֶשֶׁת']]],n:6,mode:'swap',cover:'🦠',over:'✨',center:'🐊',
+  pos:[[20,74],[33,77],[46,79],[59,79],[72,77],[85,74]],
+  fin:{big:'😁',anim:'bounce',rain:['✨','🫧','⭐'],msg:'לתנין יש עכשיו חיוך נוצץ!'}},
+ {grp:'coda',id:'rain',icon:'☂️',name:'יורד גשם!',bg:'linear-gradient(#8e9daf,#cdd6df)',deco:['🌧️','☁️','🌧️','💧','💧','☁️'],
+  help:'נוגעים בחיה שנרטבת, אומרים את המשפט – והיא מקבלת מטריה',
+  s:['אֲנִי פּוֹתֵחַ','אֲנִי פּוֹתַחַת'],w:[['🐱',['מִטְ','רִיָּה']],['🐶',['מִטְ','רִיָּה']],['🐰',['מִטְ','רִיָּה']],['🐻',['מִטְ','רִיָּה']],['🐥',['מִטְ','רִיָּה']],['🦊',['מִטְ','רִיָּה']]],n:6,mode:'swap',over:'☂️',
+  fin:{big:'🌈',anim:'grow',rain:['☀️','🌈','🌼'],msg:'הגשם נגמר – קשת בענן!',sky:'linear-gradient(#bfe9ff,#fff6c8)'}},
+ {grp:'coda',id:'salad',icon:'🥗',name:'מכינים סלט',bg:'linear-gradient(#fff4dc,#f4d28a)',deco:['🔪','🧂','🫒','🍋'],
+  help:'נוגעים בירק, אומרים את המשפט – והוא קופץ לקערה',
+  s:['אֲנִי חוֹתֵךְ','אֲנִי חוֹתֶכֶת'],w:[['🍅',['עַגְ','בָנִיָּה']],['🫑',['פִּלְ','פֵּל']]],n:6,mode:'fly',box:'🥣',
+  fin:{big:'🐰',anim:'walkin',rain:['🥗','🍅','🫑'],msg:'ארנב קפץ לטעום מהסלט: יאמי!'}},
+ {grp:'coda',id:'butter',icon:'🦋',name:'פרפרים בגינה',bg:'linear-gradient(#e9f8ff,#bfe8a8)',deco:['🌷','🌼','🌸','🌷','🌼','🌸'],
+  help:'נוגעים בפרפר, אומרים את המשפט – והוא עף אל החמנייה',
+  s:['אֲנִי רוֹאֶה','אֲנִי רוֹאָה'],w:[['🦋',['פַּרְ','פַּר']]],n:6,mode:'fly',box:'🌻',flutter:true,
+  fin:{big:'💖',anim:'grow',rain:['🦋','💖','🌸'],msg:'כל הפרפרים רוקדים סביב הפרח!'}},
+ {grp:'clu',id:'soup',icon:'🍲',name:'מרק של בריאות',bg:'linear-gradient(#fff1e2,#f1c596)',deco:['🧄','🧅','🥄','🧂'],
+  help:'נוגעים בירק, אומרים את המשפט – והוא נכנס לסיר',
+  s:['אֲנִי מַכְנִיס לַסִּיר','אֲנִי מַכְנִיסָה לַסִּיר'],w:[['🥬','כְּרוּב'],['🥦','בְּרוֹקוֹלִי'],['🎃','דְּלַעַת']],n:6,mode:'fly',box:'🍲',
+  fin:{big:'💪',anim:'bounce',rain:['💪','🥦','⭐'],msg:'מרק של בְּרִיאוּת – יש לך כוח־על!'}},
+ {grp:'clu',id:'shake',icon:'🥤',name:'שייק פירות',bg:'linear-gradient(#ffe9f2,#ffc2d6)',deco:['🧊','🥛','🧊','🍯'],
+  help:'נוגעים בפרי, אומרים את המשפט – והוא נכנס לבלנדר',
+  s:'עוֹד',t:'לַשֵּׁייק!',w:[['🍓','פְּרִי'],['🍌','פְּרִי'],['🍎','פְּרִי'],['🍐','פְּרִי'],['🍊','פְּרִי'],['🍇','פְּרִי']],n:6,mode:'fly',box:'🥤',
+  fin:{big:'🥤',anim:'spin',rain:['🍓','🍌','😋'],msg:'השייק מוכן – שְׁלוּק! 😋'}},
+ {grp:'clu',id:'bee',icon:'🐝',name:'הדבורה והפרחים',bg:'linear-gradient(#eaf8ff,#c3eaa1)',deco:['🌿','☁️','🌿'],
+  help:'נוגעים בפרח, אומרים את המשפט – והדבורה עפה אליו',
+  s:'הַ|',t:'עָפָה!',w:[['🌸','דְּבוֹרָה'],['🌼','דְּבוֹרָה'],['🌺','דְּבוֹרָה'],['🌷','דְּבוֹרָה'],['🌻','דְּבוֹרָה'],['🪻','דְּבוֹרָה']],n:6,mode:'move',char:'🐝',over:'✨',
+  fin:{big:'🍯',big2:'🐻',anim:'grow',rain:['🍯','🐝','🌼'],msg:'הדבורה הכינה דבש – והדובי בא ללקק!'}},
+ {grp:'clu',id:'ice',icon:'🍦',name:'מגדל גלידה',bg:'linear-gradient(#fff8e6,#bfe7ff)',deco:['☀️','⛱️','🌴'],
+  help:'נוגעים בטעם, אומרים את המשפט – וכדור גלידה עולה למגדל',
+  s:['אֲנִי רוֹצֶה','אֲנִי רוֹצָה'],w:[['🍓','גְּלִידָה','#ff8fab'],['🍫','גְּלִידָה','#7b4a2e'],['🍋','גְּלִידָה','#ffe066'],['🫐','גְּלִידָה','#6a7bd8'],['🍌','גְּלִידָה','#fff1a8'],['🍒','גְּלִידָה','#d62839']],n:6,mode:'stack',box:'🍦',
+  fin:{big:'🐶',anim:'walkin',rain:['🍦','😂','👅'],msg:'אוֹפְּס! הכלב ליקק את כל המגדל! 😂'}},
+ {grp:'clu',id:'squirrel',icon:'🐿️',name:'הסנאי אוסף בלוטים',bg:'linear-gradient(#ffe8c7,#e0a96d)',deco:['🍂','🍁','🍂','🍁','🍂'],
+  help:'נוגעים בבלוט, אומרים את המשפט – והוא עף לעץ של הסנאי',
+  s:'הַ|',t:'אוֹסֵף בְּלוּט',w:[['🌰','סְנָאִי']],n:6,mode:'fly',box:'🌳',
+  fin:{big:'🐿️',anim:'bounce',rain:['❄️','🌰','⭐'],msg:'לסנאי יש אוכל לכל החורף!',sky:'linear-gradient(#dfeefc,#ffffff)'}},
+ {grp:'clu',id:'night',icon:'🌙',name:'לילה טוב',bg:'linear-gradient(#ffd9a8,#c79ce0)',deco:['🧸','🕯️','📚','🪟'],
+  help:'נוגעים בחיה עייפה, אומרים את המשפט – והיא נרדמת',
+  s:'לַיְלָה טוֹב, הִנֵּה',w:[['🐱','שְׂמִיכָה'],['🐶','שְׂמִיכָה'],['🐰','שְׂמִיכָה'],['🐻','שְׂמִיכָה'],['🐥','שְׂמִיכָה'],['🦊','שְׂמִיכָה']],n:6,mode:'swap',over:'💤',sleep:true,
+  fin:{big:'🌙',anim:'grow',rain:['⭐','✨','💤'],msg:'כולם ישנים… לילה טוב!',sky:'linear-gradient(#1d2a5a,#41558f)'}}
+];
+const PZPOS=[[12,22],[32,15],[56,22],[82,16],[14,52],[37,47],[64,45],[87,53]],PZDECO=[[5,8],[94,9],[4,82],[95,80],[24,92],[76,92]];
+/* a cluster word: the first two letters (with their marks) are coloured */
+function pzCl(w){let k=0,i=0;for(;i<w.length;i++){const c=w.charCodeAt(i);if(c>=0x5D0&&c<=0x5EA){k++;if(k===3)break}}return [w.slice(0,i),w.slice(i)]}
+function pzWord(g,it){if(g.grp==='coda')return `<span class="pzw">${it[1].map(x=>`<span class="pzs">${x}</span>`).join('<i class="pzdot">·</i>')}</span>`;const c=pzCl(it[1]);return `<span class="pzw"><span class="pzc">${c[0]}</span>${c[1]}</span>`}
+function pzStartTxt(g){let p=Array.isArray(g.s)?g.s[kidG()==='g'?1:0]:(g.s||'');return {p:p.replace(/\|$/,''),glue:p.endsWith('|')}}
+function pzSent(g,it,html){const s=pzStartTxt(g),w=html?pzWord(g,it):(g.grp==='coda'?it[1].join(''):it[1]);return (s.p?s.p+(s.glue?'':' '):'')+w+(g.t?' '+g.t:'')}
+function pzStart(d,id){const g=PZ.find(x=>x.id===id);d.pz=id;d.pzc=0;d.pzfin=false;d.pzshown=false;d.busy=false;d.cpos=[50,86];S.gkey='mine|pz-'+id;
+  const pos=g.pos?g.pos.slice():shuffle(PZPOS.slice()).slice(0,g.n);const its=shuffle(Array.from({length:g.n},(x,i)=>g.w[i%g.w.length]));
+  d.pzi=pos.map((p,i)=>({it:its[i],x:p[0],y:p[1],done:false}))}
+function pzRain(list){for(let k=0;k<20;k++){const s=document.createElement('span');s.className='pzrain';s.textContent=list[k%list.length];s.style.left=(Math.random()*94)+'vw';s.style.animationDelay=(Math.random()*1.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),6000)}}
+function pzSay(g,it,done){
+  const ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML=`<div class="card stage pop-in pzsay"><div class="pzbig">${it[0]}</div><div class="pzline">${pzSent(g,it,true)}</div>
+    <div class="row"><button class="btn ghost" id="pzhear" type="button">🔊 דוגמה</button></div><p class="muted">${g.grp==='coda'?'אומרים בקול – בחלוקה לשני חלקים 🗣️':'אומרים בקול 🗣️'}</p><div id="pzrec"></div></div>`;
+  document.body.appendChild(ov);S.overlay=true;
+  const fin=()=>{ov.remove();S.overlay=false;addStar();done()};
+  ov.querySelector('#pzhear').onclick=()=>{const s=pzStartTxt(g);saySeq(g.grp==='coda'?[s.p,...it[1],g.t].filter(Boolean):[pzSent(g,it,false)])};
+  const host=ov.querySelector('#pzrec');
+  if(REC.state==='no'){host.innerHTML='<button class="btn leaf" type="button">⭐ אמרתי!</button>';host.firstChild.onclick=fin}else recStep(host,fin)}
+function pzAnim(g,d,b,i,done){
+  const p=d.pzi[i];
+  if(g.mode==='fly'||g.mode==='stack'){const box=document.getElementById('pzbox');if(!box){done();return}const r1=b.getBoundingClientRect(),r2=box.getBoundingClientRect();
+    const f=document.createElement('div');f.className='pzfly';f.textContent=p.it[0];f.style.left=r1.left+'px';f.style.top=r1.top+'px';f.style.fontSize=getComputedStyle(b).fontSize;document.body.appendChild(f);b.style.visibility='hidden';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${r2.left+r2.width/2-r1.left-r1.width/2}px,${r2.top-r1.top}px) scale(.45) rotate(25deg)`;f.style.opacity='.5'}));
+    setTimeout(()=>{f.remove();done()},800);return}
+  if(g.mode==='move'){d.cpos=[p.x,p.y-12];const c=document.getElementById('pzchar');if(c){c.style.left=d.cpos[0]+'%';c.style.top=d.cpos[1]+'%'}setTimeout(done,900);return}
+  b.classList.add('pop');setTimeout(done,350)}
+function renderProsody(d,shell){
+  if(!d.pz){
+    const tile=g=>`<button class="tile" data-pz="${g.id}" type="button"><span class="big">${g.icon}</span>${g.name}</button>`;
+    shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2>
+      <h3 class="pzh">✂️ קודה אמצעית</h3><p class="muted" style="text-align:center">מילים עם הברה סגורה באמצע – אומרים אותן בחלוקה: <b>פִּטְ · רִיָּה</b></p><div class="grid">${PZ.filter(g=>g.grp==='coda').map(tile).join('')}</div>
+      <h3 class="pzh">🔗 צרורות</h3><p class="muted" style="text-align:center">מילים שמתחילות בשני עיצורים צמודים: <b>כְּרוּב, בְּרוֹקוֹלִי, פְּרִי</b></p><div class="grid">${PZ.filter(g=>g.grp==='clu').map(tile).join('')}</div></div>`);
+    app.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{pzStart(d,b.dataset.pz);render()});
+    return}
+  const g=PZ.find(x=>x.id===d.pz);
+  const deco=(g.deco||[]).map((e,k)=>`<span class="pzdeco" style="left:${PZDECO[k%6][0]}%;top:${PZDECO[k%6][1]}%">${e}</span>`).join('');
+  const items=d.pzi.map((p,i)=>{const gone=(g.mode==='fly'||g.mode==='stack')&&p.done;
+    return `<button class="pzi${p.done?' done':''}${g.flutter&&!p.done?' flut':''}${g.sleep&&p.done?' sleep':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${gone?';visibility:hidden':''}" type="button"${p.done?' disabled':''}><span class="pzb">${p.it[0]}</span>${g.cover&&!p.done?`<span class="pzcov">${g.cover}</span>`:''}${g.over&&p.done?`<span class="pzov">${g.over}</span>`:''}</button>`}).join('');
+  const stack=g.mode==='stack'?`<div class="pzstack">${d.pzi.filter(p=>p.done).map(p=>`<i style="background:${p.it[2]}"></i>`).join('')}</div>`:'';
+  const box=g.box?`<div class="pzbox" id="pzbox">${stack}${g.box}</div>`:'';
+  const center=g.center?`<div class="pzcen">${g.center}</div>`:'';
+  const ch=g.mode==='move'?`<div class="pzchar" id="pzchar" style="left:${d.cpos[0]}%;top:${d.cpos[1]}%">${g.char}</div>`:'';
+  const fin=d.pzfin?`<div class="pzfin"><div class="pzfrow"><span class="pzfbig a-${g.fin.anim}">${g.fin.big}</span>${g.fin.big2?`<span class="pzfbig a-walkin" style="animation-delay:1.3s">${g.fin.big2}</span>`:''}</div><div class="pzfmsg">${g.fin.msg}</div>
+    <div class="row"><button class="btn sun" id="pzagain" type="button">🔁 עוד פעם</button><button class="btn ghost" id="pzother" type="button">משחק אחר</button></div></div>`:'';
+  shell(`<div class="card stage pzcard"><div class="pztop"><button class="ghost" id="pzback" type="button">→ לכל המשחקים</button><h2 class="pzt">${g.icon} ${g.name}</h2><span class="pzprog">${d.pzc} / ${g.n}</span></div>
+    <p class="muted pzhelp">${g.help}</p>
+    <div class="pzscene${d.pzfin?' fin':''}" style="background:${(d.pzfin&&g.fin.sky)||g.bg}">${deco}${center}${items}${box}${ch}${fin}</div></div>`);
+  document.getElementById('pzback').onclick=()=>{d.pz=null;render()};
+  if(d.pzfin){document.getElementById('pzagain').onclick=()=>{pzStart(d,g.id);render()};document.getElementById('pzother').onclick=()=>{d.pz=null;render()};
+    if(!d.pzshown){d.pzshown=true;pzRain(g.fin.rain);try{SFX.star();setTimeout(()=>SFX.star(),350);setTimeout(()=>SFX.star(),700)}catch(e){}}
+    return}
+  app.querySelectorAll('.pzi').forEach(b=>b.onclick=()=>{if(S.overlay||d.busy)return;const i=+b.dataset.i,p=d.pzi[i];if(!p||p.done)return;try{SFX.blip()}catch(e){}
+    pzSay(g,p.it,()=>{if(S.data!==d)return;d.busy=true;const el=app.querySelector(`.pzi[data-i="${i}"]`)||b;pzAnim(g,d,el,i,()=>{p.done=true;d.pzc++;d.busy=false;if(d.pzc>=g.n)d.pzfin=true;if(S.data===d)render()})})});
+}
+
 /* ---------- "say it" pop-up ---------- */
 function letters(){return (S.stage&&S.sound!==null&&!['pair','vocab'].includes(S.stage)&&S.stage!=='syl'&&SOUNDS[S.sound])?SOUNDS[S.sound].hl:''}
 function itemHtml(it,big){
@@ -3731,6 +3887,7 @@ function renderAct(){
     app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sound=si;S.stage=b.dataset.st;S.recDl=true;startAct(b.dataset.g,'mine')});
     return;
   }
+  if(S.act==='mine'&&d.game.kind==='prosody'){renderProsody(d,shell);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
