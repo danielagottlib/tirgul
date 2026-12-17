@@ -35,5 +35,8 @@ window.MY_ASSIGN={
   "yr-words",
   "r-special",
   "chr-words"
+ ],
+ "E7F3-92V2": [
+  "vowel-ae"
  ]
 };
