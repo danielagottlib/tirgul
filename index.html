@@ -2941,6 +2941,8 @@ const SYL_TASKS=[
  ['🔀','הפכים','אמרו את ההפך של כל מילה, ומשפט עם כל אחת: חם, גבוה, מהר, פתוח.'],
  ['✍️','השלמת משפט','השלימו את המשפט: "כשיורד גשם, אני…"'],
  ['✍️','השלמת משפט','השלימו את המשפט: "בסוף השבוע אני אוהב…"']];
+/* a picture her internet filter blocks is skipped (picture description) */
+function sylBad(im){im.style.display='none';const d=S.data;if(!d||d.mode!=='pic')return;d.bad=d.bad||{};d.bad[d.k]=1;const N=(window.SYL_IMG||[]).length;if(Object.keys(d.bad).length>=N)return;let k=d.k;do{k=(k+1)%N}while(d.bad[k]);d.k=k;d.said=false;render()}
 function sylMenu(d,shell){
   const M=[['cards','🔵','משפטים בצלילים','משפט כתוב עם עיגול לכל הברה'],['pic','🖼️','מתארים תמונה','מתארים במילים שלכם מה רואים בתמונה'],['lang','💬','משימות שפה','מסבירים, מונים, מגדירים, משווים ומספרים']];
   shell(`<div class="card stage dad"><h2 class="dadh">דיבור בצלילים</h2><p class="muted" style="text-align:center">בוחרים תרגול. בכל תרגול מדברים בצלילים – הברה אחר הברה, בקצב רגוע</p>
@@ -2950,7 +2952,7 @@ function sylMore(d,shell){
   const P=window.SYL_IMG,pic=d.mode==='pic';
   if(pic&&!P){shell('<div class="card stage dad"><p class="muted">טוען את התמונות...</p></div>');return}
   const N=pic?P.length:SYL_TASKS.length;if(!(d.k<N))d.k=0;const T=pic?null:SYL_TASKS[d.k];
-  const body=pic?`<div class="sylcard"><img class="sylpic" src="${P[d.k]}" alt=""><ul class="sylq">${SYL_PICQ.map(q=>`<li>${q}</li>`).join('')}</ul><p class="syltip">מתארים את התמונה במילים שלכם – בצלילים, הברה אחר הברה</p></div>`
+  const body=pic?`<div class="sylcard"><img class="sylpic" src="${P[d.k]}" alt="" onerror="sylBad(this)"><ul class="sylq">${SYL_PICQ.map(q=>`<li>${q}</li>`).join('')}</ul><p class="syltip">מתארים את התמונה במילים שלכם – בצלילים, הברה אחר הברה</p></div>`
     :`<div class="sylcard sylt"><div class="syltic">${T[0]}</div><div class="syltcat">${T[1]}</div><div class="syltq">${esc(T[2])}</div><p class="syltip">עונים במילים שלכם – בצלילים, הברה אחר הברה</p></div>`;
   shell(`<div class="card stage dad syl"><div class="dadtop"><button class="ghost" id="sylmenu" type="button">→ לתפריט</button><h2 class="dadh">${pic?'מתארים תמונה':'משימות שפה'}</h2><span class="dadprog">${d.k+1} / ${N}</span></div>
     ${body}<div id="sylrec"></div>${d.said?`<div class="row">${d.blob?'<button class="btn ghost" id="sylsave" type="button">💾 הורדת ההקלטה למחשב</button>':''}<button class="btn ghost" id="sylagain" type="button">🔁 עוד פעם</button><button class="btn sun" id="sylnext" type="button">הבא ←</button></div>`:'<div class="row"><button class="ghost" id="sylskip" type="button">דילוג ←</button></div>'}</div>`);
@@ -4106,7 +4108,7 @@ function renderAct(){
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');
     shell(`<div class="card stage dad syl"><div class="dadtop"><button class="ghost" id="sylprev" type="button" ${d.k?'':'disabled'}>→ הקודם</button><h2 class="dadh">דיבור בצלילים</h2><span class="dadprog">${d.k+1} / ${N}</span></div><div class="row" style="margin:0"><button class="ghost" id="sylmenu" type="button">☰ לתפריט התרגולים</button></div>
-      <div class="sylcard"><img class="sylpic" src="${P[c.i]}" alt=""><div class="sylline">${words}</div><p class="syltip">אמרו את המשפט בצלילים – היעזרו בעיגולים להמחשה: כל עיגול הוא צליל אחד</p></div>
+      <div class="sylcard"><img class="sylpic" src="${P[c.i]}" alt="" onerror="this.style.display='none'"><div class="sylline">${words}</div><p class="syltip">אמרו את המשפט בצלילים – היעזרו בעיגולים להמחשה: כל עיגול הוא צליל אחד</p></div>
       <div class="row"><button class="btn ghost" id="sylhear" type="button">🔊 השמעה</button></div>
       <div id="sylrec"></div>${d.said?`<div class="row">${d.blob?'<button class="btn ghost" id="sylsave" type="button">💾 הורדת ההקלטה למחשב</button>':''}<button class="btn sun" id="sylnext" type="button">${d.k+1<N?'הכרטיסייה הבאה ←':'✓ סיום'}</button></div>`:''}</div>`);
     const beat=()=>{const dots=[...app.querySelectorAll('.syld i')];let j=0;dots.forEach(x=>x.classList.remove('on','now'));
