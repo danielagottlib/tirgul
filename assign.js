@@ -36,6 +36,9 @@ window.MY_ASSIGN={
   "r-special",
   "chr-words"
  ],
+ "3Z8P-EVJR-SY": [
+  "syl-speech"
+ ],
  "E7F3-92V2": [
   "vowel-ae"
  ]
