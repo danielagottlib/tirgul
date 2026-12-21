@@ -39,6 +39,9 @@ window.MY_ASSIGN={
  "3Z8P-EVJR-SY": [
   "syl-speech"
  ],
+ "6AWK-XHNF": [
+  "choc-seq"
+ ],
  "E7F3-92V2": [
   "vowel-ae"
  ]
