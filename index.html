@@ -1252,11 +1252,11 @@ body{background:#5E8F55}
 .jsvg{display:inline-block;vertical-align:middle;overflow:visible}
 .pzpile{display:flex;flex-wrap:wrap-reverse;justify-content:center;width:1.9em;margin-bottom:-.55em;font-size:.5em;line-height:.9;position:relative;z-index:1}
 .pzpile span{display:inline-block;transform:rotate(var(--r));animation:pzin .4s ease-out}
-.pzpile.inj{position:absolute;bottom:1.25em;left:50%;transform:translateX(-50%);width:1.5em;margin:0;font-size:.36em}
+.pzpile.inj{position:absolute;bottom:2.6em;left:50%;transform:translateX(-50%);width:2.7em;margin:0;font-size:.28em;flex-wrap:wrap-reverse}
 .pzpile.whirl span{animation:bwhirl .25s linear infinite}
 .pzbox.blender{font-size:clamp(70px,12vw,120px)}
 .pzbox.shaking{animation:bshake .12s linear infinite}
-.pzblendbtn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:4;font-size:clamp(20px,3vw,28px);animation:pzhop .9s ease-in-out infinite}
+.pzblendbtn{position:absolute;left:50%;top:14%;transform:translate(-50%,-50%);z-index:4;font-size:clamp(20px,3vw,28px);animation:pzhop .9s ease-in-out infinite}
 .pzblendbtn:disabled{animation:none;opacity:.9}
 @keyframes bshake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(calc(-50% - 5px)) rotate(-3deg)}75%{transform:translateX(calc(-50% + 5px)) rotate(3deg)}}
 @keyframes bwhirl{0%{transform:rotate(0) translate(0,0)}50%{transform:rotate(180deg) translate(3px,-4px)}100%{transform:rotate(360deg) translate(0,0)}}
@@ -4194,7 +4194,7 @@ function renderAct(){
     /* real photos of a cooking activity done in the clinic (cropped to hands, no faces). The child puts them in order;
        each picture put in its place is told and recorded ("בהתחלה צריך...", "ואז צריך..."); then a film of his own story */
     const G=d.game,N=G.items.length,src=i=>'scn/'+G.items[i][0]+'.jpg',pic=i=>`<img src="${src(i)}" alt="">`,HN=G.items.map((x,i)=>i===0?'בהתחלה...':i===N-1?'בסוף...':'ואז...');
-    const srcs=()=>G.items.map((x,i)=>src(i)),film=()=>cinema(srcs(),d.blobs,G.name,()=>{d.heard=true;render()},d.texts,HN);
+    const srcs=()=>G.items.map((x,i)=>src(i)),film=()=>cinema(srcs(),d.blobs,G.name,()=>{d.heard=true;render()},G.items.map((x,i)=>d.texts[i]||x[1]),HN);
     const slots=`<div class="q4row" style="grid-template-columns:repeat(4,1fr);width:min(100%,640px)">${G.items.map((x,i)=>{const c=d.placed[i];return `<div class="seqcol"><div class="q4hint">${HN[i]}</div><div class="q4slot ${c!=null?'full':''} ${d.blobs[i]||d.texts[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]||d.texts[i]?'<span class="q4ok">🎙️</span>':''}</div></div>`}).join('')}</div>`;
     const tell=(s,edit,after)=>storyRec({pic:pic(s),hint:HN[s],cap:G.items[s][1],blob:d.blobs[s],text:d.texts[s],edit},(b,t)=>{d.blobs[s]=b;d.texts[s]=t;after()});
     if(d.phase==='done'){
