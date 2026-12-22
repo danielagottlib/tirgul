@@ -3273,7 +3273,9 @@ async function storyVideo(imgs,blobs,texts,title,hints,opt){opt=opt||{};
     if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){end('הדפדפן הזה לא יכול להכין סרטון. נסו בכרום במחשב.');return}
     const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');if(opt.show){cv.className='vidcv';ov.querySelector('#vprev').appendChild(cv)}
     const pics=await Promise.all(imgs.map(src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>{if(/\.jpg/.test(src)&&!im.dataset.f){im.dataset.f=1;im.src=src.replace(/\.jpg/,'.png')}else r(null)};im.src=src})));
-    const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
+    const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();try{ac.resume()}catch(e){}
+    /* a nearly silent tone keeps the sound track running the whole time, otherwise the recorder stops when nobody speaks */
+    {const keep=ac.createOscillator(),kg=ac.createGain();kg.gain.value=.0005;keep.frequency.value=40;keep.connect(kg).connect(dest);keep.start()}
     const bufs=await Promise.all(blobs.map(b=>b?b.arrayBuffer().then(x=>ac.decodeAudioData(x)).catch(()=>null):null));
     const segs=[{kind:'title',dur:2.5}];pics.forEach((im,i)=>segs.push({kind:'pic',i,dur:(bufs[i]?bufs[i].duration:3)+1.2}));segs.push({kind:'end',dur:2.5});
     let t=0;segs.forEach(s=>{s.t0=t;t+=s.dur});const total=t;
