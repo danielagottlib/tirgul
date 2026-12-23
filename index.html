@@ -3265,6 +3265,8 @@ function storyRec(o,done){
   if(o.edit)review();else recView();
 }
 /* builds a video of the story: every picture with the child's recording and the written words, then saves it to the computer */
+/* an internet filter can swap a photo for a blank 1x1 picture (it still counts as loaded): then use the png copy, once */
+function picPng(im){if(im.dataset.f||!/\.jpg/.test(im.src))return false;im.dataset.f=1;im.src=im.src.replace('.jpg','.png');return true}
 async function storyVideo(imgs,blobs,texts,title,hints,opt){opt=opt||{};
   const ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="card stage pop-in vidcard"><div class="sentence" style="font-size:24px">🎬 ${opt.show?'הסרטון שלי':'מכינים את הסרטון...'}</div><div id="vprev"></div><div class="meter"><i id="vbar" style="width:0%"></i></div><p class="muted" id="vmsg">${opt.show?'צופים ושומעים – והסרטון נשמר...':'זה לוקח כמו אורך הסיפור. לא סוגרים את הדף.'}</p><button class="btn ghost" id="vx" type="button">ביטול</button></div>`;
   document.body.appendChild(ov);S.overlay=true;let stop=false;ov.querySelector('#vx').onclick=()=>{stop=true};
@@ -3272,7 +3274,7 @@ async function storyVideo(imgs,blobs,texts,title,hints,opt){opt=opt||{};
   try{
     if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){end('הדפדפן הזה לא יכול להכין סרטון. נסו בכרום במחשב.');return}
     const W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');if(opt.show){cv.className='vidcv';ov.querySelector('#vprev').appendChild(cv)}
-    const pics=await Promise.all(imgs.map(src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>{if(/\.jpg/.test(src)&&!im.dataset.f){im.dataset.f=1;im.src=src.replace(/\.jpg/,'.png')}else r(null)};im.src=src})));
+    const pics=await Promise.all(imgs.map(src=>new Promise(r=>{const im=new Image();const alt=()=>{if(!picPng(im))r(null)};im.onload=()=>im.naturalWidth<20?alt():r(im);im.onerror=alt;im.src=src})));
     const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();try{ac.resume()}catch(e){}
     /* a nearly silent tone keeps the sound track running the whole time, otherwise the recorder stops when nobody speaks */
     {const keep=ac.createOscillator(),kg=ac.createGain();kg.gain.value=.0005;keep.frequency.value=40;keep.connect(kg).connect(dest);keep.start()}
@@ -4201,7 +4203,7 @@ function renderAct(){
   if(S.act==='mine'&&d.game.kind==='photoseq'){
     /* real photos of a cooking activity done in the clinic (the whole photo, not cropped). If the jpg is blocked, the png copy is used. The child puts them in order;
        each picture put in its place is told and recorded ("בהתחלה צריך...", "ואז צריך..."); then a film of his own story */
-    const G=d.game,N=G.items.length,src=i=>'scn/'+G.items[i][0]+'.jpg',pic=i=>`<img src="${src(i)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'.jpg\',\'.png\')}">`,HN=G.items.map((x,i)=>i===0?'בהתחלה...':i===N-1?'בסוף...':'ואז...');
+    const G=d.game,N=G.items.length,src=i=>'scn/'+G.items[i][0]+'.jpg',pic=i=>`<img src="${src(i)}" alt="" onload="if(this.naturalWidth<20)picPng(this)" onerror="picPng(this)">`,HN=G.items.map((x,i)=>i===0?'בהתחלה...':i===N-1?'בסוף...':'ואז...');
     const srcs=()=>G.items.map((x,i)=>src(i)),film=()=>storyVideo(srcs(),d.blobs,G.items.map((x,i)=>d.texts[i]||x[1]),G.name,HN,{show:true,tall:true});
     const slots=`<div class="q4row pseq" style="grid-template-columns:repeat(4,1fr);width:min(100%,640px)">${G.items.map((x,i)=>{const c=d.placed[i];return `<div class="seqcol"><div class="q4hint">${HN[i]}</div><div class="q4slot ${c!=null?'full':''} ${d.blobs[i]||d.texts[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]||d.texts[i]?'<span class="q4ok">🎙️</span>':''}</div></div>`}).join('')}</div>`;
     const tell=(s,edit,after)=>storyRec({pic:pic(s),hint:HN[s],cap:G.items[s][1],blob:d.blobs[s],text:d.texts[s],edit},(b,t)=>{d.blobs[s]=b;d.texts[s]=t;after()});
