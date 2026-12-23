@@ -1258,8 +1258,11 @@ body{background:#5E8F55}
 .pzpile.whirl span{animation:bwhirl .25s linear infinite}
 .pzbox.blender{font-size:clamp(70px,12vw,120px)}
 .pzbox.shaking{animation:bshake .12s linear infinite}
-.pzblendbtn{position:absolute;left:50%;top:14%;transform:translate(-50%,-50%);z-index:4;font-size:clamp(20px,3vw,28px);animation:pzhop .9s ease-in-out infinite}
-.pzblendbtn:disabled{animation:none;opacity:.9}
+.pzblendmsg{font-weight:800;color:#5a3a10;font-size:clamp(18px,2.6vw,24px)}
+.pzblendbtn{position:absolute;left:50%;bottom:-.04em;width:.9em;height:.8em;transform:translateX(-50%);z-index:5;font-size:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;pointer-events:auto;border-radius:.2em;touch-action:manipulation}
+.pzbox.ready{z-index:4}.pzbox.ready .bbtn{fill:#ffe14d;transform-box:fill-box;transform-origin:center;animation:bbtnp .8s ease-in-out infinite}.pzbox.shaking .bbtn{fill:#51cf66}
+@keyframes bbtnp{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #fff)}50%{transform:scale(1.25);filter:drop-shadow(0 0 5px #fff700)}}
+.pzblendbtn:disabled{cursor:default}
 @keyframes bshake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(calc(-50% - 5px)) rotate(-3deg)}75%{transform:translateX(calc(-50% + 5px)) rotate(3deg)}}
 @keyframes bwhirl{0%{transform:rotate(0) translate(0,0)}50%{transform:rotate(180deg) translate(3px,-4px)}100%{transform:rotate(360deg) translate(0,0)}}
 .pzi.done .pzov.big{font-size:1.05em;top:-.78em}
@@ -3396,7 +3399,7 @@ function pzWord(g,it){if(g.grp==='coda')return `<span class="pzw">${it[1].map(x=
 /* a drawn jellyfish (the 🪼 emoji is missing on some computers); dark until said, then it lights up and pulses */
 const JELLY_SVG=`<svg class="jsvg" viewBox="0 0 100 120" width="1.15em" height="1.4em" aria-hidden="true"><defs><radialGradient id="jg" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ff8fe0"/><stop offset="1" stop-color="#8a4dff"/></radialGradient></defs><path d="M10 52 Q10 8 50 8 Q90 8 90 52 Q80 46 70 52 Q60 46 50 52 Q40 46 30 52 Q20 46 10 52Z" fill="url(#jg)" stroke="#ffd6f6" stroke-width="2"/><g fill="none" stroke="#ff9be6" stroke-width="4" stroke-linecap="round"><path d="M22 54 q-6 14 2 26 q8 12 0 30"/><path d="M38 55 q6 14 -2 28 q-6 12 2 26"/><path d="M62 55 q-6 14 2 28 q6 12 -2 26"/><path d="M78 54 q6 14 -2 26 q-8 12 0 30"/></g><circle cx="36" cy="30" r="5" fill="#2b1a4a"/><circle cx="64" cy="30" r="5" fill="#2b1a4a"/><path d="M40 40 q10 8 20 0" stroke="#2b1a4a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 /* a drawn blender (glass jar on a base with a red button); the fruit piles up inside the jar */
-const BLENDER_SVG=`<svg class="bsvg" viewBox="0 0 100 150" width="1.5em" height="2.25em" aria-hidden="true"><path d="M18 8 H82 L74 100 H26 Z" fill="rgba(220,245,255,.55)" stroke="#6aa9c9" stroke-width="4"/><rect x="14" y="2" width="72" height="10" rx="4" fill="#4c7a94"/><path d="M82 22 q14 4 10 30 q-3 18 -14 22" fill="none" stroke="#6aa9c9" stroke-width="5"/><rect x="20" y="100" width="60" height="44" rx="10" fill="#e85d75"/><rect x="26" y="104" width="48" height="6" rx="3" fill="#ff9aaa"/><circle class="bbtn" cx="50" cy="126" r="9" fill="#fff" stroke="#9a2a3c" stroke-width="3"/></svg>`;
+const BLENDER_SVG=`<svg class="bsvg" viewBox="0 0 100 150" width="1.5em" height="2.25em" aria-hidden="true"><path d="M18 8 H82 L74 100 H26 Z" fill="rgba(220,245,255,.55)" stroke="#6aa9c9" stroke-width="4"/><rect x="14" y="2" width="72" height="10" rx="4" fill="#4c7a94"/><path d="M82 22 q14 4 10 30 q-3 18 -14 22" fill="none" stroke="#6aa9c9" stroke-width="5"/><rect x="20" y="100" width="60" height="44" rx="10" fill="#e85d75"/><rect x="26" y="104" width="48" height="6" rx="3" fill="#ff9aaa"/><circle class="bbtn" cx="50" cy="126" r="13" fill="#fff" stroke="#9a2a3c" stroke-width="3"/></svg>`;
 function pzEm(x){if(x==='#jelly')return JELLY_SVG;return String(x).charAt(0)!=='@'?x:`<img class="pzimg" src="scn/${x.slice(1)}.png" alt="">`}
 /* ח+ר words are written with a hyphen between ח (or כ) and ר: ר-חובות, אח-רון */
 function pzDash(x){return String(x).replace(/([חכ][\u0591-\u05C7]*)(?=ר)|(ר[\u0591-\u05C7]*)(?=[חכ])/g,'$1$2-')}
@@ -3459,7 +3462,7 @@ function pzGame(d,shell){
   const stack=g.mode==='stack'?`<div class="pzstack">${d.pzi.filter(p=>p.done).map(p=>`<i style="background:${p.it[2]}"></i>`).join('')}</div>`:'';
   /* fly games: what was said piles up in the bowl / basket, so the child sees it filling */
   const pile=g.mode==='fly'?`<div class="pzpile${g.blend?' inj':''}${d.blending?' whirl':''}">${d.pzi.filter(p=>p.done).map((p,k)=>`<span style="--r:${(k*47)%60-30}deg">${pzEm(p.it[0])}</span>`).join('')}</div>`:'';
-  const box=g.box?`<div class="pzbox${g.blend?' blender':''}${d.blending?' shaking':''}" id="pzbox">${stack}${pile}${g.box==='#blender'?BLENDER_SVG:g.box}</div>`:'';
+  const box=g.box?`<div class="pzbox${g.blend?' blender':''}${d.blending?' shaking':d.pzblend?' ready':''}" id="pzbox">${stack}${pile}${g.box==='#blender'?BLENDER_SVG:g.box}${d.pzblend?`<button class="pzblendbtn" id="pzblendbtn" type="button" aria-label="הכפתור של הבלנדר"${d.blending?' disabled':''}></button>`:''}</div>`:'';
   const center=g.center?`<div class="pzcen${g.bigcenter?' huge':''}">${g.center}</div>`:'';
   /* rival cars: one leads for a while, but the child's car always wins at the end */
   const RO=[[0,4,6,3,-2,-6,-10],[0,-3,2,5,1,-4,-8]],cx=d.pzc&&g.pos?g.pos[Math.min(d.pzc,g.pos.length)-1][0]:(g.start||[7])[0];
@@ -3468,8 +3471,8 @@ function pzGame(d,shell){
   const fin=d.pzfin?`<div class="pzfin"><div class="pzfrow"><span class="pzfbig a-${g.fin.anim}">${g.fin.big}</span>${g.fin.big2?`<span class="pzfbig a-${g.fin.anim2||'walkin'}"${g.fin.anim2?'':' style="animation-delay:1.3s"'}>${g.fin.big2}</span>`:''}</div><div class="pzfmsg">${Array.isArray(g.fin.msg)?g.fin.msg[kidG()==='g'?1:0]:g.fin.msg}</div>
     <div class="row"><button class="btn sun" id="pzagain" type="button">🔁 עוד פעם</button><button class="btn ghost" id="pzother" type="button">משחק אחר</button></div></div>`:'';
   shell(`<div class="card stage pzcard"><div class="pztop"><button class="ghost" id="pzback" type="button">→ לכל המשחקים</button><h2 class="pzt">${pzEm(g.icon)} ${g.name}</h2><span class="pzprog">${d.pzc} / ${g.n}</span></div>
-    <p class="muted pzhelp">${g.help}</p>
-    <div class="pzscene${d.pzfin?' fin':''}" style="background:${(d.pzfin&&g.fin.sky)||g.bg}">${deco}${center}${items}${box}${riv}${ch}${d.pzblend?`<button class="btn sun pzblendbtn" id="pzblendbtn" type="button"${d.blending?' disabled':''}>${d.blending?'🌀 בְּזְזְזְ...':'🔘 לוחצים על הכפתור של הבלנדר!'}</button>`:''}${fin}</div></div>`);
+    ${d.pzblend?`<p class="pzhelp pzblendmsg">${d.blending?'🌀 בְּזְזְזְ...':'לוחצים על הכפתור הצהוב שעל הבלנדר 👇'}</p>`:`<p class="muted pzhelp">${g.help}</p>`}
+    <div class="pzscene${d.pzfin?' fin':''}" style="background:${(d.pzfin&&g.fin.sky)||g.bg}">${deco}${center}${items}${box}${riv}${ch}${fin}</div></div>`);
   document.getElementById('pzback').onclick=()=>{d.pz=null;render()};
   if(d.pzfin){document.getElementById('pzagain').onclick=()=>{pzStart(d,g.id);render()};document.getElementById('pzother').onclick=()=>{d.pz=null;render()};
     if(!d.pzshown){d.pzshown=true;pzRain(g.fin.rain);setTimeout(()=>pzRain(g.fin.rain),1800);if(g.fin.sound==='cheer')pzCheer();else{pzTune();setTimeout(pzTune,1900)}try{SFX.star();setTimeout(()=>SFX.star(),350);setTimeout(()=>SFX.star(),700)}catch(e){}}
