@@ -65,5 +65,8 @@ window.MY_ASSIGN={
   "zohar",
   "choc-seq",
   "chr-words"
+ ],
+ "WZJJ-QSLA": [
+  "ts-s"
  ]
 };
