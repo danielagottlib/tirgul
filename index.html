@@ -1268,6 +1268,21 @@ body{background:#5E8F55}
 .pzi.glow.done::before{content:'';position:absolute;left:50%;top:50%;width:2.4em;height:2.4em;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,150,230,.55),rgba(120,220,255,.25) 45%,transparent 70%);animation:jhalo 1.4s ease-in-out infinite;z-index:-1;pointer-events:none}
 @keyframes jglow{0%,100%{filter:drop-shadow(0 0 8px #ff8fe0) drop-shadow(0 0 18px #7cf3ff) brightness(1.1)}50%{filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 36px #ff6ad5) brightness(1.5)}}
 @keyframes jhalo{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.85)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+/* צ or ס game */
+.tsS{color:#e8590c;font-weight:900}.tsT{color:#1c7ed6;font-weight:900}
+.pzi.gray .pzb{filter:grayscale(1) opacity(.55)}
+.rhcard.ts{border-color:#4DABF7;background:linear-gradient(160deg,#fff,#E3F2FF)}
+.tskeys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:28px;margin:4px 0 10px}.tskeys img{width:32px!important;height:32px!important;margin:0!important}.tsload img{width:34px!important;height:34px!important;margin:0!important;object-fit:contain}.tskeys span{filter:grayscale(1);opacity:.25;transition:.4s}.tskeys .on{filter:none;opacity:1;transform:scale(1.15)}
+.tstwo{display:grid;grid-template-columns:repeat(2,minmax(0,240px));gap:22px;justify-content:center;margin:16px 0}.rhcard.tscard{border-color:#FFD43B;background:#fff}.tscard .rhpic{font-size:clamp(70px,11vw,110px)}.rhcard.tscard.ok{opacity:1;filter:none;border-color:#14A381;transform:scale(1.06)}
+.tsend{display:flex;flex-direction:column;align-items:center;gap:16px;margin:18px 0}.tschest{background:none;border:0;cursor:pointer;font-size:clamp(110px,20vw,170px);line-height:1.1;animation:pzwob .6s ease-in-out infinite}.tschest.open{font-size:clamp(70px,12vw,110px);animation:pzgrow .8s ease-out;cursor:default}
+.tsnow{display:flex;flex-direction:column;align-items:center;gap:6px}.tsnow .pzbig{font-size:clamp(80px,13vw,120px);line-height:1.15}
+.tsrail{overflow:hidden;border-bottom:8px dashed #a07a4a;padding:10px 0 4px;margin-top:10px}
+.tstrain{display:flex;align-items:flex-end;justify-content:center;gap:10px}.tsloco{font-size:clamp(64px,11vw,110px);line-height:1}
+.tscar{flex:0 1 230px;min-width:0;border:4px solid;border-radius:18px 18px 10px 10px;background:#fff;cursor:pointer;padding:6px 8px 2px;display:flex;flex-direction:column;align-items:center;font-family:inherit}
+.tscar.s{border-color:#FFA94D;background:#FFF0E0}.tscar.ts{border-color:#4DABF7;background:#E3F2FF}.tscar b{font-size:clamp(38px,6vw,60px);line-height:1}.tscar.s b{color:#e8590c}.tscar.ts b{color:#1c7ed6}
+.tsload{min-height:34px;font-size:26px;line-height:34px}.tsload i{font-style:normal;display:inline-block;animation:pzgrow .5s ease-out}.tswh{font-size:16px}.tscar.no{animation:jno .35s}
+.tstrain.go{animation:tsgo 3.6s ease-in-out infinite alternate}@keyframes tsgo{from{transform:translateX(-22%)}to{transform:translateX(22%)}}
+.tsdance{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:44px}.tsdance span{animation:pzhop .9s ease-in-out infinite}
 .pzi.dance .pzb{animation:pzwob .5s ease-in-out infinite}
 .pzi.nextp .pzb{animation:pzhop .9s ease-in-out infinite}
 .pzi.popin .pzb{animation:pzgrow .6s cubic-bezier(.3,1.6,.5,1)}
@@ -1821,7 +1836,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=13"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=14"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -3410,7 +3425,7 @@ function pzRain(list){for(let k=0;k<20;k++){const s=document.createElement('span
 function pzSay(g,it,done){
   const ov=document.createElement('div');ov.className='overlay';
   ov.innerHTML=`<div class="card stage pop-in pzsay"><div class="pzbig">${pzEm(it[0])}</div><div class="pzline">${pzSent(g,it,true)}</div>
-    ${g.grp==='coda'||g.grp==='clu'?'':'<div class="row"><button class="btn ghost" id="pzhear" type="button">🔊 דוגמה</button></div>'}<p class="muted">${g.grp==='coda'?'אומרים בקול – בחלוקה לשני חלקים 🗣️':'אומרים בקול 🗣️'}</p><div id="pzrec"></div></div>`;
+    ${g.nohear||g.grp==='coda'||g.grp==='clu'?'':'<div class="row"><button class="btn ghost" id="pzhear" type="button">🔊 דוגמה</button></div>'}<p class="muted">${g.grp==='coda'?'אומרים בקול – בחלוקה לשני חלקים 🗣️':'אומרים בקול 🗣️'}</p><div id="pzrec"></div></div>`;
   document.body.appendChild(ov);S.overlay=true;
   const fin=()=>{ov.remove();S.overlay=false;addStar();done()};
   const hb=ov.querySelector('#pzhear');if(hb)hb.onclick=()=>{const s=pzStartTxt(g);saySeq(g.grp==='coda'?[s.p,...it[1],g.t].filter(Boolean):[pzSent(g,it,false)])};
@@ -3440,7 +3455,7 @@ function pzGame(d,shell){
   const next=d.pzi.findIndex(p=>!p.done);
   const items=d.pzi.map((p,i)=>{const gone=(g.mode==='fly'||g.mode==='stack')&&p.done,lock=(g.seq&&i!==next)||(g.mode==='mole'&&i!==d.mole&&!p.done);
     const em=g.mode==='mole'?(p.done?'⭐':i===d.mole?'<span class="pzhole">🕳️</span><span class="pzup">'+p.it[0]+'</span>':'🕳️'):(g.mode==='reveal'&&!p.done?g.hide:pzEm(p.it[0]));
-    return `<button class="pzi${p.done?' done':''}${g.flutter&&!p.done&&!g.lamp?' flut':''}${g.flutter&&g.lamp&&p.done?' flut':''}${g.sleep&&p.done?' sleep':''}${g.lamp&&!p.done?' off':''}${g.paint&&p.done?' paint':''}${g.glow&&(p.done||!g.lamp)?' glow':''}${g.dance&&p.done?' dance':''}${g.seq&&i===next?' nextp':''}${g.mode==='reveal'&&p.done?' popin':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${gone?';visibility:hidden':''}" type="button"${p.done||lock?' disabled':''}><span class="pzb">${em}</span>${g.cover&&!p.done?`<span class="pzcov">${g.cover}</span>`:''}${g.over&&p.done?`<span class="pzov${g.bigover?' big':''}">${g.over}</span>`:''}</button>`}).join('');
+    return `<button class="pzi${p.done?' done':''}${g.flutter&&!p.done&&!g.lamp?' flut':''}${g.flutter&&g.lamp&&p.done?' flut':''}${g.sleep&&p.done?' sleep':''}${g.lamp&&!p.done?' off':''}${g.gray&&!p.done?' gray':''}${g.paint&&p.done?' paint':''}${g.glow&&(p.done||!g.lamp)?' glow':''}${g.dance&&p.done?' dance':''}${g.seq&&i===next?' nextp':''}${g.mode==='reveal'&&p.done?' popin':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%${gone?';visibility:hidden':''}" type="button"${p.done||lock?' disabled':''}><span class="pzb">${em}</span>${g.cover&&!p.done?`<span class="pzcov">${g.cover}</span>`:''}${g.over&&p.done?`<span class="pzov${g.bigover?' big':''}">${g.over}</span>`:''}</button>`}).join('');
   const stack=g.mode==='stack'?`<div class="pzstack">${d.pzi.filter(p=>p.done).map(p=>`<i style="background:${p.it[2]}"></i>`).join('')}</div>`:'';
   /* fly games: what was said piles up in the bowl / basket, so the child sees it filling */
   const pile=g.mode==='fly'?`<div class="pzpile${g.blend?' inj':''}${d.blending?' whirl':''}">${d.pzi.filter(p=>p.done).map((p,k)=>`<span style="--r:${(k*47)%60-30}deg">${pzEm(p.it[0])}</span>`).join('')}</div>`:'';
@@ -3553,7 +3568,7 @@ PZ.push(
   fin:{big:'🌕',big2:'👽',anim:'grow',rain:['⭐','👽','🚀'],msg:'הגעת לירח – וחייזר אומר לך שלום!'}}
 );
 /* the sounds being practised are coloured in the sentence */
-function pzHl(g,html){if(g.hl==='r')return html.replace(/ר[֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);if(g.hl==='chr')return html.replace(/[חר][֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);return html}
+function pzHl(g,html){if(g.hl==='tss')return html.replace(/([צץ])[\u0591-\u05C7]*|(ס|ש(?=[\u0591-\u05C7]*\u05C2))[\u0591-\u05C7]*/g,(m,a)=>`<span class="${a?'tsT':'tsS'}">${m}</span>`);if(g.hl==='r')return html.replace(/ר[֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);if(g.hl==='chr')return html.replace(/[חר][֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);return html}
 /* the mole moves to another hole every few seconds */
 function pzMole(d,tok){if(S.data!==d||d.pz!=='mole'||d.pzfin||d.moleTok!==tok)return;
   if(!S.overlay&&!d.busy){const open=d.pzi.map((p,i)=>i).filter(i=>!d.pzi[i].done&&i!==d.mole);if(open.length){d.mole=open[Math.floor(Math.random()*open.length)];render()}}
@@ -3563,6 +3578,100 @@ function pzMenu(d,shell,secs){
   shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2>${secs.map(s=>`<h3 class="pzh">${s[0]}</h3>${s[1]?`<p class="muted" style="text-align:center">${s[1]}</p>`:''}<div class="grid">${pzTiles(s[2])}</div>`).join('')}</div>`);
   pzBind(d)}
 function pzBind(d){app.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{pzStart(d,b.dataset.pz);render()})}
+
+/* ---------- "צ או ס?" (personal game kind 'tss'): telling צ from ס, minimal pairs, and sentences with both sounds.
+   pairs: [ס word, picture, text for the voice, צ word, picture, text for the voice]; only the ס / צ sound is different.
+   a ש with a left dot (שָׂם) sounds like ס, so it is coloured like ס and the voice gets the same word written with ס */
+const TSS_PAIRS=[['שָׂם','📥','סָם','צָם','🍽️','צָם'],['סָב','👴','סָב','צָב','🐢','צָב'],['שַׂר','🤵','סַר','צַר','↔️','צַר'],['סַיָּד','🪣','סַיָּד','צַיָּד','🏹','צַיָּד'],
+ ['סָלַל','🛣️','סָלַל','צָלַל','🤿','צָלַל'],['חָסָה','🥬','חָסָה','חָצָה','🚸','חָצָה'],['סִיּוּר','🗺️','סִיּוּר','צִיּוּר','🖼️','צִיּוּר'],['כּוֹס','🥛','כּוֹס','קוֹץ','🌵','קוֹץ'],
+ ['נֵס','🪔','נֵס','נֵץ','🦅','נֵץ'],['בּוֹס','😎','בּוֹס','בּוֹץ','👢','בּוֹץ'],['מַסָּע','🧳','מַסָּע','מַצָּע','🛏️','מַצָּע'],['שָׂבַע','😋','סָבַע','צָבַע','🎨','צָבַע']];
+/* words for the sorting train: [word, picture, 's' or 'ts'] */
+const TSS_WORDS=[['סוּס','🐴','s'],['סֵפֶר','📖','s'],['סִירָה','⛵','s'],['סֻלָּם','🪜','s'],['כִּסֵּא','🪑','s'],['סֻכָּרִיָּה','🍬','s'],['מָטוֹס','✈️','s'],
+ ['צִפּוֹר','🐦','ts'],['בֵּיצָה','🥚','ts'],['עֵץ','🌳','ts'],['צָעִיף','🧣','ts'],['חֻלְצָה','👕','ts'],['מִיץ','🧃','ts'],['חֲצוֹצְרָה','🎺','ts']];
+PZ.push(
+ {grp:'tss',id:'juice',icon:'🍊',name:'סוחטים מיץ',bg:'linear-gradient(#fff6d8,#ffd08a)',deco:['🧊','🍹','🧊','🍹'],hl:'tss',hlAll:true,nohear:true,
+  help:'נוגעים בפרי, אומרים את המשפט – והוא נכנס לבלנדר',
+  s:['אֲנִי סוֹחֵט מִיץ','אֲנִי סוֹחֶטֶת מִיץ'],w:[['🍊','תַּפּוּזִים'],['🍋','לִימוֹן'],['🍎','תַּפּוּחִים'],['🍇','עֲנָבִים'],['🍉','אֲבַטִּיחַ'],['🍍','אֲנָנָס']],n:6,mode:'fly',box:'#blender',blend:true,
+  fin:{big:'🧃',big2:'🤪',anim:'spin',anim2:'bounce',rain:['🍊','🍋','🧃','💦'],msg:'אוֹפְּס! המיץ השפריץ על כולם! 😂',sky:'linear-gradient(#ffe9a8,#ffb36b)'}},
+ {grp:'tss',id:'horse',icon:'🐎',name:'הסוס קופץ',bg:'linear-gradient(#cdeeff 0 45%,#9fd17a 45%)',deco:['☁️','☀️','🌳','🌳'],hl:'tss',hlAll:true,nohear:true,seq:true,
+  help:'נוגעים בגדר הבאה, אומרים את המשפט – והסוס קופץ מעליה',
+  s:'הַסּוּס קוֹפֵץ',w:[['🚧','מֵעַל הַגָּדֵר!']],n:6,mode:'move',char:'🐎',over:'✅',pos:[[84,70],[69,60],[54,70],[39,60],[24,70],[9,60]],start:[95,58],
+  fin:{big:'🐴',big2:'🏆',anim:'bounce',anim2:'grow',sound:'cheer',rain:['👏','🏆','🥕','🎉'],msg:'הסוס קפץ מעל כל הגדרות – וזכה בגביע!'}},
+ {grp:'tss',id:'grandpa',icon:'👴',name:'סבא מוצא',bg:'linear-gradient(#fdf0dc,#e6c79c)',deco:['🛋️','🪟','🪴','🕰️'],hl:'tss',hlAll:true,nohear:true,
+  help:'סבא איבד דברים בבית! פותחים קופסה, אומרים את המשפט – ורואים מה הוא מצא',
+  s:'סַבָּא מוֹצֵא',w:[['🔑','מַפְתֵּחַ'],['🧦','גַּרְבַּיִם'],['🎩','כּוֹבַע'],['📱','טֵלֵפוֹן'],['☂️','מִטְרִיָּה'],['🧣','צָעִיף']],n:6,mode:'reveal',hide:'📦',over:'✨',center:'👴',
+  pos:[[14,24],[34,13],[66,13],[86,24],[17,74],[83,74]],
+  fin:{big:'👓',big2:'👴',anim:'bounce',anim2:'grow',rain:['👓','😂','👓'],msg:'ואיפה המשקפיים? כל הזמן הן היו על הראש של סבא! 😂'}},
+ {grp:'tss',id:'eggs',icon:'🥚',name:'ביצים בסל',bg:'linear-gradient(#fffbe0,#cfe8a0)',deco:['🐔','🌾','🐓','🌾'],hl:'tss',hlAll:true,nohear:true,
+  help:'נוגעים בביצה, אומרים את המשפט – והיא עפה לסל',
+  s:['אֲנִי שָׂם','אֲנִי שָׂמָה'],t:'בַּסַּל',w:[['🥚','בֵּיצָה']],n:6,mode:'fly',box:'🧺',
+  fin:{big:'🐣',big2:'🐥',anim:'grow',anim2:'bounce',rain:['🐣','🐥','💛'],msg:'קְרַק! הביצים נבקעו – ויצאו אפרוחים!'}},
+ {grp:'tss',id:'turtle',icon:'🐢',name:'הצב סוחב',bg:'linear-gradient(#e4f7ff,#b7dfa0)',deco:['🌿','🌼','🌿','🌼'],hl:'tss',hlAll:true,nohear:true,
+  help:'הצב עובר דירה! נוגעים בחפץ, אומרים את המשפט – והצב סוחב אותו על הגב',
+  s:'הַצָּב סוֹחֵב',w:[['🪑','כִּסֵּא'],['🪴','עָצִיץ'],['🥚','בֵּיצָה'],['📖','סֵפֶר'],['🍲','סִיר'],['🎺','חֲצוֹצְרָה']],n:6,mode:'fly',box:'🐢',
+  fin:{big:'🏡',big2:'🐢',anim:'grow',anim2:'walkin',rain:['🎺','🎉','💚'],msg:'הצב הגיע לבית החדש – ועושה מסיבה!'}},
+ {grp:'tss',id:'paint',icon:'🎨',name:'צובעים',bg:'linear-gradient(#ffffff,#eceff3)',deco:['🖍️','🖌️','🖍️','🖌️'],hl:'tss',hlAll:true,nohear:true,gray:true,
+  help:'הכול אפור! נוגעים בתמונה, אומרים את המשפט – והיא מקבלת צבע',
+  s:['אֲנִי צוֹבֵעַ','אֲנִי צוֹבַעַת'],w:[['🐴','סוּס'],['⛵','סִירָה'],['📖','סֵפֶר'],['🍬','סֻכָּרִיָּה'],['🧺','סַל'],['🪜','סֻלָּם']],n:6,mode:'swap',over:'🖌️',
+  fin:{big:'🌈',big2:'🎨',anim:'grow',anim2:'bounce',rain:['🔴','🟡','🔵','🟢','🟣'],msg:'איזה יופי! העולם שלך מלא צבעים!',sky:'linear-gradient(#ffd6e7,#fff3b0 50%,#c9f0ff)'}}
+);
+const TSS_SAY={grp:'tss',hl:'tss',hlAll:true,nohear:true,s:''};
+function tssStart(d,m){d.tm=m;d.tk=0;d.tbusy=false;d.tparty=false;d.topen=false;S.gkey='mine|tss-'+m;
+  if(m==='hear')d.tq=shuffle(TSS_PAIRS.slice()).slice(0,8).map((p,i)=>({p,side:null,flip:Math.random()<.5}));
+  if(m==='hear'){const sd=shuffle(d.tq.map((x,i)=>i%2?'s':'ts'));d.tq.forEach((q,i)=>{q.side=sd[i]})}
+  if(m==='sort'){const pick=k=>shuffle(TSS_WORDS.filter(w=>w[2]===k)).slice(0,5);d.tq=shuffle([...pick('s'),...pick('ts')]);d.tin={s:[],ts:[]}}
+  if(m==='match'){const a=shuffle(TSS_PAIRS.slice());d.tq=[a.slice(0,4),a.slice(4,8),a.slice(8,12)];d.tdone=[];tssRound(d)}}
+function tssRound(d){const r=d.tq[d.tk];d.tfound=[];d.tsel=null;if(r){d.tl=shuffle(r.slice());d.tr=shuffle(r.slice())}}
+function renderTss(d,shell){
+  if(d.pz){pzGame(d,shell);return}
+  loadScriptOnce('tts-tss.js?v=1',()=>{});
+  const T=[['hear','🗝️','איזו מילה שמעתי?','שומעים מילה ובוחרים תמונה'],['sort','🚂','הרכבת של צ ו־ס','ממיינים לקרון הנכון'],['match','👯','זוגות דומים','סָב – צָב: מוצאים ואומרים']];
+  if(!d.tm){
+    shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><h3 class="pzh">👂 שומעים את ההבדל</h3><p class="muted" style="text-align:center">זוגות מילים שרק הצליל שונה בהן: ${pzHl({hl:'tss'},'<b>סָב – צָב</b>, <b>שָׂם – צָם</b>, <b>כּוֹס – קוֹץ</b>')}</p>
+      <div class="grid">${T.map(t=>`<button class="tile" data-tm="${t[0]}" type="button"><span class="big">${t[1]}</span>${t[2]}<span class="sub">${t[3]}</span></button>`).join('')}</div>
+      <h3 class="pzh">💬 צ ו־ס ביחד במשפט</h3><p class="muted" style="text-align:center">${pzHl({hl:'tss'},'<b>הַסּוּס קוֹפֵץ</b> · <b>הַצָּב סוֹחֵב</b> · <b>סַבָּא מוֹצֵא</b>')}</p><div class="grid">${pzTiles('tss')}</div></div>`);
+    pzBind(d);app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{tssStart(d,b.dataset.tm);render()});return}
+  const me=T.find(t=>t[0]===d.tm),N=d.tq.length,fin=d.tk>=N;
+  const frame=(help,html,prog)=>{shell(`<div class="card stage pzcard"><div class="pztop"><button class="ghost" id="tsback" type="button">→ לכל המשחקים</button><h2 class="pzt">${me[1]} ${me[2]}</h2><span class="pzprog">${prog}</span></div><p class="muted pzhelp">${help}</p>${html}</div>`);
+    document.getElementById('tsback').onclick=()=>{d.tm=null;render()}};
+  const party=rain=>{if(d.tparty)return;d.tparty=true;pzRain(rain);TIMERS.push(setTimeout(()=>pzRain(rain),1800));pzTune();TIMERS.push(setTimeout(pzTune,1900));try{SFX.star()}catch(e){}};
+  const again=`<div class="row"><button class="btn sun" id="tsagain" type="button">🔁 עוד פעם</button><button class="btn ghost" id="tsother" type="button">משחק אחר</button></div>`;
+  const bindAgain=()=>{const a=document.getElementById('tsagain');if(a){a.onclick=()=>{tssStart(d,d.tm);render()};document.getElementById('tsother').onclick=()=>{d.tm=null;render()}}};
+  const no=el=>{SFX.bad();el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
+  const ok=()=>S.data===d&&d.tm===me[0];
+  if(d.tm==='hear'){
+    /* listen and choose: every right answer (and saying both words) wins a key; the keys open the treasure chest */
+    const keys=`<div class="tskeys">${d.tq.map((q,i)=>`<span class="${i<d.tk?'on':''}">🗝️</span>`).join('')}</div>`;
+    if(fin){frame(d.topen?'האוצר שלך!':'אספת את כל המפתחות! נוגעים בתיבה כדי לפתוח אותה',`${keys}<div class="tsend"><button class="tschest ${d.topen?'open':''}" id="tschest" type="button" aria-label="פותחים את התיבה">${d.topen?'💎👑💎':'🎁'}</button>${d.topen?`<div class="pzfmsg">מצאת את האוצר – אילו אוזניים חדות!</div>${again}`:''}</div>`,`${N} / ${N}`);
+      if(d.topen){party(['💎','👑','🪙','✨']);bindAgain()}else document.getElementById('tschest').onclick=()=>{d.topen=true;render()};return}
+    const q=d.tq[d.tk],p=q.p,card=s=>{const w=s==='s'?[p[0],p[1]]:[p[3],p[4]];return `<button class="rhcard tscard" data-s="${s}" type="button"><span class="rhpic">${w[1]}</span><span class="rhword">${pzHl({hl:'tss'},w[0])}</span></button>`},play=()=>saySeq([q.side==='s'?p[2]:p[5]]);
+    frame(SFX.muted?'🔇 הצלילים כבויים – לוחצים למעלה על הרמקול כדי להדליק':'מקשיבים למילה – ונוגעים בתמונה המתאימה',`${keys}<div class="row"><button class="btn sun" id="tshear" type="button">🔊 שומעים שוב</button></div><div class="tstwo">${(q.flip?['s','ts']:['ts','s']).map(card).join('')}</div>`,`${d.tk+1} / ${N}`);
+    document.getElementById('tshear').onclick=play;if(d.tplayed!==q){d.tplayed=q;TIMERS.push(setTimeout(()=>{if(ok()&&d.tq[d.tk]===q)play()},500))}
+    app.querySelectorAll('.tscard').forEach(b=>b.onclick=()=>{if(S.overlay||d.tbusy)return;
+      if(b.dataset.s!==q.side){no(b);TIMERS.push(setTimeout(()=>{if(ok()&&!d.tbusy)play()},700));return}
+      d.tbusy=true;SFX.good();b.classList.add('ok');TIMERS.push(setTimeout(()=>{if(!ok()){return}pzSay(TSS_SAY,[p[1]+' '+p[4],p[0]+' – '+p[3]],()=>{d.tbusy=false;if(!ok())return;d.tk++;render()})},700))});
+    return}
+  if(d.tm==='sort'){
+    /* the picture is shown without its letters (they would give the answer away); after the right carriage the child says the word */
+    const car=(k,l)=>`<button class="tscar ${k}" data-k="${k}" type="button"><span class="tsload">${d.tin[k].map(w=>`<i>${w[1]}</i>`).join('')}</span><b>${l}</b><span class="tswh">⚫ ⚫</span></button>`;
+    const w=d.tq[d.tk],train=`<div class="tstrain ${fin?'go':''}"><span class="tsloco">🚂</span>${car('ts','צ')}${car('s','ס')}</div>`;
+    frame(fin?'כל המילים עלו לרכבת!':'מקשיבים למילה: שומעים בה צ או ס? נוגעים בקרון הנכון',`${fin?'':`<div class="tsnow"><span class="pzbig" id="tspic">${w[1]}</span><button class="btn sun" id="tshear" type="button">🔊 שומעים</button></div>`}<div class="tsrail">${train}</div>${fin?`<div class="tsend"><div class="pzfmsg">צוּ־צוּ! הרכבת יוצאת לדרך! 🎉</div>${again}</div>`:''}`,`${Math.min(d.tk+1,N)} / ${N}`);
+    if(fin){party(['🚂','💨','🎉','⭐']);bindAgain();return}
+    const play=()=>saySeq([w[0]]);document.getElementById('tshear').onclick=play;if(d.tplayed!==w){d.tplayed=w;TIMERS.push(setTimeout(()=>{if(ok()&&d.tq[d.tk]===w)play()},500))}
+    app.querySelectorAll('.tscar').forEach(b=>b.onclick=()=>{if(S.overlay||d.tbusy)return;if(b.dataset.k!==w[2]){no(b);TIMERS.push(setTimeout(()=>{if(ok()&&!d.tbusy)play()},700));return}
+      d.tbusy=true;SFX.good();TIMERS.push(setTimeout(()=>{if(!ok())return;pzSay(TSS_SAY,[w[1],w[0]],()=>{d.tbusy=false;if(!ok())return;d.tin[w[2]].push(w);d.tk++;render()})},400))});
+    return}
+  /* match: ס words on one side and צ words on the other; the two that differ only in the sound go together */
+  const chips=d.tdone.map(p=>`<span class="rhchip">${pzHl({hl:'tss'},p[0]+' – '+p[3])}</span>`).join('');
+  if(fin){frame('מצאת את כל הזוגות!',`<div class="tsend"><div class="tsdance">${d.tdone.map((p,i)=>`<span style="animation-delay:${i*.12}s">${p[1]}${p[4]}</span>`).join('')}</div><div class="pzfmsg">כל הזוגות רוקדים ביחד! 💃🕺</div>${again}</div>`,`${N} / ${N}`);party(['💃','🕺','🎵','🎉']);bindAgain();return}
+  const R=d.tq[d.tk],card=(p,s)=>{const f=d.tfound.includes(p);return `<button class="rhcard ${s} ${f?'ok':''} ${d.tsel&&d.tsel[0]===p&&d.tsel[1]===s?'sel':''}" data-i="${R.indexOf(p)}" data-s="${s}" type="button" ${f?'disabled':''}><span class="rhpic">${s==='s'?p[1]:p[4]}</span><span class="rhword">${pzHl({hl:'tss'},s==='s'?p[0]:p[3])}</span></button>`};
+  frame('נוגעים במילה עם ס ובמילה עם צ שנשמעות כמעט אותו דבר',`<div class="shmin"><div class="rhboard"><div class="rhcol">${d.tl.map(p=>card(p,'s')).join('')}</div><div class="rhmid">👯</div><div class="rhcol">${d.tr.map(p=>card(p,'ts')).join('')}</div></div>${chips?`<div class="rhfound">${chips}</div>`:''}</div>`,`${d.tk+1} / ${N}`);
+  app.querySelectorAll('.rhcard:not(.ok)').forEach(b=>b.onclick=()=>{if(S.overlay||d.tbusy)return;const p=R[+b.dataset.i],s=b.dataset.s;saySeq([s==='s'?p[2]:p[5]]);
+    if(!d.tsel||d.tsel[1]===s){d.tsel=[p,s];SFX.blip();render();return}
+    if(d.tsel[0]!==p){d.tsel=null;no(b);TIMERS.push(setTimeout(()=>{if(ok())render()},450));return}
+    d.tsel=null;d.tbusy=true;d.tfound.push(p);d.tdone.push(p);SFX.good();render();
+    TIMERS.push(setTimeout(()=>{if(!ok())return;pzSay(TSS_SAY,[p[1]+' '+p[4],p[0]+' – '+p[3]],()=>{d.tbusy=false;if(!ok())return;if(d.tfound.length>=R.length){d.tk++;tssRound(d)}render()})},900))});
+}
 
 /* ---------- "say it" pop-up ---------- */
 function letters(){return (S.stage&&S.sound!==null&&!['pair','vocab'].includes(S.stage)&&S.stage!=='syl'&&SOUNDS[S.sound])?SOUNDS[S.sound].hl:''}
@@ -4127,6 +4236,7 @@ function renderAct(){
     app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sound=si;S.stage=b.dataset.st;S.recDl=true;startAct(b.dataset.g,'mine')});
     return;
   }
+  if(S.act==='mine'&&d.game.kind==='tss'){renderTss(d,shell);return}
   if(S.act==='mine'&&d.game.kind==='prosody'){renderProsody(d,shell);return}
   /* ר games on the same themed-game engine: ר at the end, ר at the start, זוהרות ומהירות */
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
