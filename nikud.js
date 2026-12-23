@@ -1,6 +1,7 @@
 /* "קוראים עם ניקוד": reading games (personal game kind 'nikud'): צירה / סגול (E) against קמץ / פתח (A).
-   In the reading games the word is NOT said before the child answers (that would give it away); the voice says it afterwards.
-   voices: tts-nik1.js, tts-nik2.js (Google Hebrew voice, keyed by ttsHash) */
+   d.nmode: 't' (the default) = only צירה, 'c' = the two sounds against each other.
+   ONLY one letter with its vowel sign (מָ / מֶ): no words and no strings of syllables (Daniela's request).
+   voices: tts-nik1.js (Google Hebrew voice, keyed by ttsHash) */
 (function(){
 /* syllables: [letter with its dots]; the voice gets the syllable with ה at the end (מָה / מֶה) so it is read as a syllable */
 const LET=['בּ','גּ','דּ','ל','מ','נ','ס','פּ','ק','ר','שׁ','ט','ז'];
@@ -8,20 +9,7 @@ const M={kamatz:'\u05B8',patah:'\u05B7',tsere:'\u05B5',segol:'\u05B6'},AV=['kama
 const rnd=a=>a[Math.floor(Math.random()*a.length)],other=v=>v==='a'?'e':'a';
 const put=(l,m)=>l[0]+M[m]+l.slice(1);
 const syl=(l,v,m)=>{m=m||rnd(v==='a'?AV:EV);return {l,v,m,t:put(l,m),say:put(l,v==='a'?'kamatz':'segol')+'ה'}};
-/* only the vowel is different: [E word, picture, clue, A word, picture, clue] */
-const PAIRS=[['סֵפֶר','📖','קוראים בו','סָפַר','🔢','אחת, שתיים, שלוש…'],['גֶּזֶר','🥕','ירק כתום','גָּזַר','✂️','השתמש במספריים'],['רֶכֶב','🚗','נוסעים בו בכביש','רָכַב','🏇','על סוס'],
- ['עָלֶה','🍃','צומח על העץ','עָלָה','🪜','טיפס למעלה'],['לֶחֶם','🍞','אוכלים אותו','לָחַם','⚔️','היה במלחמה'],['שֵׁם','🏷️','יש לכל ילד','שָׁם','👉','לא כאן'],
- ['שֶׁמֶשׁ','☀️','זורחת בשמיים','שַׁמָּשׁ','🕎','הנר שמדליק את כולם'],['עֵז','🐐','חיה עם קרניים','עַז','💪','חזק מאוד'],['עֶצֶם','🦴','הכלב אוהב אותה','עָצַם','😌','סגר עיניים'],
- ['מֶלַח','🧂','שמים קצת באוכל','מַלָּח','⚓','עובד באונייה'],['זָקֵן','👴','איש מבוגר מאוד','זָקָן','🧔','שיער על הפנים'],['יָשֵׁן','😴','לא ער','יָשָׁן','🏚️','לא חדש']];
-/* the vowel under the first letter ran away: [word, picture] */
-const RUN=[['כֶּלֶב','🐶'],['דֶּלֶת','🚪'],['לֵב','❤️'],['נֵר','🕯️'],['עֵץ','🌳'],['קֶשֶׁת','🌈'],['חֵץ','🏹'],['מֶלֶךְ','🤴'],['רֶגֶל','🦵'],['שֵׁן','🦷'],
- ['דָּג','🐟'],['גָּמָל','🐫'],['סַל','🧺'],['יָד','✋'],['פָּרָה','🐄'],['כַּף','🥄'],['צָב','🐢'],['תַּפּוּחַ','🍎'],['בָּנָנָה','🍌'],['אַף','👃']];
-/* he / she: [he reads, she reads, thing, picture] */
-const WHO=[['שׁוֹתֶה','שׁוֹתָה','מִיץ','🧃'],['קוֹנֶה','קוֹנָה','גְּלִידָה','🍦'],['רוֹאֶה','רוֹאָה','צִפּוֹר','🐦'],['בּוֹנֶה','בּוֹנָה','מִגְדָּל','🧱'],
- ['עוֹשֶׂה','עוֹשָׂה','צִיּוּר','🖼️'],['רוֹצֶה','רוֹצָה','בָּלוֹן','🎈'],['אוֹפֶה','אוֹפָה','עוּגָה','🎂'],['זוֹכֶה','זוֹכָה','בַּגָּבִיעַ','🏆']];
-window.NIK_DATA={LET,PAIRS,RUN,WHO,syl,all(){const o=[];LET.forEach(l=>['a','e'].forEach(v=>o.push(syl(l,v).say)));PAIRS.forEach(p=>o.push(p[0],p[3]));
-  const n1=o.length;RUN.forEach(r=>o.push(r[0]));WHO.forEach(w=>o.push(w[0]+' '+w[2],w[1]+' '+w[2]));return {list:o,n1}}};
-
+window.NIK_DATA={LET,syl,all(){const o=[];LET.forEach(l=>['a','e'].forEach(v=>o.push(syl(l,v).say)));return o}};
 const vowelOf=c=>/[\u05B7\u05B8\u05B2]/.test(c)?'a':/[\u05B5\u05B6\u05B1]/.test(c)?'e':'';
 const paint=t=>String(t).replace(/[א-ת][\u0591-\u05C7]*/g,c=>{const v=vowelOf(c);return v?`<span class="nk${v}">${c}</span>`:c});
 /* the vowel sign alone, drawn (fonts draw a lone sign badly) */
@@ -41,15 +29,7 @@ const monster=(v,fat,open)=>{const a=v==='a',c=a?['#ff8a80','#e0554d','#ffd0cb']
   </svg>`};
 const fishSvg=(c,t)=>`<svg viewBox="0 0 200 130" class="nkfsvg" aria-hidden="true"><path d="M150 65L196 28Q184 65 196 102Z" fill="${c[1]}"/><path d="M70 24Q96 -4 122 22Z" fill="${c[1]}"/><ellipse cx="86" cy="66" rx="80" ry="50" fill="${c[0]}"/><ellipse cx="86" cy="86" rx="56" ry="24" fill="#fff" opacity=".35"/><circle cx="32" cy="50" r="10" fill="#fff"/><circle cx="30" cy="51" r="5" fill="#222"/><path d="M12 76Q22 84 32 78" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b class="nkfl">${t}</b>`;
 const FC=[['#ffb347','#e8842a'],['#b39ddb','#7e57c2'],['#81d49b','#3da35d'],['#ffd54a','#e0a800'],['#f8a5c2','#e0608f']];
-/* boy with a kippah, girl with a long dress and long sleeves */
-const kid=g=>g?`<svg viewBox="0 0 140 220" aria-hidden="true"><path d="M36 62Q24 100 30 124M104 62Q116 100 110 124" stroke="#7a4a21" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="31" cy="128" r="7" fill="#ff7eb3"/><circle cx="109" cy="128" r="7" fill="#ff7eb3"/>
-  <path d="M55 176h12v32H55zM73 176h12v32H73z" fill="#fff"/><path d="M50 206h19v9H48zM71 206h19q3 9 2 9H71z" fill="#8e3b62"/><path d="M52 98h36l24 88H28Z" fill="#c678dd"/><path d="M33 172h74l5 14H28Z" fill="#a94fc4"/>
-  <path d="M54 104L30 146M86 104L110 146" stroke="#c678dd" stroke-width="15" stroke-linecap="round"/><circle cx="28" cy="152" r="7" fill="#ffd7b0"/><circle cx="112" cy="152" r="7" fill="#ffd7b0"/><path d="M56 98q14 12 28 0" fill="#fff"/>
-  <circle cx="70" cy="58" r="37" fill="#ffd7b0"/><path d="M33 60Q30 16 70 16Q110 16 107 60Q98 36 70 36Q42 36 33 60Z" fill="#7a4a21"/><circle cx="57" cy="62" r="4.5" fill="#333"/><circle cx="83" cy="62" r="4.5" fill="#333"/><path d="M57 75q13 12 26 0" stroke="#b3473f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="48" cy="72" r="5" fill="#ffb3a7"/><circle cx="92" cy="72" r="5" fill="#ffb3a7"/></svg>`
- :`<svg viewBox="0 0 140 220" aria-hidden="true"><path d="M48 154h19v52H48zM73 154h19v52H73z" fill="#34558b"/><path d="M42 204h26v11H40zM72 204h26q3 11 2 11H72z" fill="#333"/><rect x="42" y="96" width="56" height="64" rx="12" fill="#3fae7c"/><path d="M42 116h56M42 134h56" stroke="#fff" stroke-width="5"/>
-  <path d="M48 104L28 146M92 104L112 146" stroke="#3fae7c" stroke-width="15" stroke-linecap="round"/><circle cx="26" cy="152" r="7" fill="#ffd7b0"/><circle cx="114" cy="152" r="7" fill="#ffd7b0"/>
-  <circle cx="70" cy="58" r="37" fill="#ffd7b0"/><path d="M34 54Q34 20 70 20Q106 20 106 54Q92 38 70 38Q48 38 34 54Z" fill="#4a2f1a"/><path d="M42 30Q48 10 70 10Q92 10 98 30Q70 20 42 30Z" fill="#1f4e9e"/><path d="M44 29Q70 19 96 29" stroke="#ffd54a" stroke-width="3" fill="none"/>
-  <circle cx="57" cy="62" r="4.5" fill="#333"/><circle cx="83" cy="62" r="4.5" fill="#333"/><path d="M57 75q13 12 26 0" stroke="#b3473f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const sockSvg=(c,t)=>`<svg viewBox="0 0 150 170" class="nksock" aria-hidden="true"><path d="M44 14H112V92Q112 104 102 114L64 150Q44 166 24 150Q6 132 26 114L44 98Z" fill="${c[0]}"/><path d="M40 8h76v24H40z" fill="${c[1]}"/><path d="M26 114L48 96Q66 116 60 153Q40 164 24 150Q6 132 26 114Z" fill="${c[1]}" opacity=".55"/></svg><b class="nksl">${t}</b>`;
 /* the roller coaster goes from right to left, like reading */
 const CLIMB='M770 300C700 300 690 290 640 230L450 62',RIDE='M450 62C425 40 398 48 384 90C360 175 345 292 275 292C185 292 178 140 245 140C312 140 305 292 200 292C140 292 140 190 98 190C62 190 62 292 24 296';
 const cart=(e,c)=>`<g class="nkcart"><rect x="-20" y="-26" width="40" height="20" rx="8" fill="${c}"/><circle cx="-11" cy="-5" r="5" fill="#333"/><circle cx="11" cy="-5" r="5" fill="#333"/><text x="0" y="-25" text-anchor="middle" font-size="26">${e}</text></g>`;
@@ -91,6 +71,13 @@ const CSS=`
 .nkgifts{min-height:40px;font-size:clamp(24px,4.6vw,36px);line-height:1.15;display:flex;flex-wrap:wrap;justify-content:center}.nkgifts i{font-style:normal;animation:pzin .4s}
 .nkcoast{border-radius:24px;overflow:hidden;background:linear-gradient(#a8dcff,#eaf7ff 75%,#a7dd8c 75%)}.nkcoast svg{display:block;width:100%;height:auto;max-height:40vh}
 .nkseq{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.nkwant{text-align:center;font-weight:700;font-size:clamp(20px,3.4vw,28px);margin:0 auto 10px;padding:4px 20px;border-radius:18px;border:4px solid;background:#fff}.nkwant.a{border-color:#ff8a80}.nkwant.e{border-color:#6ec1ff}.nkwant b{font-size:1.3em}
+.nkcells{width:100%;max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.nkcells.s{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}.nkcells .nkpic.ok{transform:scale(1.05)}
+.nkcells .nkpic .nkword{font-size:clamp(42px,9vw,76px)}
+.nkline{width:100%;box-sizing:border-box;border-radius:24px;padding:14px 10px;background:linear-gradient(#d9f2ff,#f3fbff)}
+.nksock{display:block;width:100%;max-width:150px;margin:0 auto}.nksk .nksl{position:absolute;left:52%;top:43%;transform:translate(-50%,-50%);font-size:clamp(38px,8vw,62px);line-height:1.2;color:#1b1b1b;background:rgba(255,255,255,.82);border-radius:14px;padding:0 8px;font-family:'David Libre','Frank Ruhl Libre',David,'Times New Roman',serif}
+.nksk{transition:transform .25s,opacity .4s}.nksk.sel{transform:translateY(-10px) scale(1.08);filter:drop-shadow(0 0 10px #ffb300)}.nksk.gone{opacity:.25}
+.nkleg.one,.nktwo.one{grid-template-columns:minmax(0,1fr);max-width:320px}.nksw{gap:10px;flex-wrap:wrap}
 .nkend{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
 .nkhat{font-size:clamp(110px,24vw,190px);line-height:1;animation:pzwob .7s ease-in-out infinite}
 .nkpop{font-size:clamp(90px,19vw,150px);line-height:1}
@@ -99,40 +86,46 @@ const CSS=`
 @media(prefers-reduced-motion:reduce){.nkfish{animation:none}}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
 
-const GAMES=[['mon','👾','המפלצות הרעבות','קוראים עוגייה ומאכילים'],['fish','🎣','דיג צירופים','שומעים ותופסים את הדג'],['coast','🎢','רכבת ההרים','קוראים ברצף ועולים'],
- ['magic','🪄','הניקוד ברח!','מחזירים אותו עם שרביט'],['spy','🕵️','בלש המילים','סֵפֶר או סָפַר?'],['who','👫','הוא או היא?','שׁוֹתֶה או שׁוֹתָה?']];
-const PROG={mon:'🍪',fish:'🐟',magic:'✨',spy:'👣',who:'🎁'};
+const GAMES=[['mon','👾','המפלצות הרעבות','קוראים עוגייה ומאכילים'],['fish','🎣','דיג אותיות','שומעים ותופסים את הדג'],['coast','🎢','רכבת ההרים','קוראים אות ועולים'],
+ ['magic','🪄','הניקוד ברח!','שומעים ומחזירים את הניקוד'],['spy','🕵️','הבלש','מוצאים את כל ה־A או ה־E'],['sock','🧦','גרביים תואמים','מוצאים שתיים שנשמעות אותו דבר']];
+const PROG={mon:'🍪',fish:'🐟',coast:'🚩',magic:'✨',spy:'👣',sock:'🧺'};
 
 /* balanced list: half A, half E, never more than two of a kind in a row */
 function mix(n){let r,t=0;do{r=shuffle(Array.from({length:n},(x,i)=>i%2?'a':'e'))}while(++t<60&&r.some((v,i)=>i>1&&v===r[i-1]&&v===r[i-2]));return r}
-function start(d,m){d.nm=m;d.nk=0;d.nbusy=false;d.nopen=0;d.nparty=false;d.nplayed=null;S.gkey='mine|'+S.mg;
+const ts=l=>syl(l,'e','tsere');
+function start(d,m){const T=d.nmode!=='c',L0=shuffle(LET);d.nput=false;d.nm=m;d.nk=0;d.nbusy=false;d.nopen=0;d.nparty=false;d.nplayed=null;S.gkey='mine|'+S.mg;
+  if(T){if(m==='mon'||m==='coast')d.nq=L0.slice(0,10).map(ts);
+    if(m==='fish')d.nq=L0.slice(0,8).map((l,i)=>{const a=ts(l);return {a,o:shuffle([a,...[1,2,3].map(k=>ts(L0[(i+k*3)%L0.length]))]),c:shuffle(FC)}});
+    if(m==='magic')d.nq=L0.slice(0,8).map(l=>({s:ts(l),o:['tsere']}));
+    if(m==='sock')d.nq=[0,1,2].map(r=>({hit:[],sel:null,cells:shuffle([0,1,2].flatMap(k=>[ts(L0[r*3+k]),ts(L0[r*3+k])])),c:Array.from({length:6},()=>rnd(FC))}));
+    return}
   if(m==='mon'){const L=shuffle(LET);d.nq=mix(10).map((v,i)=>syl(L[i%L.length],v))}
   if(m==='fish'){const L=shuffle(LET);d.nq=mix(8).map((v,i)=>{const l=L[i],l2=L[(i+4)%L.length],a=syl(l,v);return {a,o:shuffle([a,syl(l,other(v)),syl(l2,v),syl(l2,other(v))]),c:shuffle(FC)}})}
-  if(m==='coast'){const L=shuffle(LET),pick=(i)=>L[i%L.length];
-    d.nq=[[['a'],0],[['e'],0],[['a','e'],1],[['e','a'],1],[['a','e'],0],[['e','a','e'],1],[['a','e','a'],0],[['e','a','a','e'],0]].map(([vs,same],i)=>vs.map((v,k)=>syl(same?pick(i):pick(i*2+k),v)))}
-  if(m==='magic'){const e=shuffle(RUN.filter(r=>vowelOf(cl(r[0]))==='e')),a=shuffle(RUN.filter(r=>vowelOf(cl(r[0]))==='a'));
-    d.nq=mix(8).map(v=>{const r=(v==='a'?a:e).pop(),c=cl(r[0]),m=Object.keys(M).find(k=>c.includes(M[k])),w=rnd(v==='a'?EV:AV);return {r,v,c,m,o:shuffle([m,w])}})}
-  if(m==='spy'){const p=shuffle(PAIRS);d.nq=mix(8).map((v,i)=>({p:p[i],v,flip:Math.random()<.5}))}
-  if(m==='who'){const w=shuffle(WHO);d.nq=mix(8).map((v,i)=>({w:w[i],v}));d.ngot={a:[],e:[]}}}
-const cl=w=>w.match(/^[א-ת][\u0591-\u05C7]*/)[0];
+  if(m==='coast'){const L=shuffle(LET);d.nq=mix(10).map((v,i)=>syl(L[i%L.length],v))}
+  if(m==='magic'){const L=shuffle(LET);d.nq=mix(8).map((v,i)=>{const s=syl(L[i],v),w=rnd(v==='a'?EV:AV);return {s,o:shuffle([s.m,w])}})}
+  if(m==='spy'){d.nq=shuffle(['a','e','a','e']).map(v=>{const L=shuffle(LET);return {v,hit:[],cells:shuffle([0,1,2,3,4,5,6,7].map(i=>syl(L[i],i<4?v:other(v))))}})}
+  if(m==='sock'){const L=shuffle(LET);d.nq=[0,1,2].map(r=>{const a=L[r*2],b=L[r*2+1],v=rnd(['a','e']);
+    return {hit:[],sel:null,cells:shuffle([[a,'a'],[a,'e'],[b,v]].flatMap(([l,x])=>(x==='a'?AV:EV).map(k=>syl(l,x,k)))),c:Array.from({length:6},()=>rnd(FC))}})}}
+
 
 window.nikStart=start;
 window.renderNikud=function(d,shell){
-  loadScriptOnce('tts-nik1.js?v=1',()=>{});loadScriptOnce('tts-nik2.js?v=1',()=>{});
-  const col=t=>d.ncol?paint(t):t;
+  loadScriptOnce('tts-nik1.js?v=2',()=>{});
+  const T=d.nmode!=='c',col=t=>d.ncol&&!T?paint(t):t;
   if(!d.nm){
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2>
-      <div class="nkleg"><div class="nklc a"><span class="nkbig nka">אָ · אַ</span>קָמָץ ופַתָּח<br><b>A</b></div><div class="nklc e"><span class="nkbig nke">אֵ · אֶ</span>צֵירֶה וסֶגּוֹל<br><b>E</b></div></div>
-      <div class="nksw"><button class="btn ${d.ncol?'sun':''}" id="nkcol" type="button" aria-pressed="${!!d.ncol}">🎨 עזרה בצבעים: ${d.ncol?'דולקת':'כבויה'}</button></div>
-      <h3 class="pzh">🔤 קוראים צירופים</h3><div class="grid nkgrid">${GAMES.slice(0,3).map(tile).join('')}</div>
-      <h3 class="pzh">📖 קוראים מילים</h3><div class="grid nkgrid">${GAMES.slice(3).map(tile).join('')}</div></div>`);
-    document.getElementById('nkcol').onclick=()=>{d.ncol=!d.ncol;render()};
-    app.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{start(d,b.dataset.nm);render()});return}
+      <div class="nksw"><button class="btn ${T?'sun':''}" data-mode="t" type="button" aria-pressed="${T}">אֵ רק צירה</button><button class="btn ${T?'':'sun'}" data-mode="c" type="button" aria-pressed="${!T}">אָ אַ מול אֵ אֶ</button></div>
+      ${T?`<div class="nkleg one"><div class="nklc e"><span class="nkbig nke">אֵ</span>צֵירֶה: שתי נקודות מתחת לאות</div></div>`
+       :`<div class="nkleg"><div class="nklc a"><span class="nkbig nka">אָ · אַ</span>קָמָץ ופַתָּח<br><b>A</b></div><div class="nklc e"><span class="nkbig nke">אֵ · אֶ</span>צֵירֶה וסֶגּוֹל<br><b>E</b></div></div>
+      <div class="nksw"><button class="btn ${d.ncol?'sun':''}" id="nkcol" type="button" aria-pressed="${!!d.ncol}">🎨 עזרה בצבעים: ${d.ncol?'דולקת':'כבויה'}</button></div>`}
+      <div class="grid nkgrid">${GAMES.filter(g=>!T||g[0]!=='spy').map(g=>tile(T&&g[0]==='magic'?['magic','🪄','הצירה ברח!','מחזירים אותו וקוראים']:T&&g[0]==='sock'?['sock','🧦','גרביים תואמים','מוצאים שתי אותיות זהות']:g)).join('')}</div></div>`);
+    app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{d.nmode=b.dataset.mode;render()});
+    const cb=document.getElementById('nkcol');if(cb)cb.onclick=()=>{d.ncol=!d.ncol;render()};    app.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{start(d,b.dataset.nm);render()});return}
   const G=GAMES.find(g=>g[0]===d.nm),N=d.nq.length,fin=d.nk>=N,q=d.nq[d.nk],m=d.nm;
   const $=id=>document.getElementById(id),all=s=>[...app.querySelectorAll(s)];
   const ok=()=>S.data===d&&d.nm===m;
   const later=(f,ms)=>TIMERS.push(setTimeout(()=>{if(ok())f()},ms));
-  const frame=(help,html)=>{shell(`<div class="card stage pzcard"><div class="pztop"><button class="ghost" id="nkback" type="button">→ לכל המשחקים</button><h2 class="pzt">${G[1]} ${G[2]}</h2><span class="pzprog">${fin?N:d.nk+1} / ${N}</span></div><p class="muted pzhelp">${help}</p>
+  const frame=(help,html)=>{shell(`<div class="card stage pzcard"><div class="pztop"><button class="ghost" id="nkback" type="button">→ לכל המשחקים</button><h2 class="pzt">${G[1]} ${T&&m==='magic'?'הצירה ברח!':G[2]}</h2><span class="pzprog">${fin?N:d.nk+1} / ${N}</span></div><p class="muted pzhelp">${help}</p>
     ${PROG[m]?`<div class="nkbag">${d.nq.map((x,i)=>`<span class="${i<d.nk?'on':''}">${PROG[m]}</span>`).join('')}</div>`:''}${html}</div>`);
     $('nkback').onclick=()=>{d.nm=null;d.nbusy=false;render()}};
   const no=el=>{SFX.bad();el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
@@ -145,9 +138,9 @@ window.renderNikud=function(d,shell){
   const free=()=>!S.overlay&&!d.nbusy;
 
   if(m==='mon'){
-    const cnt=v=>d.nq.slice(0,d.nk).filter(x=>x.v===v).length,mon=v=>`<button class="nkbtn ${fin&&!(d.nopen&(v==='a'?1:2))?'ready':''} ${fin&&(d.nopen&(v==='a'?1:2))?'burped':''}" data-v="${v}" type="button" aria-label="${v==='a'?'המפלצת של קמץ ופתח':'המפלצת של צירה וסגול'}">${monster(v,(1+cnt(v)*.045).toFixed(3))}<span class="nktag nk${v}">${v==='a'?'אָ אַ':'אֵ אֶ'}</span></button>`;
-    const both=d.nopen===3;
-    frame(fin?(both?'איזה גרעפס!':'אוי, הן אכלו יותר מדי! נוגעים בכל מפלצת ורואים מה קורה…'):'קוראים בקול את העוגייה – ונותנים אותה למפלצת הנכונה',`${fin?(both?`<div class="nkend"><div class="pzfmsg">גְּרֶפְּס! סליחה… היה כל כך טעים! 😂</div>${again}</div>`:''):`<div class="nkcookie" id="nkck"><span class="nkword">${col(q.t)}</span></div>`}<div class="nktwo">${mon('a')}${mon('e')}</div>`);
+    const cnt=v=>d.nq.slice(0,d.nk).filter(x=>x.v===v).length,mon=v=>`<button class="nkbtn ${fin&&!(d.nopen&(v==='a'?1:2))?'ready':''} ${fin&&(d.nopen&(v==='a'?1:2))?'burped':''}" data-v="${v}" type="button" aria-label="${v==='a'?'המפלצת של קמץ ופתח':'המפלצת של צירה וסגול'}">${monster(v,(1+cnt(v)*.045).toFixed(3))}<span class="nktag nk${v}">${v==='a'?'אָ אַ':T?'אֵ':'אֵ אֶ'}</span></button>`;
+    const both=d.nopen===3||(T&&d.nopen===2);
+    frame(fin?(both?'איזה גרעפס!':T?'אוי, המפלצת אכלה יותר מדי! נוגעים בה ורואים מה קורה…':'אוי, הן אכלו יותר מדי! נוגעים בכל מפלצת ורואים מה קורה…'):T?'קוראים בקול את מה שכתוב על העוגייה – ואז נוגעים במפלצת והיא אוכלת':'קוראים בקול את העוגייה – ונותנים אותה למפלצת הנכונה',`${fin?(both?`<div class="nkend"><div class="pzfmsg">גְּרֶפְּס! סליחה… היה כל כך טעים! 😂</div>${again}</div>`:''):`<div class="nkcookie" id="nkck"><span class="nkword">${col(q.t)}</span></div>`}<div class="nktwo ${T?'one':''}">${T?'':mon('a')}${mon('e')}</div>`);
     if(both){party(['🍪','😂','💨','🎉']);bindAgain()}
     all('[data-v]').forEach(b=>b.onclick=()=>{if(!free())return;const v=b.dataset.v;
       if(fin){const bit=v==='a'?1:2;if(d.nopen&bit)return;d.nopen|=bit;SFX.burp();const r=b.getBoundingClientRect();
@@ -163,7 +156,7 @@ window.renderNikud=function(d,shell){
       frame(op?'תפסת לִוְיָתָן!':'משהו ענקי מושך את החכה! נוגעים בה ומושכים חזק!',`<div class="nksea" style="display:flex;align-items:center;justify-content:center">${op?`<div class="nkend"><span class="nkpop nksplash">🐋</span><div class="pzfmsg">שְׁפְּרִיץ! הלווייתן השפריץ על כולם מים! 💦</div>${again}</div>`:`<button class="nkbtn nkhat" id="nkrod" type="button" aria-label="מושכים בחכה">🎣</button>`}</div>`);
       if(op){SFX.splash();party(['💦','🐋','🐟','💧']);bindAgain()}else $('nkrod').onclick=()=>{d.nopen=1;render()};return}
     const pos=[[26,34],[74,36],[27,75],[75,77]],play=()=>saySeq([q.a.say]);
-    frame(SFX.muted?'🔇 הצלילים כבויים – לוחצים למעלה על הרמקול כדי להדליק':'מקשיבים לצירוף – ותופסים את הדג שכתוב עליו מה ששמענו',`<div class="row"><button class="btn sun" id="nkhear" type="button">🔊 שומעים שוב</button></div><div class="nksea"><span class="nkboat">⛵</span>${q.o.map((o,i)=>`<button class="nkbtn nkfish" data-i="${i}" type="button" style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:-${i}s">${fishSvg(q.c[i],col(o.t))}</button>`).join('')}</div>`);
+    frame(SFX.muted?'🔇 הצלילים כבויים – לוחצים למעלה על הרמקול כדי להדליק':'מקשיבים – ותופסים את הדג שכתוב עליו מה ששמענו',`<div class="row"><button class="btn sun" id="nkhear" type="button">🔊 שומעים שוב</button></div><div class="nksea"><span class="nkboat">⛵</span>${q.o.map((o,i)=>`<button class="nkbtn nkfish" data-i="${i}" type="button" style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:-${i}s">${fishSvg(q.c[i],col(o.t))}</button>`).join('')}</div>`);
     $('nkhear').onclick=play;if(d.nplayed!==q){d.nplayed=q;later(()=>{if(d.nq[d.nk]===q&&!d.nbusy)play()},600)}
     all('.nkfish').forEach(b=>b.onclick=()=>{if(!free())return;const o=q.o[+b.dataset.i];
       if(o!==q.a){no(b);d.nbusy=true;later(()=>{b.classList.remove('no');say([q.a.say],300,()=>{d.nbusy=false})},500);return}
@@ -172,46 +165,56 @@ window.renderNikud=function(d,shell){
 
   if(m==='coast'){
     const top=fin&&!d.nopen,done=fin&&d.nopen===2;
-    frame(fin?(done?'איזו נסיעה!':top?'הגענו לפסגה! מחזיקים חזק…':'ווווווּוּוּ!!!'):'קוראים בקול את הצירופים, לאט ובלי לעצור. אפשר לבדוק עם הרמקול – ואז עולים',
+    frame(fin?(done?'איזו נסיעה!':top?'הגענו לפסגה! מחזיקים חזק…':'ווווווּוּוּ!!!'):'קוראים בקול את האות עם הניקוד. אפשר לבדוק עם הרמקול – ואז עולים',
      `<div class="nkcoast"><svg viewBox="0 0 800 320" aria-hidden="true">${[[120,60],[330,36],[620,70]].map(p=>`<text x="${p[0]}" y="${p[1]}" font-size="44">☁️</text>`).join('')}<g stroke="#c9a26b" stroke-width="5">${[720,660,600,540,480,430,390].map(x=>`<path d="M${x} 312V${x>690?296:x>640?258:x>430?Math.round(62+(x-450)*.885):x>400?56:78}"/>`).join('')}</g>
       <g fill="none" stroke-linecap="round"><path d="${CLIMB}" stroke="#e8590c" stroke-width="9"/><path d="${RIDE}" stroke="#e8590c" stroke-width="9"/><path d="${CLIMB}" stroke="#fff" stroke-width="2" stroke-dasharray="3 12"/><path d="${RIDE}" stroke="#fff" stroke-width="2" stroke-dasharray="3 12"/></g><path id="nkpath" d="${CLIMB}${RIDE.replace(/^M450 62/,'')}" fill="none"/><path id="nkclimb" d="${CLIMB}" fill="none"/>
       <text x="452" y="40" font-size="34" text-anchor="middle">🚩</text>${cart('😄','#4dabf7')}${cart('🤩','#ffd43b')}${cart('😃','#ff6b6b')}</svg></div>
       ${fin?(done?`<div class="nkend"><div class="pzfmsg">ירדנו בטיל – ואפילו עשינו לוּפּ! 🎢🤩</div>${again}</div>`:top?`<div class="row"><button class="btn sun" id="nkgo" type="button">🎢 יורדים!</button></div>`:''):
-      `<div class="nkread"><div class="nkseq">${q.map(x=>`<span class="nkword">${col(x.t)}</span>`).join('')}</div></div><div class="row"><button class="btn sun" id="nkread" type="button">✅ קראתי – עולים!</button><button class="btn" id="nkhear" type="button">🔊 בודקים</button></div>`}`);
+      `<div class="nkread"><div class="nkword">${col(q.t)}</div></div><div class="row"><button class="btn sun" id="nkread" type="button">✅ קראתי – עולים!</button><button class="btn" id="nkhear" type="button">🔊 בודקים</button></div>`}`);
     const P=$('nkpath'),C=$('nkclimb').getTotalLength(),T=P.getTotalLength(),carts=all('.nkcart'),place=L=>carts.forEach((c,i)=>{const l=Math.max(1,Math.min(T-1,L-i*46)),a=P.getPointAtLength(Math.max(0,l-1)),b=P.getPointAtLength(Math.min(T,l+1));c.setAttribute('transform',`translate(${b.x},${b.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI-180})`)});
     const at=k=>100+(C-100)*k/N;
     const move=(from,to,ms,ease,cb)=>{const t0=performance.now();const step=()=>{if(!ok()||!P.isConnected)return;const p=Math.min(1,(performance.now()-t0)/ms);place(from+(to-from)*ease(p));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);later(cb,ms+80)};
     if(done){place(T-2);party(['🎢','🎉','🤩','⭐']);bindAgain();return}
     place(at(d.nk));
     if(fin){if(top)$('nkgo').onclick=()=>{if(!free())return;d.nbusy=true;d.nopen=1;$('nkgo').disabled=true;SFX.whoosh();later(()=>SFX.whoosh(),900);later(()=>SFX.whoosh(),1900);move(C,T-2,3600,p=>p*p*(1.6-.6*p),()=>{d.nbusy=false;d.nopen=2;render()})};return}
-    $('nkhear').onclick=()=>{if(free())saySeq(q.map(x=>x.say))};
+    $('nkhear').onclick=()=>{if(free())saySeq([q.say])};
     $('nkread').onclick=()=>{if(!free())return;d.nbusy=true;addStar();$('nkread').disabled=true;move(at(d.nk),at(d.nk+1),900,p=>p*(2-p),next)};
     return}
 
   if(m==='magic'){
     if(fin){const op=d.nopen;frame(op?'אברא קדברא!':'כל הניקוד חזר הביתה! נוגעים בכובע ואומרים: אברא קדברא!',`<div class="nkmag"><div class="nkend">${op?`<span class="nkpop"><span class="pzfbig a-bounce">🐇</span></span><span style="font-size:70px;line-height:1">🎩</span><div class="pzfmsg">מהכובע קפץ ארנב! איזה קסם! ✨</div>${again}`:`<button class="nkbtn nkhat" id="nkhat" type="button" aria-label="נוגעים בכובע">🎩</button>`}</div></div>`);
       if(op){party(['🐇','✨','🎩','🕊️']);bindAgain()}else $('nkhat').onclick=()=>{SFX.zip();d.nopen=1;render()};return}
-    const w=q.r[0],bare=q.c.replace(M[q.m],''),rest=w.slice(q.c.length);
-    frame('הניקוד של האות הצהובה ברח! מסתכלים בתמונה, אומרים את המילה – ובוחרים איזה ניקוד חסר',`<div class="nkmag"><span class="nkem">${q.r[1]}</span><div class="nkread"><div class="nkword"><span class="nkhole" id="nkhole">${bare}</span>${rest}</div></div><div class="nkrow">${q.o.map(o=>`<button class="nkopt" data-m="${o}" type="button">${sign(o,d.ncol?'c'+(AV.includes(o)?'a':'e'):'')}<br>${NAME[o]}</button>`).join('')}</div></div>`);
-    all('.nkopt').forEach(b=>b.onclick=()=>{if(!free())return;if(b.dataset.m!==q.m){no(b);return}
-      d.nbusy=true;addStar();SFX.zip();b.classList.add('ok');const h=$('nkhole');h.innerHTML=paint(q.c);h.classList.add('done');later(()=>say([w],1300,next),500)});
+    const s=q.s,play=()=>saySeq([s.say]);
+    if(T){ /* only צירה: the two dots come back to the letter, and the child reads it */
+      const put2=d.nput;
+      frame(put2?'עכשיו קוראים בקול!':'הצירה ברח מהאות! נוגעים בשתי הנקודות – והן חוזרות למקום',`<div class="nkmag"><div class="nkread"><div class="nkword"><span class="nkhole ${put2?'done':''}">${put2?s.t:s.l}</span></div></div>${put2?`<div class="row"><button class="btn sun" id="nkread" type="button">✅ קראתי!</button><button class="btn" id="nkhear" type="button">🔊 בודקים</button></div>`:`<div class="nkrow"><button class="nkopt" id="nkdots" type="button">${sign('tsere')}<br>${NAME.tsere}</button></div>`}</div>`);
+      if(put2){$('nkhear').onclick=()=>{if(free())play()};$('nkread').onclick=()=>{if(!free())return;d.nbusy=true;addStar();$('nkread').disabled=true;later(()=>say([s.say],900,()=>{d.nput=false;next()}),300)}}
+      else $('nkdots').onclick=()=>{if(!free())return;SFX.zip();d.nput=true;render()};
+      return}
+    frame(SFX.muted?'🔇 הצלילים כבויים – לוחצים למעלה על הרמקול כדי להדליק':'הניקוד של האות ברח! מקשיבים – ובוחרים איזה ניקוד צריך לחזור אליה',`<div class="nkmag"><div class="row"><button class="btn sun" id="nkhear" type="button">🔊 שומעים שוב</button></div><div class="nkread"><div class="nkword"><span class="nkhole" id="nkhole">${s.l}</span></div></div><div class="nkrow">${q.o.map(o=>`<button class="nkopt" data-m="${o}" type="button">${sign(o)}<br>${NAME[o]}</button>`).join('')}</div></div>`);
+    $('nkhear').onclick=()=>{if(free())play()};if(d.nplayed!==q){d.nplayed=q;later(()=>{if(d.nq[d.nk]===q&&!d.nbusy)play()},600)}
+    all('.nkopt').forEach(b=>b.onclick=()=>{if(!free())return;if(b.dataset.m!==s.m){no(b);later(()=>{if(free()&&d.nq[d.nk]===q)play()},600);return}
+      d.nbusy=true;addStar();SFX.zip();b.classList.add('ok');const h=$('nkhole');h.innerHTML=paint(s.t);h.classList.add('done');later(()=>say([s.say],1300,next),500)});
     return}
 
   if(m==='spy'){
-    if(fin){const op=d.nopen;frame(op?'התעלומה נפתרה!':'עקבות העוגיות מובילות לכאן… מי אכל את העוגיות? פותחים את הארון!',`<div class="nkend">${op?`<div class="pzfrow"><span class="pzfbig a-bounce">🐱</span><span class="pzfbig a-grow">🍪</span></div><div class="pzfmsg">זה החתול! כל השפם שלו מלא פירורים! 😹</div>${again}`:`<button class="nkbtn nkhat" id="nkdoor" type="button" aria-label="פותחים את הארון">🚪</button>`}</div>`);
+    if(fin){const op=d.nopen;frame(op?'התעלומה נפתרה!':'העקבות מובילים לכאן… מי אכל את העוגיות? פותחים את הדלת!',`<div class="nkend">${op?`<div class="pzfrow"><span class="pzfbig a-bounce">🐱</span><span class="pzfbig a-grow">🍪</span></div><div class="pzfmsg">זה החתול! כל השפם שלו מלא פירורים! 😹</div>${again}`:`<button class="nkbtn nkhat" id="nkdoor" type="button" aria-label="פותחים את הדלת">🚪</button>`}</div>`);
       if(op){party(['🍪','😹','🔍','🐾']);bindAgain()}else $('nkdoor').onclick=()=>{SFX.creak();d.nopen=1;render()};return}
-    const p=q.p,W=v=>v==='e'?p.slice(0,3):p.slice(3),card=v=>`<button class="nkpic" data-v="${v}" type="button"><span class="nkem">${W(v)[1]}</span><small>${W(v)[2]}</small><span class="nkword" aria-hidden="true"></span></button>`;
-    frame('קוראים את המילה בקול – ומגלים לאיזו תמונה היא מתאימה. שימו לב לניקוד!',`<div class="nkread"><div class="nkword">${col(W(q.v)[0])}</div></div><div class="nktwo">${(q.flip?['a','e']:['e','a']).map(card).join('')}</div>`);
-    all('.nkpic').forEach(b=>b.onclick=()=>{if(!free())return;if(b.dataset.v!==q.v){no(b);return}
-      d.nbusy=true;addStar();b.classList.add('ok');all('.nkpic').forEach(x=>x.querySelector('.nkword').innerHTML=paint(W(x.dataset.v)[0]));later(()=>say([W(q.v)[0],W(other(q.v))[0]],2200,next),500)});
+    frame('קוראים כל אות בקול – ונוגעים רק באותיות שנשמעות כמו הסימן שהבלש מחפש',`<div class="nkwant ${q.v}">🕵️ מחפשים 4 אותיות עם <b class="nk${q.v}">${q.v==='a'?'אָ או אַ':'אֵ או אֶ'}</b></div><div class="nkcells">${q.cells.map((x,i)=>`<button class="nkpic ${q.hit.includes(i)?'ok':''}" data-i="${i}" type="button"><span class="nkword">${q.hit.includes(i)?paint(x.t):col(x.t)}</span></button>`).join('')}</div>`);
+    all('.nkpic').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=q.cells[i];if(!free()||q.hit.includes(i))return;
+      if(x.v!==q.v){no(b);d.nbusy=true;later(()=>say([x.say],300,()=>{d.nbusy=false}),400);return}
+      d.nbusy=true;q.hit.push(i);addStar();b.classList.add('ok');b.querySelector('.nkword').innerHTML=paint(x.t);later(()=>say([x.say],600,()=>{if(q.hit.length>=4)next();else d.nbusy=false}),300)});
     return}
 
-  /* who: he (E at the end) or she (A at the end) */
-  const kidB=v=>`<button class="nkbtn nkkid ${fin?'dance':''}" data-v="${v}" type="button" ${fin?'disabled':''} aria-label="${v==='e'?'הוא':'היא'}">${kid(v==='a')}<span class="nktag">${v==='e'?'הוא':'היא'}</span><span class="nkgifts">${d.ngot[v].map(x=>`<i>${x}</i>`).join('')}</span></button>`;
-  frame(fin?'כל המתנות חולקו!':'קוראים את המשפט בקול – זה הוא או היא? נוגעים בילד או בילדה',`${fin?`<div class="nkend"><div class="pzfmsg">מסיבת ריקודים! קראת מצוין! 🎵🎉</div></div>`:`<div class="nkread"><div class="nkword" style="font-size:clamp(34px,7vw,64px)">${col(q.w[q.v==='e'?0:1])} ${q.w[2]}</div></div>`}<div class="nkkids">${kidB('e')}${kidB('a')}</div>${fin?again:''}`);
-  if(fin){party(['🎵','🎈','🎁','🎉']);bindAgain();return}
-  all('[data-v]').forEach(b=>b.onclick=()=>{if(!free())return;if(b.dataset.v!==q.v){no(b);return}
-    d.nbusy=true;addStar();b.classList.add('hop');d.ngot[q.v].push(q.w[3]);b.querySelector('.nkgifts').insertAdjacentHTML('beforeend',`<i>${q.w[3]}</i>`);later(()=>say([q.w[q.v==='e'?0:1]+' '+q.w[2]],1500,next),500)});
+  /* socks: קמץ sounds like פתח and צירה sounds like סגול, so the two socks with the same letter and sound are a pair */
+  if(fin){const op=d.nopen;frame(op?'מי לקח את כל הגרביים?':'כל הגרביים בסל! אבל… משהו זז שם בפנים! נוגעים בסל',`<div class="nkend">${op?`<span class="pzfbig a-bounce">🐙</span><div style="font-size:44px;line-height:1.1;text-align:center">🧦🧦🧦🧦🧦🧦🧦🧦</div><div class="pzfmsg">זה תמנון! היה לו קר בכל שמונה הרגליים! 😂</div>${again}`:`<button class="nkbtn nkhat" id="nkbask" type="button" aria-label="נוגעים בסל">🧺</button>`}</div>`);
+    if(op){party(['🧦','🐙','😂','💦']);bindAgain()}else $('nkbask').onclick=()=>{SFX.pop();d.nopen=1;render()};return}
+  frame('קוראים את האותיות שעל הגרביים – ונוגעים בשני גרביים '+(T?'עם אותה אות':'שנשמעים אותו דבר'),`<div class="nkline"><div class="nkcells s">${q.cells.map((x,i)=>`<button class="nkbtn nksk ${q.hit.includes(i)?'gone':''} ${q.sel===i?'sel':''}" data-i="${i}" type="button" ${q.hit.includes(i)?'disabled':''}>${sockSvg(q.c[i],q.hit.includes(i)?paint(x.t):col(x.t))}</button>`).join('')}</div></div>`);
+  all('.nksk').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=q.cells[i];if(!free()||q.hit.includes(i)||q.sel===i)return;
+    if(q.sel===null){q.sel=i;SFX.blip();b.classList.add('sel');return}
+    const j=q.sel,y=q.cells[j],o=all('.nksk')[j];d.nbusy=true;q.sel=null;
+    if(x.l!==y.l||x.v!==y.v){no(b);no(o);later(()=>say([y.say,x.say],500,()=>{d.nbusy=false;o.classList.remove('sel','no');b.classList.remove('no')}),450);return}
+    q.hit.push(i,j);addStar();b.classList.add('sel');later(()=>say([y.say,x.say],900,()=>{if(q.hit.length>=6)next();else{d.nbusy=false;render()}}),350)});
 };
 function tile(g){return `<button class="tile" data-nm="${g[0]}" type="button"><span class="big">${g[1]}</span>${g[2]}<span class="sub">${g[3]}</span></button>`}
 })();
