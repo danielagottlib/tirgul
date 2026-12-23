@@ -51,5 +51,13 @@ window.MY_ASSIGN={
  ],
  "THAJ-PKT4": [
   "prosody"
+ ],
+ "L7MK-727B": [
+  "yr-words",
+  "r-final",
+  "zohar",
+  "choc-seq",
+  "chr-words",
+  "#r:7:sme"
  ]
 };
