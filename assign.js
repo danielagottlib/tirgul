@@ -44,5 +44,8 @@ window.MY_ASSIGN={
  ],
  "E7F3-92V2": [
   "vowel-ae"
+ ],
+ "THAJ-PKT4": [
+  "prosody"
  ]
 };
