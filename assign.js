@@ -1,5 +1,9 @@
 /* which personal games each patient code sees (saved from the therapist screen) */
 window.MY_ASSIGN={
+ "6BEK-X3ME": [
+  "#l:2:sme",
+  "#sh:6:sme"
+ ],
  "SDU7-NK5D": [
   "house-l"
  ],
