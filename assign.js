@@ -59,5 +59,11 @@ window.MY_ASSIGN={
   "choc-seq",
   "chr-words",
   "#r:7:sme"
+ ],
+ "RTB3-KKQT": [
+  "r-final",
+  "zohar",
+  "choc-seq",
+  "chr-words"
  ]
 };
