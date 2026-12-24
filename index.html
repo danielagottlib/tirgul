@@ -4246,6 +4246,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=1',()=>{if(S.data===d)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
@@ -4253,10 +4254,11 @@ function renderAct(){
     const FUNW=[['train','🚂','רכבת שנוסעת'],['eggs','🥚','ביצים מפתיעות'],['monster','😋','המפלצון הרעב'],['frog','🐸','הצפרדע הרעבה'],['memory','🃏','זיכרון'],['line','✏️','מותחים קו']];
     shell(`<div class="card stage vh"><h2>${esc(d.game.name)}</h2>
       <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
-      <h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
+      ${window.polTile?polTile():''}<h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
       <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div>
       <h3 style="margin:18px 0 6px">🌳 מילים עם E: עץ · עז · אין · איך · אש · ער · עט</h3><p class="muted" style="text-align:center">ליד כל מילה יש סימן של קערה הפוכה – הרמז לאמירת E</p>
       <div class="grid">${FUNW.map(f=>`<button class="tile" data-funw="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
+    {const b=document.getElementById('poltile');if(b)b.onclick=()=>{polStart(d);render()}}
     app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';S.recDl=false;startAct(b.dataset.fun,'mine')});
     app.querySelectorAll('[data-funw]').forEach(b=>b.onclick=()=>{S.stage='aeword';S.recDl=false;startAct(b.dataset.funw,'mine')});
     return;
