@@ -4246,7 +4246,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=1',()=>{if(S.data===d)render()});
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=2',()=>{if(S.data===d)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
