@@ -44,17 +44,66 @@ const CSS=`
 .polfoot{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0 2px;min-height:58px}.polbig{font-size:clamp(21px,4vw,30px)!important;animation:pzwob .8s ease-in-out infinite}
 .polsay .polrow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,40px);margin:4px 0 10px}.polsay .polrow .who{height:min(32vh,250px);max-width:36vw;object-fit:contain}.polsay .hand{display:flex;flex-direction:column;align-items:center;gap:4px}.polsay .hand img{height:min(24vh,190px);max-width:40vw;object-fit:contain}.polsay .hand b{font-size:min(15vh,110px);line-height:1;color:#22305c}
 .poltile{width:100%;display:flex;align-items:center;gap:16px;border:4px solid #ffc933;border-radius:26px;padding:0 18px;height:clamp(110px,20vw,170px);background:#20407c center 62%/cover;color:#fff;font:inherit;font-weight:800;cursor:pointer;overflow:hidden;position:relative;margin:8px 0 6px;box-shadow:0 6px 0 #c99a1b}.poltile::before{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,28,70,.9) 35%,transparent)}.poltile span{position:relative;font-size:clamp(21px,4vw,34px);text-align:right;line-height:1.2}.poltile small{display:block;font-size:clamp(14px,2.2vw,18px);font-weight:600}.poltile img{position:absolute;left:4%;bottom:-6%;height:96%}.poltile img+img{left:auto;left:24%;height:66%}
-@media(max-width:560px){.poltile img+img{display:none}}`;
+.polmus{font-size:16px!important;padding:8px 14px!important;min-height:0!important}@media(max-width:560px){.poltile img+img{display:none}}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
 
+/* background music: an original action tune, composed here in code (one 16-bar loop rendered once into a buffer), played quietly in its own
+   AudioContext. A small timer keeps it honest: it is suspended (completely silent) whenever a recording window is open, the microphone is on,
+   a recording is played back, the page is hidden, the sounds of the site are muted, or the child switched the music off. */
+const MUS=(()=>{let ac=null,g=null,src=null,buf=null,busy=false,iv=0,onNow=false,cutT=0;const VOL=.2;
+  const off=()=>store.get('polmus')==='0';
+  async function compose(){const BPM=138,b=60/BPM,BARS=16,len=BARS*4*b,SR=32000;let oc=null,nb=null;const nf=new Float32Array(SR);for(let i=0;i<SR;i++)nf[i]=Math.random()*2-1;
+    const hz=m=>440*Math.pow(2,(m-69)/12);
+    const env=(t,v,d,at)=>{const e=oc.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+(at||.005));e.gain.exponentialRampToValueAtTime(.0008,t+d);e.connect(oc.destination);return e};
+    const note=(m,t,d,v,type,cut,at)=>{const o=oc.createOscillator(),f=oc.createBiquadFilter();o.type=type;o.frequency.value=hz(m);f.type='lowpass';f.frequency.setValueAtTime(cut*1.8,t);f.frequency.exponentialRampToValueAtTime(cut*.7,t+d);o.connect(f).connect(env(t,v,d,at));o.start(t);o.stop(t+d+.05)};
+    const hit=(t,d,v,hp,rate)=>{const s=oc.createBufferSource(),f=oc.createBiquadFilter();s.buffer=nb;s.playbackRate.value=rate||1;f.type='highpass';f.frequency.value=hp;s.connect(f).connect(env(t,v,d,.001));s.start(t,Math.random()*.4,d+.05)};
+    const kick=(t,v)=>{const o=oc.createOscillator();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);o.connect(env(t,v,.2,.002));o.start(t);o.stop(t+.25)};
+    const snare=(t,v)=>{hit(t,.16,v,1500);const o=oc.createOscillator();o.type='triangle';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);o.connect(env(t,v*.8,.11,.001));o.start(t);o.stop(t+.15)};
+    /* chords: root (bass), is it minor */
+    const CH=[[40,1],[40,1],[43,0],[45,0],[40,1],[40,1],[43,0],[47,0],[45,1],[45,1],[40,1],[40,1],[48,0],[50,0],[47,0],[47,0]];
+    const WALK=[[0,12,7,12,0,12,10,7],[0,0,12,7,0,12,7,5]],WALKM=[[0,12,7,12,0,12,9,7],[0,0,12,7,4,12,7,5]];
+    /* melody: [beat from the start of the bar, note, length in beats] per bar; the first bars stay sneaky and quiet */
+    const TUNE={2:[[2.5,79,.4],[3,78,.4],[3.5,76,.4]],3:[[2.5,76,.4],[3,74,.4],[3.5,73,.4]],
+      4:[[0,76,.9],[1.5,79,.45],[2,83,.9],[3.5,81,.4]],5:[[0,79,.45],[.5,76,.45],[1.5,79,.45],[2,76,1.4]],6:[[0,74,.9],[1.5,79,.45],[2,83,.9],[3.5,86,.4]],7:[[0,83,.45],[.5,81,.45],[1.5,78,.45],[2,75,1.6]],
+      8:[[0,81,.7],[1,84,.45],[1.5,81,.45],[2.5,84,.45],[3,88,.8]],9:[[0,86,.45],[.5,84,.45],[1.5,81,.45],[2,84,1.4]],10:[[0,83,.7],[1,79,.45],[1.5,76,.45],[2.5,79,.45],[3,83,.8]],11:[[0,81,.45],[.5,79,.45],[1.5,78,.45],[2,76,1.6]],
+      12:[[0,79,.45],[.5,79,.45],[1.5,84,.9],[2.5,79,.45],[3,84,.8]],13:[[0,81,.45],[.5,81,.45],[1.5,86,.9],[2.5,81,.45],[3,86,.8]],14:[[0,87,.9],[1.5,83,.45],[2,87,.45],[2.5,90,1.2]],15:[[0,83,.3],[.5,83,.3],[1,83,.3],[2,87,.3],[2.5,87,.3],[3,90,.8]]};
+    /* every bar is rendered on its own (with room for its ringing) and mixed into the loop: much lighter for a phone than one long piece */
+    const n=Math.round(len*SR),out=ac.createBuffer(1,n,SR),o=out.getChannelData(0);
+    for(let k=0;k<BARS;k++){oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.ceil((4*b+1.2)*SR),SR);nb=oc.createBuffer(1,SR,SR);nb.getChannelData(0).set(nf);
+      const [r,min]=CH[k],T=0,W=(min?WALK:WALKM)[k%2];
+      W.forEach((s,i)=>note(r+s-(r>46&&s>9?12:0),T+i*b/2,.24,i%4?.3:.4,'sawtooth',650));
+      const c=r+12,tri=[c,c+(min?3:4),c+7];[.5,1.5,2.5,3.5].forEach((q,i)=>{if(k<4&&i%2)return;tri.forEach(m=>note(m+(m<55?12:0),T+q*b,.13,.075,'square',1900))});
+      kick(T,.85);kick(T+2*b,.8);if(k%2)kick(T+2.5*b,.6);if(k>3)kick(T+1.5*b,.45);snare(T+b,.32);snare(T+3*b,.34);
+      for(let i=0;i<8;i++)hit(T+i*b/2,i%2?.07:.035,i%2?.12:.08,7500);
+      if(k%4===3)[3,3.25,3.5,3.75].forEach((q,i)=>snare(T+q*b,.16+i*.06));if(k%4===0)hit(T,.9,.16,5000);
+      (TUNE[k]||[]).forEach(([q,m,d])=>{const v=k<4?.1:.17;note(m-12,T+q*b,d*b+.08,v,'sawtooth',2200,.012);note(m,T+q*b,d*b+.05,v*.5,'square',2600,.012)});
+      /* tip-toe plucks in the quiet bars */
+      if(k<4)[0,.75,1.5].forEach((q,i)=>note([76,79,83][i]-(k>1?2:0),T+q*b,.16,.13,'triangle',3000));
+      const x=oc,part=(await new Promise((res,rej)=>{x.oncomplete=e=>res(e.renderedBuffer);const q=x.startRendering();if(q&&q.catch)q.catch(rej)})).getChannelData(0),at=Math.round(k*4*b*SR);for(let i=0;i<part.length;i++)o[(at+i)%n]+=part[i]}
+    /* the ringing after the last bar is folded onto the first one, so that the loop has no seam */
+    let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));/* soft limiting: the drums stop sticking out and the tune is heard even when it is quiet */for(let i=0;i<n;i++)o[i]=Math.tanh(o[i]/(pk||1)*2.6);return out}
+  const pol=()=>S.data&&S.data.pol&&document.getElementById('polw')?S.data.pol:null;
+  const want=()=>{const p=pol();return !!p&&!off()&&!SFX.muted&&!S.overlay&&!p.sing&&!p.quiet&&!document.hidden&&!REC.stream&&!REC.stopNow};
+  function tick(){if(!pol()&&iv){clearInterval(iv);iv=0}const w=want();if(w)play();else hush()}
+  function play(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();g=ac.createGain();g.gain.value=0;g.connect(ac.destination)}
+      if(!buf){if(!busy){busy=true;compose().then(b=>{buf=b;tick()}).catch(()=>{})}return}
+      if(!src){src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start()}
+      const p=pol();src.playbackRate.value=p&&p.ph==='drive'?1.12:1;clearTimeout(cutT);cutT=0;
+      if(ac.state!=='running'){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}
+      if(!onNow){onNow=true;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL,t+.6)}}catch(e){}}
+  function hush(){if(!ac||!onNow)return;onNow=false;try{const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.12);cutT=setTimeout(()=>{if(!onNow)ac.suspend()},170)}catch(e){}}
+  const label=()=>off()?'🔇 מוזיקה כבויה':'🎵 מוזיקה פועלת';
+  document.addEventListener('visibilitychange',()=>{if(iv)tick()});document.addEventListener('pointerdown',()=>{if(iv&&onNow&&ac&&ac.state!=='running')ac.resume()});
+  return{tick,label,start(){if(!iv)iv=setInterval(tick,150);tick()},flip(){store.set('polmus',off()?'1':'0');tick()},get info(){return{on:onNow,state:ac&&ac.state,buf,gain:g&&g.gain.value,iv}}}})();
+window.polMusic=MUS;
 window.polTile=()=>`<button class="poltile" id="poltile" type="button" style="background-image:url(${PIC('night.jpg')})"><span>🚓 השוטר והגנבים<small>תופסים גנבים בעיר הגדולה עם E ו־A</small></span><img src="${PIC('c1.png')}" alt=""><img src="${PIC('d1.png')}" alt=""></button>`;
 window.polStart=d=>{S.stage='vowel';S.recDl=false;d.pol={ph:'city',n:0,j:0,sg:signs(),js:signs(),vo:[],busy:false};
   [...Array.from({length:8},(x,i)=>'t'+i+'.png'),'c0.png','c1.png','c2.png','d0.png','d1.png','d2.png','van.png','day.jpg','park.jpg','night.jpg','jail.jpg'].forEach(n=>{new Image().src=PIC(n)})};
 
 window.renderPolice=function(d,shell){
-  const p=d.pol,H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:(v==='a'?'✋':'🫳');
+  const p=d.pol,H=window.VOWEL_IMG||{};p.quiet=p.sing=false;const hand=v=>H[v]?`<img src="${H[v]}" alt="">`:(v==='a'?'✋':'🫳');
   const done=p.ph==='jail'?p.j:p.n;
-  shell(`<div class="card stage"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="polback" type="button">→ לכל המשחקים</button><h2 style="margin:0">🚓 השוטר והגנבים</h2><span class="pzprog" id="polnum">${done} / ${TOTAL}</span></div>
+  shell(`<div class="card stage"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="polback" type="button">→ לכל המשחקים</button><h2 style="margin:0">🚓 השוטר והגנבים</h2><button class="btn ghost polmus" id="polmus" type="button">${MUS.label()}</button><span class="pzprog" id="polnum">${done} / ${TOTAL}</span></div>
     <p class="muted" id="polhelp" style="text-align:center;margin:8px 0 2px;font-size:clamp(16px,2.6vw,21px)"></p>
     <div class="polcount" id="polcount">${Array.from({length:TOTAL},(x,i)=>`<i class="${i<done?'on':''}">${p.ph==='jail'?'🔒':'🚨'}</i>`).join('')}</div>
     <div class="polwrap" id="polwrap"><div class="polw" id="polw"></div></div><div class="polfoot" id="polfoot"></div></div>`);
@@ -67,6 +116,7 @@ window.renderPolice=function(d,shell){
   const wide=()=>W.offsetWidth>wrap.clientWidth+4;
   const look=(x,smooth)=>{if(wide())wrap.scrollTo({left:W.offsetWidth*x/100-wrap.clientWidth/2,behavior:smooth===false?'auto':'smooth'})};
   $('polback').onclick=()=>{if(S.overlay)return;d.pol=null;render()};
+  $('polmus').onclick=e=>{MUS.flip();e.currentTarget.textContent=MUS.label()};MUS.start();
   /* a figure standing on the ground: x,y = its feet, in % of the picture */
   const fig=(src,x,y,h,cls)=>{const e=document.createElement('div');e.className='pols '+(cls||'');e.style.cssText=`left:${x}%;top:${y}%;height:${h}%`;e.innerHTML=`<img src="${PIC(src)}" alt="">`;W.appendChild(e);return e};
   const pic=(e,src)=>{e.firstChild.src=PIC(src)};
@@ -78,7 +128,7 @@ window.renderPolice=function(d,shell){
   /* the child sees the hand sign and says A or E; the recording is kept only in this page */
   const speak=(v,i,title,cb)=>{const ov=document.createElement('div');ov.className='overlay';
     ov.innerHTML=`<div class="card stage pop-in pzsay polsay"><p class="muted" style="margin:0 0 4px;font-size:20px">${title}</p><div class="polrow"><img class="who" src="${TH(i)}" alt=""><div class="hand">${hand(v)}<b>${v.toUpperCase()}</b></div></div><div id="polrec"></div></div>`;
-    document.body.appendChild(ov);S.overlay=true;const host=ov.querySelector('#polrec');
+    document.body.appendChild(ov);S.overlay=true;MUS.tick();const host=ov.querySelector('#polrec');
     const fin=()=>{ov.remove();S.overlay=false;if(!live())return;addStar();cb()};
     if(REC.state==='no'){host.innerHTML='<button class="btn leaf" type="button">⭐ אמרתי!</button>';host.firstChild.onclick=fin}
     else recStep(host,fin,{onBlob:b=>{if(b&&b.size)p.vo.push({i,v,b})}})};
@@ -147,13 +197,13 @@ window.renderPolice=function(d,shell){
       cells[i].classList.add('shut');SFX.crack();await wait(330);bits(c.x,c.y-14,['⭐','✨'],10);SFX.good();p.j++;tick(p.j);help(['הדלת נסגרה! 🔒','יופי! עוד אחד בתא!','נכנס! 😄'][i%3]);await wait(750);pic(cop,'c0.png');step()})}};
   const lockAll=()=>{help('כולם בפנים! לוחצים על המפתח – ונועלים את כל הדלתות!');look(50);p.busy=false;
     $('polfoot').innerHTML='<button class="btn sun polbig" id="polkey" type="button">🔑 נועלים!</button>';
-    $('polkey').onclick=async()=>{if(p.busy)return;p.busy=true;$('polfoot').innerHTML='';
+    $('polkey').onclick=async()=>{if(p.busy)return;p.busy=p.quiet=true;MUS.tick();$('polfoot').innerHTML='';later(()=>{p.quiet=false},9500);
       for(let i=0;i<TOTAL;i++){const s=document.createElement('span');s.className='pollock';s.textContent='🔒';s.style.cssText=`left:${CELLS[i].x}%;top:${CELLS[i].y-15}%`;W.appendChild(s);SFX.pop();bits(CELLS[i].x,CELLS[i].y-15,['✨'],5);await wait(230)}
       await wait(300);SFX.fanfare();pic(cop,'c2.png');cop.className='pols jump';pic(dog,'d2.png');dog.className='pols jump';mv(cop,{left:38,height:58},700,'ease-out');mv(dog,{left:64,height:36},700,'ease-out');
       W.classList.add('siren');later(()=>W.classList.remove('siren'),2500);pzRain(['🏅','🚓','⭐','🎉','🐾']);pzCheer();later(pzTune,1800);for(let q=0;q<7;q++)later(()=>bits(12+Math.random()*76,15+Math.random()*50,['🎆','⭐','🎉','✨'],14),q*450);
       help('העיר הגדולה בטוחה! 🏙️');await wait(3200);
       mv(cop,{left:5.5,height:40},600);mv(dog,{left:94,height:24},600);all('.pollock').forEach(e=>e.remove());
-      inmates.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='polbtn';b.setAttribute('aria-label','שומעים את הקול');b.style.cssText=`left:${CELLS[i].x-6.6}%;top:${CELLS[i].y-33}%;width:13.2%;height:33%;z-index:6`;W.appendChild(b);b.onclick=async()=>{if(p.sing)return;p.sing=true;t.className='pols jump';SFX.boing();const mine=p.vo.filter(o=>o.i===order[i]);for(const o of mine){if(!live())break;const u=document.createElement('div');u.className='polbub';u.style.cssText=`left:${CELLS[i].x}%;bottom:auto;top:${CELLS[i].y-44}%`;u.innerHTML=hand(o.v)+`<span>${o.v.toUpperCase()}</span>`;W.appendChild(u);await REC.play(o.b);u.remove()}if(!mine.length)await sleep(900);p.sing=false;t.className='pols'}});
+      inmates.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='polbtn';b.setAttribute('aria-label','שומעים את הקול');b.style.cssText=`left:${CELLS[i].x-6.6}%;top:${CELLS[i].y-33}%;width:13.2%;height:33%;z-index:6`;W.appendChild(b);b.onclick=async()=>{if(p.sing)return;p.sing=true;p.quiet=false;MUS.tick();t.className='pols jump';SFX.boing();const mine=p.vo.filter(o=>o.i===order[i]);for(const o of mine){if(!live())break;const u=document.createElement('div');u.className='polbub';u.style.cssText=`left:${CELLS[i].x}%;bottom:auto;top:${CELLS[i].y-44}%`;u.innerHTML=hand(o.v)+`<span>${o.v.toUpperCase()}</span>`;W.appendChild(u);await REC.play(o.b);u.remove()}if(!mine.length)await sleep(900);p.sing=false;t.className='pols'}});
       p.busy=false;$('polfoot').innerHTML=`<div class="pzfmsg polwow">תפסתם את כל הגנבים והכנסתם אותם לכלא! איזה שוטרים אלופים! 🏅</div>${p.vo.length?'<p class="muted" style="margin:0">לוחצים על גנב בתא – ושומעים את הקול שלך 🎤</p>':''}<div class="row"><button class="btn sun" id="polagain" type="button">🔄 עוד פעם</button><button class="btn leaf" id="polmenu" type="button">משחק אחר</button></div>`;
       $('polagain').onclick=()=>{polStart(d);render()};$('polmenu').onclick=()=>{d.pol=null;render()}}};
   const all=q=>[...W.querySelectorAll(q)];
