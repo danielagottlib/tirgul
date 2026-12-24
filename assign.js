@@ -68,5 +68,9 @@ window.MY_ASSIGN={
  ],
  "WZJJ-QSLA": [
   "ts-s"
+ ],
+ "W8AB-L6M3": [
+  "vowel-ae",
+  "nikud"
  ]
 };
