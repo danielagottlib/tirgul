@@ -107,8 +107,10 @@ window.renderTK=function(d,shell){
 
   /* the speaking step: a picture, the two letters lighting up in the order of saying, and the recording */
   const speak=(k,cb)=>{const ov=document.createElement('div');ov.className='overlay';
-    ov.innerHTML=`<div class="card stage pop-in tksay" style="position:relative"><button class="tkear" type="button" aria-label="שומעים">🔊</button><div class="tkpic">${W[k].p}</div>${p.lv?`<div class="tksen">${LT(k)}<i>＋</i><span>${SEN[k][1]}</span></div>`:LT(k)}<div id="tkrec"></div></div>`;
-    document.body.appendChild(ov);S.overlay=true;const host=ov.querySelector('#tkrec'),ear=ov.querySelector('.tkear');ear.onclick=()=>saySyl(p.lv?SEN[k][0]:W[k].say);
+    ov.innerHTML=`<div class="card stage pop-in tksay" style="position:relative"><button class="tkear" type="button" aria-label="שומעים">🔊</button><p class="muted" style="margin:0 60px 4px;font-size:19px">שומעים – ואז אומרים</p><div class="tkpic">${W[k].p}</div>${p.lv?`<div class="tksen">${LT(k)}<i>＋</i><span>${SEN[k][1]}</span></div>`:LT(k)}<div id="tkrec"></div></div>`;
+    document.body.appendChild(ov);S.overlay=true;const host=ov.querySelector('#tkrec'),ear=ov.querySelector('.tkear');hear=()=>{if(!host.querySelector('#recMsg,.ears'))saySyl(p.lv?SEN[k][0]:W[k].say)};ear.onclick=hear;
+    /* the word is said by itself when the picture opens (two letters are not enough to know which word it is); a tap on the picture says it again */
+    {const pic=ov.querySelector('.tkpic');pic.style.cursor='pointer';pic.onclick=hear;setTimeout(()=>{if(ov.isConnected)hear()},450)}
     /* the site's voice is cut when the recording starts */
     new MutationObserver(()=>{if(host.querySelector('#recMsg,.ears')){ear.style.visibility='hidden';try{if(window._sylA)window._sylA.pause()}catch(e){}}}).observe(host,{childList:true});
     const fin=()=>{ov.remove();S.overlay=false;if(!live())return;addStar();cb()};
