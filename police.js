@@ -5,7 +5,16 @@
    3. jail: before every thief goes into a cell the child says A or E again; at the end a key locks everything,
       and a tap on a thief plays the child's own recordings. State lives in d.pol. */
 (function(){
-const PIC=n=>'scn/pol-'+n,TH=i=>PIC('t'+i+'.png');
+const ALT={},FROM={},PIC=n=>ALT[n]||'scn/pol-'+n,TH=i=>PIC('t'+i+'.png');
+/* an internet filter may give back a blank 1x1 picture (it looks like a white square). Every picture is checked; a blocked one is
+   replaced by another pose of the same figure, and a blocked thief by another thief in other colours */
+const FAM=[['c0.png','c1.png','c2.png'],['d0.png','d1.png','d2.png'],[0,1,2,3,4,5,6,7].map(i=>'t'+i+'.png')],SEEN={};
+const probe=n=>SEEN[n]||(SEEN[n]=new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>=20?im:null);im.onerror=()=>r(null);im.src='scn/pol-'+n}));
+const heal=async names=>{await Promise.all(names.map(async n=>{if(ALT[n]||await probe(n))return;const f=FAM.find(a=>a.includes(n));if(!f)return;const at=f.indexOf(n);let im=null;
+    for(let k=1;k<f.length&&!im;k++){const j=(at+k)%f.length;im=await probe(f[j]);if(im)FROM[n]=j}if(!im)return;
+    if(n[0]!=='t'){ALT[n]=im.src}else{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=im.naturalWidth;c.height=im.naturalHeight;try{g.filter='hue-rotate('+(100+at*35)+'deg)'}catch(e){}g.translate(c.width,0);g.scale(-1,1);g.drawImage(im,0,0);ALT[n]=c.toDataURL('image/png')}
+    document.querySelectorAll('img').forEach(e=>{if((e.getAttribute('src')||'')==='scn/pol-'+n)e.src=ALT[n]})}))};
+heal(['c1.png','d1.png']);
 /* hiding places in % of the picture: x = middle, y = the line he hides behind, h = how much room there is above it; side = he peeks from the left of a trunk */
 const SCENES=[{bg:'day',spots:[{x:11.5,y:64.6,h:15},{x:38.3,y:57,h:15},{x:84,y:65.5,h:15}]},
  {bg:'park',spots:[{x:13.8,y:52,h:15},{x:65,y:77,h:37,side:1},{x:86.6,y:60,h:11.5}]},
@@ -13,6 +22,13 @@ const SCENES=[{bg:'day',spots:[{x:11.5,y:64.6,h:15},{x:38.3,y:57,h:15},{x:84,y:6
 const CELLS=[0,1,2,3,4,5,6,7].map(i=>({x:[15.9,38.7,61.1,83.9][i%4],y:i<4?46:89.5}));
 const TOTAL=8;
 /* half A, half E, never three of the same in a row */
+/* the ש version (d.pol.mode='sh'): instead of A / E the child says a sentence about the policeman. [on the screen, for the voice]
+   שׁ (with the dot on the right) is coloured; the ש of שָׂם is an S sound and stays plain */
+const THING=['שַׂק','עוּגָה','יַהֲלוֹם','מְנוֹרָה','בָּנָנוֹת','גִּיטָרָה','שָׁעוֹן','דֻּבִּי'];
+/* the sentence always names what this thief is holding in the picture (also when his picture was replaced by another thief) */
+const SH={city:THING.map(x=>'הַשּׁוֹטֵר תָּפַס אֶת הַגַּנָּב שֶׁמַּחֲזִיק '+x),drive:'הַשּׁוֹטֵר נוֹסֵעַ לַמִּשְׁטָרָה',jail:THING.map(x=>'הַשּׁוֹטֵר שָׂם בַּכֶּלֶא אֶת הַגַּנָּב שֶׁמַּחֲזִיק '+x)};
+const shSay=(ph,i)=>SH[ph][FROM['t'+i+'.png']??i];window.POL_SH=SH;
+const shHl=t=>t.replace(/ש[\u05B0-\u05BC]*\u05C1[\u05B0-\u05BC]*/g,'<span class="polsh">$&</span>');
 const signs=()=>{let r;do{r=shuffle(['a','a','a','a','e','e','e','e'])}while(r.some((v,i)=>i>1&&v===r[i-1]&&v===r[i-2]));return r};
 
 const CSS=`
@@ -44,7 +60,8 @@ const CSS=`
 .polfoot{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0 2px;min-height:58px}.polbig{font-size:clamp(21px,4vw,30px)!important;animation:pzwob .8s ease-in-out infinite}
 .polsay .polrow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,40px);margin:4px 0 10px}.polsay .polrow .who{height:min(32vh,250px);max-width:36vw;object-fit:contain}.polsay .hand{display:flex;flex-direction:column;align-items:center;gap:4px}.polsay .hand img{height:min(24vh,190px);max-width:40vw;object-fit:contain}.polsay .hand b{font-size:min(15vh,110px);line-height:1;color:#22305c}
 .poltile{width:100%;display:flex;align-items:center;gap:16px;border:4px solid #ffc933;border-radius:26px;padding:0 18px;height:clamp(110px,20vw,170px);background:#20407c center 62%/cover;color:#fff;font:inherit;font-weight:800;cursor:pointer;overflow:hidden;position:relative;margin:8px 0 6px;box-shadow:0 6px 0 #c99a1b}.poltile::before{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,28,70,.9) 35%,transparent)}.poltile span{position:relative;font-size:clamp(21px,4vw,34px);text-align:right;line-height:1.2}.poltile small{display:block;font-size:clamp(14px,2.2vw,18px);font-weight:600}.poltile img{position:absolute;left:4%;bottom:-6%;height:96%}.poltile img+img{left:auto;left:24%;height:66%}
-.polmus{font-size:16px!important;padding:8px 14px!important;min-height:0!important}@media(max-width:560px){.poltile img+img{display:none}}`;
+.polmus{font-size:16px!important;padding:8px 14px!important;min-height:0!important}@media(max-width:560px){.poltile img+img{display:none}}
+.polsh{color:#e0312b}.polsent{font-size:clamp(28px,5.6vw,46px);font-weight:800;line-height:1.5;color:#22305c;text-align:center;text-wrap:balance;margin:2px 0 8px}.polsay .polrow .who.cop{height:min(36vh,280px)}.polhear{margin:0 auto 12px!important;display:block}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
 
 /* background music: an original action tune, composed here in code (one 16-bar loop rendered once into a buffer), played quietly in its own
@@ -96,12 +113,15 @@ const MUS=(()=>{let ac=null,g=null,src=null,buf=null,busy=false,iv=0,onNow=false
   document.addEventListener('visibilitychange',()=>{if(iv)tick()});document.addEventListener('pointerdown',()=>{if(iv&&onNow&&ac&&ac.state!=='running')ac.resume()});
   return{tick,label,start(){if(!iv)iv=setInterval(tick,150);tick()},flip(){store.set('polmus',off()?'1':'0');tick()},get info(){return{on:onNow,state:ac&&ac.state,buf,gain:g&&g.gain.value,iv}}}})();
 window.polMusic=MUS;
-window.polTile=()=>`<button class="poltile" id="poltile" type="button" style="background-image:url(${PIC('night.jpg')})"><span>🚓 השוטר והגנבים<small>תופסים גנבים בעיר הגדולה עם E ו־A</small></span><img src="${PIC('c1.png')}" alt=""><img src="${PIC('d1.png')}" alt=""></button>`;
-window.polStart=d=>{S.stage='vowel';S.recDl=false;d.pol={ph:'city',n:0,j:0,sg:signs(),js:signs(),vo:[],busy:false};
-  [...Array.from({length:8},(x,i)=>'t'+i+'.png'),'c0.png','c1.png','c2.png','d0.png','d1.png','d2.png','van.png','day.jpg','park.jpg','night.jpg','jail.jpg'].forEach(n=>{new Image().src=PIC(n)})};
+window.polTile=sh=>`<button class="poltile" id="poltile" type="button" style="background-image:url(${PIC('night.jpg')})"><span>🚓 השוטר והגנבים<small>${sh?'משפטים עם ש: השוטר תפס את הגנב שמחזיק עוגה…':'תופסים גנבים בעיר הגדולה עם E ו־A'}</small></span><img src="${PIC('c1.png')}" alt=""><img src="${PIC('d1.png')}" alt=""></button>`;
+window.polStart=(d,mode)=>{const sh=mode==='sh';if(!sh)S.stage='vowel';S.recDl=false;if(sh)loadScriptOnce('tts-pol.js?v=1',()=>{});d.pol={ph:'city',n:0,j:0,mode:mode||'ae',sg:signs(),js:signs(),vo:[],busy:false};
+  [...Array.from({length:8},(x,i)=>'t'+i+'.png'),'c0.png','c1.png','c2.png','d0.png','d1.png','d2.png','van.png','day.jpg','park.jpg','night.jpg','jail.jpg'].forEach(probe);heal(FAM.flat())};
 
 window.renderPolice=function(d,shell){
-  const p=d.pol,H=window.VOWEL_IMG||{};p.quiet=p.sing=false;const hand=v=>H[v]?`<img src="${H[v]}" alt="">`:(v==='a'?'✋':'🫳');
+  const p=d.pol,H=window.VOWEL_IMG||{};p.quiet=p.sing=false;const sh=p.mode==='sh',out=()=>{const own=d.game&&d.game.kind==='polsh';d.pol=null;if(own)go(d.from||'mine');else render()};
+  /* the little bubble above a thief / his cell: the hand sign with its letter, or the letter ש */
+  const mark=v=>sh?'<span class="polsh">שׁ</span>':hand(v)+`<span>${v.toUpperCase()}</span>`;
+  const hand=v=>H[v]?`<img src="${H[v]}" alt="">`:(v==='a'?'✋':'🫳');
   const done=p.ph==='jail'?p.j:p.n;
   shell(`<div class="card stage"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="polback" type="button">→ לכל המשחקים</button><h2 style="margin:0">🚓 השוטר והגנבים</h2><button class="btn ghost polmus" id="polmus" type="button">${MUS.label()}</button><span class="pzprog" id="polnum">${done} / ${TOTAL}</span></div>
     <p class="muted" id="polhelp" style="text-align:center;margin:8px 0 2px;font-size:clamp(16px,2.6vw,21px)"></p>
@@ -115,7 +135,7 @@ window.renderPolice=function(d,shell){
   size();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(size)).observe(wrap.parentElement);
   const wide=()=>W.offsetWidth>wrap.clientWidth+4;
   const look=(x,smooth)=>{if(wide())wrap.scrollTo({left:W.offsetWidth*x/100-wrap.clientWidth/2,behavior:smooth===false?'auto':'smooth'})};
-  $('polback').onclick=()=>{if(S.overlay)return;d.pol=null;render()};
+  $('polback').onclick=()=>{if(S.overlay)return;out()};
   $('polmus').onclick=e=>{MUS.flip();e.currentTarget.textContent=MUS.label()};MUS.start();
   /* a figure standing on the ground: x,y = its feet, in % of the picture */
   const fig=(src,x,y,h,cls)=>{const e=document.createElement('div');e.className='pols '+(cls||'');e.style.cssText=`left:${x}%;top:${y}%;height:${h}%`;e.innerHTML=`<img src="${PIC(src)}" alt="">`;W.appendChild(e);return e};
@@ -127,8 +147,11 @@ window.renderPolice=function(d,shell){
   const van=(x,y,w,heads,drv)=>{const e=document.createElement('div');e.className='polvan';e.style.cssText=`left:${x}%;top:${y}%;width:${w}%`;e.innerHTML=`<img src="${PIC('van.png')}" alt=""><div class="lamp"></div><div class="polhead drv">${drv?`<img src="${PIC('c0.png')}" alt="">`:''}</div>`+Array.from({length:heads},(q,i)=>`<div class="polhead" style="${headPos(i)}"><img src="${TH(i)}" alt=""></div>`).join('');W.appendChild(e);return e};
   /* the child sees the hand sign and says A or E; the recording is kept only in this page */
   const speak=(v,i,title,cb)=>{const ov=document.createElement('div');ov.className='overlay';
-    ov.innerHTML=`<div class="card stage pop-in pzsay polsay"><p class="muted" style="margin:0 0 4px;font-size:20px">${title}</p><div class="polrow"><img class="who" src="${TH(i)}" alt=""><div class="hand">${hand(v)}<b>${v.toUpperCase()}</b></div></div><div id="polrec"></div></div>`;
+    ov.innerHTML=sh?`<div class="card stage pop-in pzsay polsay"><p class="muted" style="margin:0 0 4px;font-size:20px">${title}</p><div class="polrow"><img class="who cop" src="${PIC('c1.png')}" alt="">${i==null?`<img class="who" src="${PIC('van.png')}" alt="">`:`<img class="who" src="${TH(i)}" alt="">`}</div><div class="polsent" dir="rtl">${shHl(v)}</div><button class="btn polhear" type="button">🔊 שומעים</button><div id="polrec"></div></div>`
+      :`<div class="card stage pop-in pzsay polsay"><p class="muted" style="margin:0 0 4px;font-size:20px">${title}</p><div class="polrow"><img class="who" src="${TH(i)}" alt=""><div class="hand">${hand(v)}<b>${v.toUpperCase()}</b></div></div><div id="polrec"></div></div>`;
     document.body.appendChild(ov);S.overlay=true;MUS.tick();const host=ov.querySelector('#polrec');
+    /* the site's voice says the sentence on request; it is cut when the recording starts, so it never gets into the child's recording */
+    if(sh){const hb=ov.querySelector('.polhear');hb.onclick=()=>saySyl(v);new MutationObserver(()=>{if(host.querySelector('#recMsg,.ears')){hb.style.visibility='hidden';try{if(window._sylA)window._sylA.pause()}catch(e){}}}).observe(host,{childList:true})}
     const fin=()=>{ov.remove();S.overlay=false;if(!live())return;addStar();cb()};
     if(REC.state==='no'){host.innerHTML='<button class="btn leaf" type="button">⭐ אמרתי!</button>';host.firstChild.onclick=fin}
     else recStep(host,fin,{onBlob:b=>{if(b&&b.size)p.vo.push({i,v,b})}})};
@@ -144,9 +167,9 @@ window.renderPolice=function(d,shell){
     look(si===0?14:40,false);
     /* every hiding place keeps its own thief: spot k hides thief number base+k */
     sc.spots.forEach((s,k)=>{if(p.got.includes(k))return;const b=document.createElement('button'),i=base+k;b.type='button';b.className='polbtn polhide'+(s.side?' side':'');b.setAttribute('aria-label','גנב מתחבא');b.style.cssText=`left:${s.x}%;top:${s.y}%;width:${s.side?13:12}%;height:${s.h}%`;b.innerHTML=`<img src="${TH(i)}" alt="" style="height:${s.side?100:36/s.h*100}%;animation-delay:-${(p.order[k]*1.35+.6).toFixed(2)}s">`;W.appendChild(b);b.onclick=()=>{if(!p.busy&&!S.overlay)found(k,i,s,b)}});
-    const found=async(k,i,s,b)=>{p.busy=true;const v=p.sg[p.n];SFX.boing();b.remove();look(s.x);
+    const found=async(k,i,s,b)=>{p.busy=true;const v=sh?shSay('city',i):p.sg[p.n];SFX.boing();b.remove();look(s.x);
       const x=Math.max(27,Math.min(90,s.x)),t=fig('t'+i+'.png',s.x,s.y+14,34,'scare');t.style.zIndex=6;await mv(t,{left:x,top:97,height:46},450,'cubic-bezier(.3,-.4,.5,1)');
-      help('מצאנו גנב! מה כתוב לו?');t.insertAdjacentHTML('beforeend',`<div class="polbub">${hand(v)}<span>${v.toUpperCase()}</span></div>`);SFX.star();await wait(1100);
+      help(sh?'מצאנו גנב! מה הוא מחזיק?':'מצאנו גנב! מה כתוב לו?');t.insertAdjacentHTML('beforeend',`<div class="polbub">${mark(v)}</div>`);SFX.star();await wait(1100);
       speak(v,i,'אומרים – והכלב יוצא לתפוס אותו!',async()=>{t.querySelector('.polbub').remove();
         /* the policeman whistles, the thief runs away and the dog chases him */
         pic(cop,'c1.png');cop.classList.remove('idle');look(20);help('קָדִימָה, לִתְפֹּס! 🐕');SFX.siren();await wait(650);
@@ -176,7 +199,7 @@ window.renderPolice=function(d,shell){
     look(50,false);let k=0;
     $('polfoot').innerHTML='<button class="btn coral polbig" id="polsir" type="button">🚨 סירנה!</button>';
     const dog=fig('d1.png',-20,99,24,'dogrun');dog.style.zIndex=13;
-    $('polsir').onclick=async()=>{if(p.busy)return;k++;SFX.siren();SFX.whoosh();W.classList.add('siren');vn.classList.add('on','go');const st=$('polstrip');st.classList.add('go');const an=st.getAnimations?st.getAnimations()[0]:null;if(an)an.updatePlaybackRate(k);bits(16,88,['💨'],6);
+    $('polsir').onclick=async()=>{if(p.busy||S.overlay)return;if(sh&&!p.said){speak(SH.drive,null,'אומרים – והניידת יוצאת לדרך!',()=>{p.said=true;$('polsir').click()});return}k++;SFX.siren();SFX.whoosh();W.classList.add('siren');vn.classList.add('on','go');const st=$('polstrip');st.classList.add('go');const an=st.getAnimations?st.getAnimations()[0]:null;if(an)an.updatePlaybackRate(k);bits(16,88,['💨'],6);
       if(k===1){help('ניי־נו־ניי־נו! עוד סירנה – ונוסעים מהר יותר! 🚓');mv(dog,{left:12},1200,'ease-out')}
       if(k===2)help('הכלב רץ איתנו! עוד! 🐕');if(k===3)help('הכי מהר בעולם!!! עוד פעם אחת! 💨');
       if(k>=4){p.busy=true;$('polsir').disabled=true;help('מגיעים לכלא… 🏰');await wait(1600);SFX.launch();mv(dog,{left:125},1300,'ease-in');await mv(vn,{left:150},1300,'ease-in');p.ph='jail';p.j=0;p.busy=false;render()}};
@@ -189,9 +212,9 @@ window.renderPolice=function(d,shell){
   for(let i=0;i<p.j;i++)put(i);
   const cop=fig('c0.png',5.5,100,40,'idle'),dog=fig('d0.png',94,100,24,'idle');dog.style.zIndex=cop.style.zIndex=7;
   const step=async()=>{if(p.j>=TOTAL){lockAll();return}
-    const i=p.j,v=p.js[i];p.busy=true;help(i?'מי הבא בתור? לוחצים על הגנב!':'הגענו לכלא! לוחצים על הגנב, אומרים – והוא נכנס לתא!');look(50);
+    const i=p.j,v=sh?shSay('jail',order[i]):p.js[i];p.busy=true;help(i?'מי הבא בתור? לוחצים על הגנב!':'הגענו לכלא! לוחצים על הגנב, אומרים – והוא נכנס לתא!');look(50);
     const b=document.createElement('button');b.type='button';b.className='polbtn pols run';b.setAttribute('aria-label','הגנב הבא');b.style.cssText='left:-12%;top:100%;height:50%;z-index:8';b.innerHTML=`<img src="${TH(order[i])}" alt="">`;W.appendChild(b);
-    await mv(b,{left:50},900,'ease-out');b.classList.remove('run');b.classList.add('idle');b.insertAdjacentHTML('beforeend',`<div class="polbub">${hand(v)}<span>${v.toUpperCase()}</span></div>`);p.busy=false;
+    await mv(b,{left:50},900,'ease-out');b.classList.remove('run');b.classList.add('idle');b.insertAdjacentHTML('beforeend',`<div class="polbub">${mark(v)}</div>`);p.busy=false;
     b.onclick=()=>{if(p.busy||S.overlay)return;p.busy=true;SFX.pop();speak(v,order[i],'אומרים – והוא נכנס לתא!',async()=>{const c=CELLS[i];b.querySelector('.polbub').remove();b.classList.remove('idle');b.classList.add('scare');pic(cop,'c1.png');SFX.whoosh();look(c.x);
       await mv(b,{left:(50+c.x)/2,top:Math.max(48,c.y-14),height:40},330,'ease-out');await mv(b,{left:c.x,top:c.y-1.5,height:27},330,'ease-in');b.remove();put(i).classList.add('scare');
       cells[i].classList.add('shut');SFX.crack();await wait(330);bits(c.x,c.y-14,['⭐','✨'],10);SFX.good();p.j++;tick(p.j);help(['הדלת נסגרה! 🔒','יופי! עוד אחד בתא!','נכנס! 😄'][i%3]);await wait(750);pic(cop,'c0.png');step()})}};
@@ -200,12 +223,12 @@ window.renderPolice=function(d,shell){
     $('polkey').onclick=async()=>{if(p.busy)return;p.busy=p.quiet=true;MUS.tick();$('polfoot').innerHTML='';later(()=>{p.quiet=false},9500);
       for(let i=0;i<TOTAL;i++){const s=document.createElement('span');s.className='pollock';s.textContent='🔒';s.style.cssText=`left:${CELLS[i].x}%;top:${CELLS[i].y-15}%`;W.appendChild(s);SFX.pop();bits(CELLS[i].x,CELLS[i].y-15,['✨'],5);await wait(230)}
       await wait(300);SFX.fanfare();pic(cop,'c2.png');cop.className='pols jump';pic(dog,'d2.png');dog.className='pols jump';mv(cop,{left:38,height:58},700,'ease-out');mv(dog,{left:64,height:36},700,'ease-out');
-      W.classList.add('siren');later(()=>W.classList.remove('siren'),2500);pzRain(['🏅','🚓','⭐','🎉','🐾']);pzCheer();later(pzTune,1800);for(let q=0;q<7;q++)later(()=>bits(12+Math.random()*76,15+Math.random()*50,['🎆','⭐','🎉','✨'],14),q*450);
+      W.classList.add('siren');later(()=>W.classList.remove('siren'),2500);pzRain(['🏅','🚓','⭐','🎉','🐾']);pzCheer();later(pzTune,1800);for(let q=0;q<7;q++)later(()=>bits(12+Math.random()*76,15+Math.random()*50,['🌟','⭐','🎉','✨'],14),q*450);
       help('העיר הגדולה בטוחה! 🏙️');await wait(3200);
       mv(cop,{left:5.5,height:40},600);mv(dog,{left:94,height:24},600);all('.pollock').forEach(e=>e.remove());
-      inmates.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='polbtn';b.setAttribute('aria-label','שומעים את הקול');b.style.cssText=`left:${CELLS[i].x-6.6}%;top:${CELLS[i].y-33}%;width:13.2%;height:33%;z-index:6`;W.appendChild(b);b.onclick=async()=>{if(p.sing)return;p.sing=true;p.quiet=false;MUS.tick();t.className='pols jump';SFX.boing();const mine=p.vo.filter(o=>o.i===order[i]);for(const o of mine){if(!live())break;const u=document.createElement('div');u.className='polbub';u.style.cssText=`left:${CELLS[i].x}%;bottom:auto;top:${CELLS[i].y-44}%`;u.innerHTML=hand(o.v)+`<span>${o.v.toUpperCase()}</span>`;W.appendChild(u);await REC.play(o.b);u.remove()}if(!mine.length)await sleep(900);p.sing=false;t.className='pols'}});
+      inmates.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='polbtn';b.setAttribute('aria-label','שומעים את הקול');b.style.cssText=`left:${CELLS[i].x-6.6}%;top:${CELLS[i].y-33}%;width:13.2%;height:33%;z-index:6`;W.appendChild(b);b.onclick=async()=>{if(p.sing)return;p.sing=true;p.quiet=false;MUS.tick();t.className='pols jump';SFX.boing();const mine=p.vo.filter(o=>o.i===order[i]);for(const o of mine){if(!live())break;const u=document.createElement('div');u.className='polbub';u.style.cssText=`left:${CELLS[i].x}%;bottom:auto;top:${CELLS[i].y-44}%`;u.innerHTML=mark(o.v);W.appendChild(u);await REC.play(o.b);u.remove()}if(!mine.length)await sleep(900);p.sing=false;t.className='pols'}});
       p.busy=false;$('polfoot').innerHTML=`<div class="pzfmsg polwow">תפסתם את כל הגנבים והכנסתם אותם לכלא! איזה שוטרים אלופים! 🏅</div>${p.vo.length?'<p class="muted" style="margin:0">לוחצים על גנב בתא – ושומעים את הקול שלך 🎤</p>':''}<div class="row"><button class="btn sun" id="polagain" type="button">🔄 עוד פעם</button><button class="btn leaf" id="polmenu" type="button">משחק אחר</button></div>`;
-      $('polagain').onclick=()=>{polStart(d);render()};$('polmenu').onclick=()=>{d.pol=null;render()}}};
+      $('polagain').onclick=()=>{polStart(d,p.mode);render()};$('polmenu').onclick=out;try{logEv('סיום משחק',titleFor()+(d.game&&d.game.kind!=='polsh'?' – השוטר והגנבים':''),'')}catch(e){}}};
   const all=q=>[...W.querySelectorAll(q)];
   look(50,false);step()};
 })();
