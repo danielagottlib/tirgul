@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=18"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=19"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -2742,8 +2742,11 @@ function renderHome(){
   app.querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>go('mine'));
 }
 /* personal games: only the games Daniela ticked for this child, no levels */
+/* games with "sec" are shown under a heading of their own (e.g. "משחקי ש לאלופים"), before the other games */
+const bySec=gs=>{const m=new Map();gs.filter(g=>g.sec).forEach(g=>m.set(g.sec,[...(m.get(g.sec)||[]),g]));const rest=gs.filter(g=>!g.sec);return [...m.entries(),...(rest.length?[[m.size?'⭐ עוד משחקים אישיים':'',rest]]:[])]};
+const mgBoxes=(cls,off)=>bySec(myGames()).map(([h,l])=>(h?`<b style="flex-basis:100%;grid-column:1/-1;margin-top:6px">${esc(h)}</b>`:'')+l.map(g=>`<label><input type="checkbox" class="${cls}" value="${esc(g.id)}"${off?' disabled':''}> ${g.icon} ${esc(g.name)}</label>`).join('')).join('');
 function renderMine(){const gs=myAssigned(S.code),p=prog();
-  app.innerHTML=header('המשחקים שלי','home')+(gs.length?`<div class="grid">${gs.map(g=>{const n=(p.games['mine|'+g.id]||{}).s||0;return `<button class="tile" data-mg="${esc(g.id)}" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${n?`<span class="tbadge">⭐ ${n}</span>`:''}<span class="big">${g.icon}</span>${esc(g.name)}${g.sub?`<span class="sub">${esc(g.sub)}</span>`:''}</button>`}).join('')}</div>`:'<div class="card stage"><p class="muted">עוד אין כאן משחקים.</p></div>');
+  app.innerHTML=header('המשחקים שלי','home')+(gs.length?bySec(gs).map(([h,l])=>`${h?`<div style="text-align:center;margin:18px 0 12px"><h2 style="display:inline-block;margin:0;padding:8px 26px;border-radius:30px;background:#FFF7E0;border:3px solid #E5A93A;color:#8A4B08;box-shadow:0 4px 12px rgba(0,0,0,.2)">${esc(h)}</h2></div>`:''}<div class="grid">${l.map(g=>{const n=(p.games['mine|'+g.id]||{}).s||0;return `<button class="tile" data-mg="${esc(g.id)}" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${n?`<span class="tbadge">⭐ ${n}</span>`:''}<span class="big">${g.icon}</span>${esc(g.name)}${g.sub?`<span class="sub">${esc(g.sub)}</span>`:''}</button>`}).join('')}</div>`).join(''):'<div class="card stage"><p class="muted">עוד אין כאן משחקים.</p></div>');
   bindCommon();app.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.mg;startAct('mine','mine')})}
 /* voicing pairs: a = voiced (ב ד ג ז V), b = voiceless (פ ת ק ס F) */
 const vLab=x=>x==='V'?'ו/ב':x==='F'?'פ':x==='ב'?'בּ':x==='פ'?'פּ':x;
@@ -5901,7 +5904,7 @@ function renderTherapist(){
     <fieldset class="vonly" hidden><legend>עד איזה שלב פתוח (קולי ובלתי קולי)</legend><select class="txt" id="vstageSel">${['הגרון המזמזם','רועש או שקט?','ממיינים מילים 1','ממיינים מילים 2','זוגות מילים','משחקי אמירה (הכל פתוח)'].map((t,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${i+1}. ${t}</option>`).join('')}</select>
       </fieldset>
     <fieldset><legend>שפה</legend><div class="checks">${GOAL_LANG.map(g=>`<label><input type="checkbox" id="l${g.bit}" data-bit="${g.bit}"> ${g.name}</label>`).join('')}</div></fieldset>
-    <fieldset class="mgset"><legend>⭐ משחקים אישיים</legend><p class="muted" style="font-size:14px;margin:0 0 6px">בלי שלבים: המטופל יראה רק את המשחקים שסימנת.</p>${myGames().length?`<div class="checks">${myGames().map(g=>`<label><input type="checkbox" class="mgc" value="${esc(g.id)}"> ${g.icon} ${esc(g.name)}</label>`).join('')}</div>`:'<p class="muted">עדיין אין משחקים אישיים.</p>'}</fieldset>
+    <fieldset class="mgset"><legend>⭐ משחקים אישיים</legend><p class="muted" style="font-size:14px;margin:0 0 6px">בלי שלבים: המטופל יראה רק את המשחקים שסימנת.</p>${myGames().length?`<div class="checks">${mgBoxes('mgc')}</div>`:'<p class="muted">עדיין אין משחקים אישיים.</p>'}</fieldset>
     <div class="err" id="terr" role="alert"></div>
     <button class="btn leaf" type="submit">יצירת קוד</button>
   </form></div>
@@ -5917,7 +5920,7 @@ function renderTherapist(){
     <p class="muted">לא צריך את זה כשיוצרים קוד חדש (שם מסמנים את המשחקים בטופס למעלה). כאן משנים משחקים למטופל קיים: בוחרים אותו, מסמנים וי ליד כל משחק שהוא יראה, ושומרים. הקוד שלו נשאר אותו קוד.</p>
     ${(()=>{const seen=new Set(),pats=savedList().filter(r=>!isBlocked(r.c)&&!replacedBy(r.c)).filter(r=>{const k=(r.n||'')+'|'+fmtCode(r.c);if(seen.has(k))return false;seen.add(k);return true});
       return pats.length?`<select class="txt" id="mgPat"><option value="">בוחרים מטופל...</option>${pats.map(r=>`<option value="${esc(fmtCode(r.c))}">${esc(r.n||'ללא שם')} · ${esc(fmtCode(r.c))}${myAssigned(r.c).length?' · ⭐'+myAssigned(r.c).length:''}</option>`).join('')}</select>
-        <div class="checks" id="mgChecks" style="margin-top:8px">${myGames().map(g=>`<label><input type="checkbox" class="mge" value="${esc(g.id)}" disabled> ${g.icon} ${esc(g.name)}</label>`).join('')}</div>
+        <div class="checks" id="mgChecks" style="margin-top:8px">${mgBoxes('mge',true)}</div>
         <div class="row" style="justify-content:flex-start"><button class="btn leaf" id="mgSaveBtn" type="button" disabled>שמירה</button></div><p class="muted" id="mgStat"></p>`
         :'<p class="muted">עדיין אין מטופלים שמורים במכשיר הזה. יוצרים קוד למעלה.</p>'})()}
   </div>
