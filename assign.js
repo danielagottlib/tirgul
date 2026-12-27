@@ -76,5 +76,10 @@ window.MY_ASSIGN={
  "7XFN-7APG": [
   "tk-words",
   "r-police"
+ ],
+ "SPLC-3H24": [
+  "sh-practice",
+  "sh-police",
+  "bubbles-seq"
  ]
 };
