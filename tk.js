@@ -97,7 +97,7 @@ const fresh=(g,lv)=>({g,lv:lv||0,o:order(),n:0,got:[],vo:{},busy:false,end:false
 window.tkStart=(d,g)=>{d.tk=fresh(g,d.tkLv)};
 
 /* the story game of level 2 lives in its own file and is loaded only when level 2 is chosen */
-const K2=cb=>loadScriptOnce('tk2.js?v=1',cb);
+const K2=cb=>loadScriptOnce('tk2.js?v=2',cb);
 window.renderTK=function(d,shell){
   if(d.k2&&window.renderK2){renderK2(d,shell);return}
   loadScriptOnce('tts-tk.js?v=1',()=>{});['train','bear','fish'].forEach(n=>{new Image().src=TP(n)});
