@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=19"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=20"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -1900,6 +1900,8 @@ const RECIPES=[{name:'פיצה',final:'הפיצה',kind:'pizza',into:'פיצה',
 const SPOS_IMG={plate:[[38,44],[62,44],[50,54],[32,56],[68,56],[50,36]],pot:[[38,33],[62,33],[50,40],[32,40],[68,40],[50,29]],bowl:[[36,31],[64,31],[50,38],[26,36],[74,36],[50,26]],pan:[[28,47],[46,45],[36,58],[22,58],[50,57],[38,40]],cake:[[38,33],[62,33],[50,40],[30,38],[70,38],[50,28]],pizza:[[50,30],[30,46],[70,46],[38,68],[62,68],[50,50]]};
 const SPOS={plate:[[38,50],[62,50],[50,60],[30,58],[70,58],[50,42]],pan:[[36,40],[60,36],[48,52],[30,56],[64,56],[46,30]],pot:[[38,25],[62,25],[50,31],[30,30],[70,30],[50,20]],bowl:[[36,22],[64,22],[50,30],[26,28],[74,28],[50,15]],cake:[[38,24],[62,24],[50,31],[28,29],[72,29],[50,18]],pizza:[[50,26],[28,46],[72,46],[38,70],[62,70],[50,48]]};
 /* real dish pictures (Gemini) load on demand from dishes.js; until then the drawn versions are used */
+/* a game whose pictures sit inside a script (an internet filter turns some picture files into white squares): first the pictures, then the game */
+function withPics(pics,js,cb){loadScriptOnce(pics,()=>loadScriptOnce(js,cb))}
 function loadScriptOnce(src,cb){window._ls=window._ls||{};if(window._ls[src]==='ok'){cb&&cb();return}if(window._ls[src]){return}window._ls[src]='loading';const s=document.createElement('script');s.src=src;s.onload=()=>{window._ls[src]='ok';cb&&cb()};s.onerror=()=>{window._ls[src]='fail'};document.head.appendChild(s)}
 const DFILL={plate:[0,0,0,0],pot:[22,25,56,22],bowl:[16,27,68,17],pan:[13,37,50,30],cake:[0,0,0,0],pizza:[0,0,0,0]};
 function dishArt(R,p){const k=R.kind,c=R.color||({pot:'#E9A23B',bowl:'#BFE3A5',cake:'#F7C6D9',pizza:'#E2563B',pan:'#D9472B'})[k];
@@ -4233,9 +4235,9 @@ function renderAct(){
     return;
   }
   /* the policeman game with ש sentences: a tile inside "תרגול ש" and a personal game of its own (kind 'polsh'); tk.js = the games of ט / כ and ד / ג in one word */
-  if(S.act==='mine'&&['shpractice','polsh'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=5',()=>{if(S.data===d)render()});else{if(d.game.kind==='polsh'&&!d.pol){S.sound=SOUNDS.findIndex(s=>s.id==='sh');polStart(d,'sh')}if(d.pol){renderPolice(d,shell);return}}
-    if(d.game.kind==='polsh'){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
-  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}loadScriptOnce('tk.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
+  if(S.act==='mine'&&['shpractice','polsh','polr'].includes(d.game.kind)){if(!window.renderPolice)withPics('pol-pics.js?v=2','police.js?v=7',()=>{if(S.data===d)render()});else{if(['polsh','polr'].includes(d.game.kind)&&!d.pol){const m=d.game.kind==='polr'?'r':'sh';S.sound=SOUNDS.findIndex(s=>s.id===m);polStart(d,m)}if(d.pol){renderPolice(d,shell);return}}
+    if(['polsh','polr'].includes(d.game.kind)){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
+  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}withPics('tk-pics.js?v=1','tk.js?v=4',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='shpractice'){
     /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
        every recording can be downloaded to the computer */
@@ -4254,7 +4256,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=5',()=>{if(S.data===d)render()});
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)withPics('pol-pics.js?v=2','police.js?v=7',()=>{if(S.data===d)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
