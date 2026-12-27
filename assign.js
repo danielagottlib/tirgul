@@ -81,5 +81,9 @@ window.MY_ASSIGN={
   "sh-practice",
   "sh-police",
   "bubbles-seq"
+ ],
+ "VPKF-85JB": [
+  "tk-words",
+  "r-police"
  ]
 };
