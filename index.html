@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=20"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=21"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -4237,7 +4237,7 @@ function renderAct(){
   /* the policeman game with ש sentences: a tile inside "תרגול ש" and a personal game of its own (kind 'polsh'); tk.js = the games of ט / כ and ד / ג in one word */
   if(S.act==='mine'&&['shpractice','polsh','polr'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=9',()=>{if(S.data===d)render()});else{if(['polsh','polr'].includes(d.game.kind)&&!d.pol){const m=d.game.kind==='polr'?'r':'sh';S.sound=SOUNDS.findIndex(s=>s.id===m);polStart(d,m)}if(d.pol){renderPolice(d,shell);return}}
     if(['polsh','polr'].includes(d.game.kind)){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
-  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}withPics('tk-pics.js?v=1','tk.js?v=6',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}withPics('tk-pics.js?v=1','tk.js?v=7',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='shpractice'){
     /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
        every recording can be downloaded to the computer */
