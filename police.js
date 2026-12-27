@@ -5,9 +5,13 @@
    3. jail: before every thief goes into a cell the child says A or E again; at the end a key locks everything,
       and a tap on a thief plays the child's own recordings. State lives in d.pol. */
 (function(){
-/* the pictures come from pol-pics.js (inside a script), because an internet filter turns some of the picture files into white squares */
-const SRC={};{const toUrl=(s=>{try{const b=atob(s.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:s.slice(5,s.indexOf(';'))}))}catch(e){return s}});for(const n in window.POL_PICS||{})SRC[n]=toUrl(POL_PICS[n])}
-const PIC=n=>SRC[n]||'scn/pol-'+n,TH=i=>PIC('t'+i+'.png');
+/* an internet filter may answer with a 1x1 white picture instead of some files: such a picture is replaced by an allowed one of the
+   same family (another pose of the dog / the policeman, another thief). ALT[n] = the picture shown instead of n */
+const ALT={},FAM=[['d2.png','d1.png','d0.png'],['c1.png','c0.png','c2.png'],[6,7,5,4,3,0,1,2].map(i=>'t'+i+'.png')];
+const PIC=n=>'scn/pol-'+(ALT[n]||n),TH=i=>PIC('t'+i+'.png');
+const probe=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>=20);i.onerror=()=>r(false);i.src='scn/pol-'+n});
+const healed=Promise.all(FAM.map(async f=>{const ok=await Promise.all(f.map(probe)),good=f.filter((n,k)=>ok[k]);if(!good.length)return;
+  f.filter((n,k)=>!ok[k]).forEach((n,k)=>{ALT[n]=good[k%good.length]})})).then(()=>{document.querySelectorAll('img').forEach(im=>{const n=(im.getAttribute('src')||'').replace('scn/pol-','');if(ALT[n])im.src=PIC(n)})});
 /* hiding places in % of the picture: x = middle, y = the line he hides behind, h = how much room there is above it; side = he peeks from the left of a trunk */
 const SCENES=[{bg:'day',spots:[{x:11.5,y:64.6,h:15},{x:38.3,y:57,h:15},{x:84,y:65.5,h:15}]},
  {bg:'park',spots:[{x:13.8,y:52,h:15},{x:65,y:77,h:37,side:1},{x:86.6,y:60,h:11.5}]},
@@ -18,9 +22,9 @@ const TOTAL=8;
 /* the ש version (d.pol.mode='sh'): instead of A / E the child says a sentence about the policeman. [on the screen, for the voice]
    שׁ (with the dot on the right) is coloured; the ש of שָׂם is an S sound and stays plain */
 const THING=['שַׂק','עוּגָה','יַהֲלוֹם','מְנוֹרָה','בָּנָנוֹת','גִּיטָרָה','שָׁעוֹן','דֻּבִּי'];
-/* the sentence always names what this thief is holding in the picture */
+/* the sentence always names what this thief is holding in the picture (also when another thief is shown instead of him) */
 const SH={city:THING.map(x=>'הַשּׁוֹטֵר תָּפַס אֶת הַגַּנָּב שֶׁמַּחֲזִיק '+x),drive:'עַכְשָׁו לִנְסֹעַ יוֹתֵר מַהֵר!',jail:THING.map(x=>'הַגַּנָּב שֶׁמַּחֲזִיק '+x+' נִכְנָס לְבֵית סֹהַר')};
-const shSay=(ph,i)=>SH[ph][i];window.POL_SH=SH;
+const shSay=(ph,i)=>SH[ph][+((ALT['t'+i+'.png']||'t'+i).match(/\d/)[0])];window.POL_SH=SH;
 /* the ר version (mode 'r'): the same sentence again and again in every part of the game (Daniela's sentences) */
 const RR={city:'כֶּלֶב מִשְׁטָרָה רָץ אַחֲרֵי הַגַּנָּב',drive:'אֲנִי רוֹצֶה יוֹתֵר מַהֵר!',jail:'הַגַּנָּב רוֹצֶה לִבְרוֹחַ!'};window.POL_R=RR;
 const rHl=t=>t.replace(/ר[\u05B0-\u05BC]*/g,'<span class="polsh">$&</span>');
@@ -111,7 +115,7 @@ const MUS=(()=>{let ac=null,g=null,src=null,buf=null,busy=false,iv=0,onNow=false
 window.polMusic=MUS;
 window.polTile=sh=>`<button class="poltile" id="poltile" type="button" style="background-image:url(${PIC('night.jpg')})"><span>🚓 השוטר והגנבים<small>${sh?'משפטים עם ש: השוטר תפס את הגנב שמחזיק עוגה…':'תופסים גנבים בעיר הגדולה עם E ו־A'}</small></span><img src="${PIC('c1.png')}" alt=""><img src="${PIC('d1.png')}" alt=""></button>`;
 window.polStart=(d,mode)=>{const sh=mode==='sh'||mode==='r';if(!sh)S.stage='vowel';S.recDl=false;if(sh)loadScriptOnce('tts-pol.js?v=2',()=>{});d.pol={ph:'city',n:0,j:0,mode:mode||'ae',sg:signs(),js:signs(),vo:[],busy:false};
-  Object.values(SRC).forEach(u=>{new Image().src=u})};
+  ['van.png','day.jpg','park.jpg','night.jpg','jail.jpg'].forEach(probe)};
 
 window.renderPolice=function(d,shell){
   const p=d.pol,H=window.VOWEL_IMG||{};p.quiet=p.sing=false;const rr=p.mode==='r',sh=rr||p.mode==='sh',out=()=>{const own=d.game&&['polsh','polr'].includes(d.game.kind);d.pol=null;if(own)go(d.from||'mine');else render()};
