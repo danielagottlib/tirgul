@@ -29,21 +29,8 @@ const CROWN=`<svg class="tkcrw" viewBox="0 0 200 160" aria-hidden="true"><defs><
 <path d="M22 120Q100 140 178 120L176 146Q100 166 24 146Z" fill="url(#tkcg)" stroke="#b8720a" stroke-width="3"/><path d="M34 126Q100 142 166 126" stroke="#fff6c4" stroke-width="4" fill="none" opacity=".8"/>
 <circle cx="10" cy="40" r="9" fill="url(#tkcb)"/><circle cx="100" cy="14" r="11" fill="url(#tkcr)"/><circle cx="190" cy="40" r="9" fill="url(#tkcb)"/><ellipse cx="100" cy="96" rx="13" ry="17" fill="url(#tkcr)"/><circle cx="58" cy="104" r="9" fill="url(#tkcb)"/><circle cx="142" cy="104" r="9" fill="url(#tkcb)"/><circle cx="60" cy="145" r="5" fill="#fff"/><circle cx="100" cy="149" r="6" fill="#fff"/><circle cx="140" cy="145" r="5" fill="#fff"/></svg>`;
 const IM=(n,c)=>`<img class="${c||''}" src="${TP(n)}" alt="">`;
-/* "small" = a baby bear (pacifier, bonnet, bib, nappy, rattle), "big" = a grown-up bear (hat, glasses, moustache, tie, briefcase) */
-const BABY=`<svg class="tkbaby" viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="tkbh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f6ff"/><stop offset="1" stop-color="#8fd0f5"/></linearGradient><radialGradient id="tkbp" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb92e"/></radialGradient></defs>
-<g transform="translate(27,48) scale(.72)"><image href="${TP('bear')}" width="180" height="180"/>
-<path d="M57 128Q92 142 128 128L124 150Q112 160 106 151Q92 144 78 151Q70 160 60 150Z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><circle cx="66" cy="135" r="4" fill="#ff9ec1"/><circle cx="119" cy="135" r="4" fill="#ff9ec1"/>
-<path d="M62 97Q92 112 122 97Q126 126 92 130Q58 126 62 97Z" fill="#fff8e2" stroke="#ffb92e" stroke-width="3"/><path d="M92 107l3.4 7 7.6 1-5.6 5.3 1.4 7.7-6.8-3.7-6.8 3.7 1.4-7.7-5.6-5.3 7.6-1z" fill="#ffb92e"/>
-<path d="M54 50Q56 14 92 13Q128 14 131 50Q92 28 54 50Z" fill="url(#tkbh)" stroke="#5fb2e0" stroke-width="2"/><path d="M52 52q3-9 10-6q4-9 11-5q5-7 12-3q7-5 13 0q7-3 12 4q7-3 11 5q8-2 11 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="12" r="9" fill="#fff" stroke="#bfe3f7" stroke-width="2"/>
-<g class="tkpaci"><ellipse cx="91" cy="82" rx="17" ry="11" fill="#5fd0b0" stroke="#2f9f83" stroke-width="2"/><circle cx="91" cy="82" r="6.5" fill="url(#tkbp)" stroke="#d98e12" stroke-width="1.5"/><path d="M83 88a9 9 0 1 0 16 0" fill="none" stroke="#ffb92e" stroke-width="4"/></g>
-<g class="tkrat"><path d="M137 124L150 98" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M137 124L150 98" stroke="#ff7fb0" stroke-width="4" stroke-linecap="round"/><circle cx="155" cy="87" r="14" fill="#ff7fb0" stroke="#d94f86" stroke-width="2"/><path d="M142 84q13 7 26 1" stroke="#fff" stroke-width="4" fill="none"/><circle cx="150" cy="79" r="3" fill="#fff"/></g></g></svg>`;
-const DAD=`<svg class="tkdad" viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="tkdh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6786"/><stop offset="1" stop-color="#2c3550"/></linearGradient><linearGradient id="tkdc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5713a"/><stop offset="1" stop-color="#7a4520"/></linearGradient></defs>
-<g transform="translate(-9,-3) scale(1.1)"><image href="${TP('bear')}" width="180" height="180" y="-6"/>
-<path d="M66 93L92 104L118 93L122 103L106 116L92 104L78 116L62 103Z" fill="#fff" stroke="#c7cfdd" stroke-width="2" stroke-linejoin="round"/><path d="M86 103h12l-3 9l8 28l-11 11l-11 -11l8 -28z" fill="#d8344f" stroke="#971d35" stroke-width="2" stroke-linejoin="round"/><path d="M86 122l14 5M83 133l18 6" stroke="#ffb7c3" stroke-width="3"/>
-<path d="M60 29Q58 -1 76 0Q92 7 106 0Q124 -1 124 29Z" fill="url(#tkdh)"/><path d="M59 21Q92 32 125 21V30Q92 41 59 30Z" fill="#d8344f"/><path d="M42 33Q92 20 142 33Q132 45 92 42Q52 45 42 33Z" fill="url(#tkdh)" stroke="#222a40" stroke-width="1.5"/>
-<g fill="#fff" fill-opacity=".22" stroke="#2a2430" stroke-width="3.5"><circle cx="75" cy="55" r="13"/><circle cx="107" cy="55" r="13"/></g><path d="M88 54q3-4 6 0M62 53L50 49M120 53L132 49" stroke="#2a2430" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-<path d="M91 74Q80 67 72 76Q66 82 60 77Q64 90 77 87Q86 85 91 79Q96 85 105 87Q118 90 122 77Q116 82 110 76Q102 67 91 74Z" fill="#5b3417" stroke="#3b200c" stroke-width="1.5"/>
-<g><path d="M132 118v-7q0-4 4-4h14q4 0 4 4v7" fill="none" stroke="#5f3518" stroke-width="4"/><rect x="121" y="117" width="44" height="32" rx="5" fill="url(#tkdc)" stroke="#5f3518" stroke-width="2"/><path d="M121 130h44" stroke="#5f3518" stroke-width="2"/><rect x="138" y="126" width="10" height="8" rx="2" fill="#ffd23c" stroke="#b8860b"/></g></g></svg>`;
+/* "small" = the baby bear with a pacifier, "big" = the big father bear (the same family as in the story game) */
+const BABY='<img class="tkbaby" src="scn/k3-j1.png" alt="">',DAD='<img class="tkdad" src="scn/k3-d4.png" alt="">';
 /* the seven words: [letters in the order of saying], the word for the voice only, the picture */
 const W={
  tuki:{c:['ט','כ'],say:'תֻּכִּי',p:PARROT},kater:{c:['כ','ט'],say:'קַטָּר',p:IM('train','tkchug')},keter:{c:['כ','ט'],say:'כֶּתֶר',p:CROWN},
@@ -53,7 +40,7 @@ window.TK_WORDS=W;
 /* level 2: the word comes first and the rest of the sentence is easy (Daniela: "תוכי עף למעלה"). Not written on the screen: a small picture and the voice */
 const SEN={tuki:['תֻּכִּי עָף לְמַעְלָה','⬆️'],kater:['קַטָּר נוֹסֵעַ לְמַעְלָה','⛰️'],keter:['כֶּתֶר יָפֶה לְאִמָּא','👩'],katan:['קָטָן וְשָׂמֵחַ','😊'],gadol:['גָּדוֹל וְיָפֶה','🌟'],dagim:['דָּגִים שׁוֹחִים בַּמַּיִם','🌊'],dag:['דָּג אוֹהֵב מַיִם','❤️']};window.TK_SEN=SEN;
 const N=7,FRONT='טד';
-const LT=k=>`<span class="tklet" dir="rtl">${W[k].c.map(l=>`<b class="${FRONT.includes(l)?'f':'b'}">${l}</b>`).join('')}</span>`;
+const LT=k=>`<span class="tklet" dir="rtl">${W[k].c.map(l=>`<b class="${FRONT.includes(l)?'f':'b'}">${l==="כ"?"כּ":l}</b>`).join('')}</span>`;
 const order=()=>{let r;do{r=shuffle(Object.keys(W))}while(r.some((k,i)=>i&&((k==='dag'&&r[i-1]==='dagim')||(k==='dagim'&&r[i-1]==='dag'))));return r};
 
 const CSS=`
@@ -72,7 +59,7 @@ const CSS=`
 .tkpair .bg{position:absolute;height:100%;left:-6%;bottom:0}.tkpair .sm{position:absolute;height:27%;right:-4%;bottom:2%}
 .tkpair.big .bg{animation:tkbig 1.5s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 6px #ffd23c)}.tkpair.big .sm,.tkpair.small .bg{filter:grayscale(1) opacity(.32)}@keyframes tkbig{50%{transform:scale(1.13)}}
 .tkpair.small .sm{animation:tksm .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #ffb300)}@keyframes tksm{to{transform:translateY(-26%)}}.tkpair.small::after{content:'';position:absolute;right:-11%;bottom:-5%;width:42%;aspect-ratio:1;border:4px solid #ffb300;border-radius:50%;animation:tkring 1.2s ease-out infinite}@keyframes tkring{from{transform:scale(1.25);opacity:0}40%{opacity:1}to{transform:scale(.95);opacity:.9}}
-.tkpaci{animation:tkpc .7s ease-in-out infinite alternate;transform-origin:91px 82px}@keyframes tkpc{to{transform:scale(.86)}}.tkrat{animation:tkrt .45s ease-in-out infinite alternate;transform-origin:137px 124px}@keyframes tkrt{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}.tkdad{animation:tkdd 2s ease-in-out infinite;transform-origin:50% 100%}@keyframes tkdd{50%{transform:scale(1.05)}}
+.tkbaby{padding:22% 16% 0;box-sizing:border-box}.tkpaci{animation:tkpc .7s ease-in-out infinite alternate;transform-origin:91px 82px}@keyframes tkpc{to{transform:scale(.86)}}.tkrat{animation:tkrt .45s ease-in-out infinite alternate;transform-origin:137px 124px}@keyframes tkrt{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}.tkdad{animation:tkdd 2s ease-in-out infinite;transform-origin:50% 100%}@keyframes tkdd{50%{transform:scale(1.05)}}
 .tklet{display:inline-flex;gap:.18em;font-weight:800;line-height:1}.tklet b{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:.42em;background:#fff;color:#0c8a5c;box-shadow:inset 0 0 0 .09em currentColor}.tklet b.b{color:#7a3fd0}
 .tkspot{position:absolute;border:0;padding:0;margin:0;background:none;font:inherit;transform:translate(-50%,-50%);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:6}
 .tkspot .tkpic{background:radial-gradient(circle at 34% 28%,#fff,#fff8 40%,#cdefff66);border-radius:50%;padding:15%;box-sizing:border-box;box-shadow:inset 0 0 0 3px #fff,0 4px 10px rgba(0,30,80,.25)}
@@ -97,7 +84,7 @@ const fresh=(g,lv)=>({g,lv:lv||0,o:order(),n:0,got:[],vo:{},busy:false,end:false
 window.tkStart=(d,g)=>{d.tk=fresh(g,d.tkLv)};
 
 /* the story game of level 2 lives in its own file and is loaded only when level 2 is chosen */
-const K2=cb=>loadScriptOnce('tk2.js?v=2',cb);
+const K2=cb=>loadScriptOnce('tk2.js?v=3',cb);
 window.renderTK=function(d,shell){
   if(d.k2&&window.renderK2){renderK2(d,shell);return}
   loadScriptOnce('tts-tk.js?v=1',()=>{});['train','bear','fish'].forEach(n=>{new Image().src=TP(n)});
