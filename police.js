@@ -7,13 +7,14 @@
 (function(){
 const ALT={},FROM={},PIC=n=>ALT[n]||'scn/pol-'+n,TH=i=>PIC('t'+i+'.png');
 /* an internet filter may give back a blank 1x1 picture (it looks like a white square). Every picture is checked; a blocked one is
-   replaced by another pose of the same figure, and a blocked thief by another thief in other colours */
+   taken from pol-pics.js; if that fails too, another pose of the same figure or another thief is shown */
 const FAM=[['c0.png','c1.png','c2.png'],['d0.png','d1.png','d2.png'],[0,1,2,3,4,5,6,7].map(i=>'t'+i+'.png')],SEEN={};
 const probe=n=>SEEN[n]||(SEEN[n]=new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>=20?im:null);im.onerror=()=>r(null);im.src='scn/pol-'+n}));
-const heal=async names=>{await Promise.all(names.map(async n=>{if(ALT[n]||await probe(n))return;const f=FAM.find(a=>a.includes(n));if(!f)return;const at=f.indexOf(n);let im=null;
+const show=n=>document.querySelectorAll('img').forEach(e=>{if((e.getAttribute('src')||'')==='scn/pol-'+n)e.src=ALT[n]});
+const copies=()=>COP||(COP=new Promise(r=>{const s=document.createElement('script');s.src='pol-pics.js?v=1';s.onload=()=>r(window.POL_PICS||{});s.onerror=()=>r({});document.head.appendChild(s)}));let COP=null;
+const heal=async names=>{await Promise.all(names.map(async n=>{if(ALT[n]||await probe(n))return;const cp=(await copies())[n];if(cp){ALT[n]=cp;show(n);return}const f=FAM.find(a=>a.includes(n));if(!f)return;const at=f.indexOf(n);let im=null;
     for(let k=1;k<f.length&&!im;k++){const j=(at+k)%f.length;im=await probe(f[j]);if(im)FROM[n]=j}if(!im)return;
-    if(n[0]!=='t'){ALT[n]=im.src}else{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=im.naturalWidth;c.height=im.naturalHeight;try{g.filter='hue-rotate('+(100+at*35)+'deg)'}catch(e){}g.translate(c.width,0);g.scale(-1,1);g.drawImage(im,0,0);ALT[n]=c.toDataURL('image/png')}
-    document.querySelectorAll('img').forEach(e=>{if((e.getAttribute('src')||'')==='scn/pol-'+n)e.src=ALT[n]})}))};
+    ALT[n]=im.src;show(n)}))};
 heal(['c1.png','d1.png']);
 /* hiding places in % of the picture: x = middle, y = the line he hides behind, h = how much room there is above it; side = he peeks from the left of a trunk */
 const SCENES=[{bg:'day',spots:[{x:11.5,y:64.6,h:15},{x:38.3,y:57,h:15},{x:84,y:65.5,h:15}]},
