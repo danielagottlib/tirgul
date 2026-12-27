@@ -4235,7 +4235,7 @@ function renderAct(){
   /* the policeman game with ש sentences: a tile inside "תרגול ש" and a personal game of its own (kind 'polsh'); tk.js = the games of ט / כ and ד / ג in one word */
   if(S.act==='mine'&&['shpractice','polsh'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=5',()=>{if(S.data===d)render()});else{if(d.game.kind==='polsh'&&!d.pol){S.sound=SOUNDS.findIndex(s=>s.id==='sh');polStart(d,'sh')}if(d.pol){renderPolice(d,shell);return}}
     if(d.game.kind==='polsh'){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
-  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}loadScriptOnce('tk.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}loadScriptOnce('tk.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='shpractice'){
     /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
        every recording can be downloaded to the computer */
