@@ -72,5 +72,9 @@ window.MY_ASSIGN={
  "W8AB-L6M3": [
   "vowel-ae",
   "nikud"
+ ],
+ "7XFN-7APG": [
+  "tk-words",
+  "r-police"
  ]
 };
