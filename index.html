@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=16"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=17"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -4229,13 +4229,18 @@ function renderAct(){
     app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.sound=SOUNDS.findIndex(s=>s.id==='r');S.stage='yr';S.recDl=false;startAct(b.dataset.fun,'mine')});
     return;
   }
+  /* the policeman game with ש sentences: a tile inside "תרגול ש" and a personal game of its own (kind 'polsh'); tk.js = the games of ט / כ and ד / ג in one word */
+  if(S.act==='mine'&&['shpractice','polsh'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=3',()=>{if(S.data===d)render()});else{if(d.game.kind==='polsh'&&!d.pol){S.sound=SOUNDS.findIndex(s=>s.id==='sh');polStart(d,'sh')}if(d.pol){renderPolice(d,shell);return}}
+    if(d.game.kind==='polsh'){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
+  if(S.act==='mine'&&d.game.kind==='tk'){if(window.renderTK){renderTK(d,shell);return}loadScriptOnce('tk.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='shpractice'){
     /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
        every recording can be downloaded to the computer */
     const si=SOUNDS.findIndex(s=>s.id==='sh'),LV=[['long','משפטים ארוכים'],['story','מתארים ומספרים']];
     const tiles=st=>{const keep=S.sound;S.sound=si;const gs=gamesFor(st);S.sound=keep;return gs.map(g=>{const G=GAMES[g]||['🎮',g,''];return `<button class="tile" data-g="${g}" data-st="${st}" type="button"><span class="big">${G[0]}</span>${esc(G[1])}<span class="sub">${esc(G[2]||'')}</span></button>`}).join('')};
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">בכל משחק, אחרי ההקלטה אפשר ללחוץ "💾 הורדת ההקלטה" ולשמור אותה במחשב.</p>
-      ${LV.map(l=>`<h3 style="margin:14px 0 6px">${l[1]}</h3><div class="grid">${tiles(l[0])}</div>`).join('')}</div>`);
+      ${window.polTile?polTile('sh'):''}${LV.map(l=>`<h3 style="margin:14px 0 6px">${l[1]}</h3><div class="grid">${tiles(l[0])}</div>`).join('')}</div>`);
+    {const b=document.getElementById('poltile');if(b)b.onclick=()=>{S.sound=si;polStart(d,'sh');render()}}
     app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sound=si;S.stage=b.dataset.st;S.recDl=true;startAct(b.dataset.g,'mine')});
     return;
   }
@@ -4246,7 +4251,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=2',()=>{if(S.data===d)render()});
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=3',()=>{if(S.data===d)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
@@ -4323,9 +4328,9 @@ function renderAct(){
   if(S.act==='mine'&&d.game.kind==='photoseq'){
     /* real photos of a cooking activity done in the clinic (the whole photo, not cropped). If the jpg is blocked, the png copy is used. The child puts them in order;
        each picture put in its place is told and recorded ("בהתחלה צריך...", "ואז צריך..."); then a film of his own story */
-    const G=d.game,N=G.items.length,src=i=>'scn/'+G.items[i][0]+'.jpg',pic=i=>`<img data-p="${src(i)}" ${PICS[src(i)]?`src="${PICS[src(i)]}"`:''} alt="">`,HN=G.items.map((x,i)=>i===0?'בהתחלה...':i===N-1?'בסוף...':'ואז...');
+    const G=d.game,N=G.items.length,src=i=>'scn/'+G.items[i][0]+'.jpg',pic=i=>`<img data-p="${src(i)}" ${PICS[src(i)]?`src="${PICS[src(i)]}"`:''} alt="">`,HN=G.hints||G.items.map((x,i)=>i===0?'בהתחלה...':i===N-1?'בסוף...':'ואז...');
     const srcs=()=>G.items.map((x,i)=>src(i)),film=()=>storyVideo(srcs(),d.blobs,G.items.map((x,i)=>d.texts[i]||x[1]),G.name,HN,{show:true,tall:true});
-    const slots=`<div class="q4row pseq" style="grid-template-columns:repeat(4,1fr);width:min(100%,640px)">${G.items.map((x,i)=>{const c=d.placed[i];return `<div class="seqcol"><div class="q4hint">${HN[i]}</div><div class="q4slot ${c!=null?'full':''} ${d.blobs[i]||d.texts[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]||d.texts[i]?'<span class="q4ok">🎙️</span>':''}</div></div>`}).join('')}</div>`;
+    const slots=`<div class="q4row pseq" style="grid-template-columns:repeat(${N===6?3:4},1fr);width:min(100%,640px)">${G.items.map((x,i)=>{const c=d.placed[i];return `<div class="seqcol"><div class="q4hint">${HN[i]}</div><div class="q4slot ${c!=null?'full':''} ${d.blobs[i]||d.texts[i]?'told':''}" data-s="${i}"><span class="q4n">${i+1}</span>${c!=null?pic(c):'<span class="q4q">?</span>'}${d.blobs[i]||d.texts[i]?'<span class="q4ok">🎙️</span>':''}</div></div>`}).join('')}</div>`;
     const tell=(s,edit,after)=>storyRec({pic:pic(s),hint:HN[s],cap:G.items[s][1],blob:d.blobs[s],text:d.texts[s],edit},(b,t)=>{d.blobs[s]=b;d.texts[s]=t;after()});
     if(d.phase==='done'){
       shell(`<div class="card stage"><div class="cheer" style="font-size:30px">${G.end||'🎉 כל הכבוד! 🎉'}</div>${slots}
@@ -4337,7 +4342,7 @@ function renderAct(){
       if(!d.partied){d.partied=1;SFX.fanfare();pzRain(G.rain||['🎉','⭐'])}
       return}
     const left=d.tray.filter(c=>!d.placed.includes(c)),n=d.placed.findIndex(x=>x==null);
-    shell(`<div class="card stage"><p class="drag-hint">${esc(G.title||'מה עושים קודם?')} גוררים כל תמונה למקום שלה, ואומרים מה צריך לעשות 🍫</p><div class="progress">${G.name}</div>
+    shell(`<div class="card stage"><p class="drag-hint">${esc(G.title||'מה עושים קודם?')} גוררים כל תמונה למקום שלה, ואומרים מה צריך לעשות ${G.ico||'🍫'}</p><div class="progress">${G.name}</div>
       ${slots}<div class="q4tray pseq">${left.map(c=>`<button class="q4card" data-c="${c}" type="button">${pic(c)}</button>`).join('')}</div>
       <p class="muted" style="font-size:15px">אפשר גם לגעת בתמונה ואחר כך במקום · <button class="ghost hintbtn" id="pshint" type="button">💡 רמז</button></p></div>`);
     const put=(c,s)=>{if(d.placed[s]!=null)return;d.sel=null;
