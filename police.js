@@ -12,6 +12,9 @@ const PIC=n=>'scn/pol-'+(ALT[n]||n),TH=i=>PIC('t'+i+'.png');
 const probe=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>=20);i.onerror=()=>r(false);i.src='scn/pol-'+n});
 const healed=Promise.all(FAM.map(async f=>{const ok=await Promise.all(f.map(probe)),good=f.filter((n,k)=>ok[k]);if(!good.length)return;
   f.filter((n,k)=>!ok[k]).forEach((n,k)=>{ALT[n]=good[k%good.length]})})).then(()=>{document.querySelectorAll('img').forEach(im=>{const n=(im.getAttribute('src')||'').replace('scn/pol-','');if(ALT[n])im.src=PIC(n)})});
+/* the game opens only when all its pictures are here (the filter checks every picture, which can take some seconds); KEEP holds them in memory. At most 30 seconds */
+let READY=false,got=0;const KEEP=[],ALL=[...FAM.flat(),'van.png','day.jpg','park.jpg','night.jpg','jail.jpg'];
+const ready=Promise.race([Promise.all([healed,...ALL.map(n=>new Promise(r=>{const i=new Image();KEEP.push(i);i.onload=i.onerror=()=>{got++;const b=document.getElementById('polload');if(b)b.style.width=got/ALL.length*100+'%';r()};i.src='scn/pol-'+n}))]),new Promise(r=>setTimeout(r,30000))]).then(()=>{READY=true});
 /* hiding places in % of the picture: x = middle, y = the line he hides behind, h = how much room there is above it; side = he peeks from the left of a trunk */
 const SCENES=[{bg:'day',spots:[{x:11.5,y:64.6,h:15},{x:38.3,y:57,h:15},{x:84,y:65.5,h:15}]},
  {bg:'park',spots:[{x:13.8,y:52,h:15},{x:65,y:77,h:37,side:1},{x:86.6,y:60,h:11.5}]},
@@ -115,9 +118,10 @@ const MUS=(()=>{let ac=null,g=null,src=null,buf=null,busy=false,iv=0,onNow=false
 window.polMusic=MUS;
 window.polTile=sh=>`<button class="poltile" id="poltile" type="button" style="background-image:url(${PIC('night.jpg')})"><span>🚓 השוטר והגנבים<small>${sh?'משפטים עם ש: השוטר תפס את הגנב שמחזיק עוגה…':'תופסים גנבים בעיר הגדולה עם E ו־A'}</small></span><img src="${PIC('c1.png')}" alt=""><img src="${PIC('d1.png')}" alt=""></button>`;
 window.polStart=(d,mode)=>{const sh=mode==='sh'||mode==='r';if(!sh)S.stage='vowel';S.recDl=false;if(sh)loadScriptOnce('tts-pol.js?v=2',()=>{});d.pol={ph:'city',n:0,j:0,mode:mode||'ae',sg:signs(),js:signs(),vo:[],busy:false};
-  ['van.png','day.jpg','park.jpg','night.jpg','jail.jpg'].forEach(probe)};
+  };
 
 window.renderPolice=function(d,shell){
+  if(!READY){shell(`<div class="card stage" style="text-align:center"><p style="font-size:54px;margin:20px 0 6px">🚓</p><p style="font-size:22px;margin:0 0 14px">השוטרים מתכוננים… עוד רגע מתחילים!</p><div style="width:min(320px,80%);height:16px;margin:0 auto 24px;border-radius:9px;background:rgba(0,0,0,.12);overflow:hidden"><div id="polload" style="height:100%;width:${got/ALL.length*100}%;background:#2f9df0;transition:width .3s"></div></div></div>`);ready.then(()=>{if(S.data===d&&d.pol)render()});return}
   const p=d.pol,H=window.VOWEL_IMG||{};p.quiet=p.sing=false;const rr=p.mode==='r',sh=rr||p.mode==='sh',out=()=>{const own=d.game&&['polsh','polr'].includes(d.game.kind);d.pol=null;if(own)go(d.from||'mine');else render()};
   /* the little bubble above a thief / his cell: the hand sign with its letter, or the letter ש */
   const mark=v=>rr?'<span class="polsh">ר</span>':sh?'<span class="polsh">שׁ</span>':hand(v)+`<span>${v.toUpperCase()}</span>`;
