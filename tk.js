@@ -7,6 +7,9 @@
      fish   = every word feeds the small fish and it grows into a huge one
    State lives in d.tk. Pictures: scn/tk-fish, tk-bear, tk-train (from the site's own pictures); the parrot and the crown are drawn here. */
 (function(){
+/* the pictures come from tk-pics.js (inside a script), so that an internet filter cannot turn them into white squares */
+const TKS={};{const toUrl=(s=>{try{const b=atob(s.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:s.slice(5,s.indexOf(';'))}))}catch(e){return s}});for(const n in window.TK_PICS||{})TKS[n]=toUrl(TK_PICS[n])}
+const TP=n=>TKS[n]||'scn/tk-'+n+'.png';
 const PARROT=`<svg class="tkpar" viewBox="0 0 200 220" aria-hidden="true"><defs>
 <linearGradient id="tkpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset=".55" stop-color="#e8303a"/><stop offset="1" stop-color="#b3132e"/></linearGradient>
 <linearGradient id="tkpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".38" stop-color="#ffb52e"/><stop offset=".42" stop-color="#35c26b"/><stop offset=".64" stop-color="#1f9d62"/><stop offset=".68" stop-color="#2f8cf0"/><stop offset="1" stop-color="#1b4fb8"/></linearGradient>
@@ -25,17 +28,17 @@ const CROWN=`<svg class="tkcrw" viewBox="0 0 200 160" aria-hidden="true"><defs><
 <path d="M36 118C40 70 60 60 100 58C140 60 160 70 164 118Z" fill="#b3123c"/><path d="M22 124L10 44L56 84L100 18L144 84L190 44L178 124Q100 142 22 124Z" fill="url(#tkcg)" stroke="#b8720a" stroke-width="3" stroke-linejoin="round"/>
 <path d="M22 120Q100 140 178 120L176 146Q100 166 24 146Z" fill="url(#tkcg)" stroke="#b8720a" stroke-width="3"/><path d="M34 126Q100 142 166 126" stroke="#fff6c4" stroke-width="4" fill="none" opacity=".8"/>
 <circle cx="10" cy="40" r="9" fill="url(#tkcb)"/><circle cx="100" cy="14" r="11" fill="url(#tkcr)"/><circle cx="190" cy="40" r="9" fill="url(#tkcb)"/><ellipse cx="100" cy="96" rx="13" ry="17" fill="url(#tkcr)"/><circle cx="58" cy="104" r="9" fill="url(#tkcb)"/><circle cx="142" cy="104" r="9" fill="url(#tkcb)"/><circle cx="60" cy="145" r="5" fill="#fff"/><circle cx="100" cy="149" r="6" fill="#fff"/><circle cx="140" cy="145" r="5" fill="#fff"/></svg>`;
-const IM=(n,c)=>`<img class="${c||''}" src="scn/tk-${n}.png" alt="">`;
+const IM=(n,c)=>`<img class="${c||''}" src="${TP(n)}" alt="">`;
 /* "small" = a baby bear (pacifier, bonnet, bib, nappy, rattle), "big" = a grown-up bear (hat, glasses, moustache, tie, briefcase) */
 const BABY=`<svg class="tkbaby" viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="tkbh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f6ff"/><stop offset="1" stop-color="#8fd0f5"/></linearGradient><radialGradient id="tkbp" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb92e"/></radialGradient></defs>
-<g transform="translate(27,48) scale(.72)"><image href="scn/tk-bear.png" width="180" height="180"/>
+<g transform="translate(27,48) scale(.72)"><image href="${TP('bear')}" width="180" height="180"/>
 <path d="M57 128Q92 142 128 128L124 150Q112 160 106 151Q92 144 78 151Q70 160 60 150Z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><circle cx="66" cy="135" r="4" fill="#ff9ec1"/><circle cx="119" cy="135" r="4" fill="#ff9ec1"/>
 <path d="M62 97Q92 112 122 97Q126 126 92 130Q58 126 62 97Z" fill="#fff8e2" stroke="#ffb92e" stroke-width="3"/><path d="M92 107l3.4 7 7.6 1-5.6 5.3 1.4 7.7-6.8-3.7-6.8 3.7 1.4-7.7-5.6-5.3 7.6-1z" fill="#ffb92e"/>
 <path d="M54 50Q56 14 92 13Q128 14 131 50Q92 28 54 50Z" fill="url(#tkbh)" stroke="#5fb2e0" stroke-width="2"/><path d="M52 52q3-9 10-6q4-9 11-5q5-7 12-3q7-5 13 0q7-3 12 4q7-3 11 5q8-2 11 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="12" r="9" fill="#fff" stroke="#bfe3f7" stroke-width="2"/>
 <g class="tkpaci"><ellipse cx="91" cy="82" rx="17" ry="11" fill="#5fd0b0" stroke="#2f9f83" stroke-width="2"/><circle cx="91" cy="82" r="6.5" fill="url(#tkbp)" stroke="#d98e12" stroke-width="1.5"/><path d="M83 88a9 9 0 1 0 16 0" fill="none" stroke="#ffb92e" stroke-width="4"/></g>
 <g class="tkrat"><path d="M137 124L150 98" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M137 124L150 98" stroke="#ff7fb0" stroke-width="4" stroke-linecap="round"/><circle cx="155" cy="87" r="14" fill="#ff7fb0" stroke="#d94f86" stroke-width="2"/><path d="M142 84q13 7 26 1" stroke="#fff" stroke-width="4" fill="none"/><circle cx="150" cy="79" r="3" fill="#fff"/></g></g></svg>`;
 const DAD=`<svg class="tkdad" viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="tkdh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6786"/><stop offset="1" stop-color="#2c3550"/></linearGradient><linearGradient id="tkdc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5713a"/><stop offset="1" stop-color="#7a4520"/></linearGradient></defs>
-<g transform="translate(-9,-3) scale(1.1)"><image href="scn/tk-bear.png" width="180" height="180" y="-6"/>
+<g transform="translate(-9,-3) scale(1.1)"><image href="${TP('bear')}" width="180" height="180" y="-6"/>
 <path d="M66 93L92 104L118 93L122 103L106 116L92 104L78 116L62 103Z" fill="#fff" stroke="#c7cfdd" stroke-width="2" stroke-linejoin="round"/><path d="M86 103h12l-3 9l8 28l-11 11l-11 -11l8 -28z" fill="#d8344f" stroke="#971d35" stroke-width="2" stroke-linejoin="round"/><path d="M86 122l14 5M83 133l18 6" stroke="#ffb7c3" stroke-width="3"/>
 <path d="M60 29Q58 -1 76 0Q92 7 106 0Q124 -1 124 29Z" fill="url(#tkdh)"/><path d="M59 21Q92 32 125 21V30Q92 41 59 30Z" fill="#d8344f"/><path d="M42 33Q92 20 142 33Q132 45 92 42Q52 45 42 33Z" fill="url(#tkdh)" stroke="#222a40" stroke-width="1.5"/>
 <g fill="#fff" fill-opacity=".22" stroke="#2a2430" stroke-width="3.5"><circle cx="75" cy="55" r="13"/><circle cx="107" cy="55" r="13"/></g><path d="M88 54q3-4 6 0M62 53L50 49M120 53L132 49" stroke="#2a2430" stroke-width="3.5" fill="none" stroke-linecap="round"/>
@@ -94,7 +97,7 @@ const fresh=(g,lv)=>({g,lv:lv||0,o:order(),n:0,got:[],vo:{},busy:false,end:false
 window.tkStart=(d,g)=>{d.tk=fresh(g,d.tkLv)};
 
 window.renderTK=function(d,shell){
-  loadScriptOnce('tts-tk.js?v=1',()=>{});['train','bear','fish'].forEach(n=>{new Image().src='scn/tk-'+n+'.png'});
+  loadScriptOnce('tts-tk.js?v=1',()=>{});['train','bear','fish'].forEach(n=>{new Image().src=TP(n)});
   const p=d.tk;
   if(!p){shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><div class="tklv">${[['1','מילה אחת'],['2','משפט קצר']].map((x,i)=>`<button type="button" data-lv="${i}" class="${(d.tkLv||0)===i?'on':''}"><b>${x[0]}</b> ${x[1]}</button>`).join('')}</div><div class="tkmenu">
     <button type="button" data-tk="train" style="background:linear-gradient(#59b7ff,#4caf6a)"><span class="tkpic">${W.kater.p}</span>הרכבת מטפסת על ההר</button>
