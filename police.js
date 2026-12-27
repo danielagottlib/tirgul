@@ -26,7 +26,7 @@ const TOTAL=8;
    שׁ (with the dot on the right) is coloured; the ש of שָׂם is an S sound and stays plain */
 const THING=['שַׂק','עוּגָה','יַהֲלוֹם','מְנוֹרָה','בָּנָנוֹת','גִּיטָרָה','שָׁעוֹן','דֻּבִּי'];
 /* the sentence always names what this thief is holding in the picture (also when his picture was replaced by another thief) */
-const SH={city:THING.map(x=>'הַשּׁוֹטֵר תָּפַס אֶת הַגַּנָּב שֶׁמַּחֲזִיק '+x),drive:'הַשּׁוֹטֵר נוֹסֵעַ לַמִּשְׁטָרָה',jail:THING.map(x=>'הַשּׁוֹטֵר שָׂם בַּכֶּלֶא אֶת הַגַּנָּב שֶׁמַּחֲזִיק '+x)};
+const SH={city:THING.map(x=>'הַשּׁוֹטֵר תָּפַס אֶת הַגַּנָּב שֶׁמַּחֲזִיק '+x),drive:'עַכְשָׁו לִנְסֹעַ יוֹתֵר מַהֵר!',jail:THING.map(x=>'הַגַּנָּב שֶׁמַּחֲזִיק '+x+' נִכְנָס לְבֵית סֹהַר')};
 const shSay=(ph,i)=>SH[ph][FROM['t'+i+'.png']??i];window.POL_SH=SH;
 const shHl=t=>t.replace(/ש[\u05B0-\u05BC]*\u05C1[\u05B0-\u05BC]*/g,'<span class="polsh">$&</span>');
 const signs=()=>{let r;do{r=shuffle(['a','a','a','a','e','e','e','e'])}while(r.some((v,i)=>i>1&&v===r[i-1]&&v===r[i-2]));return r};
@@ -53,7 +53,7 @@ const CSS=`
 .poldust{position:absolute;transform:translate(-50%,-60%);font-size:24cqh;line-height:1;z-index:8;animation:poldust 1.3s ease-out both;pointer-events:none}@keyframes poldust{0%{scale:.2}30%{scale:1.15;rotate:20deg}60%{scale:1;rotate:-20deg}100%{scale:1.5;opacity:0;rotate:40deg}}
 .polbit{position:absolute;font-size:7cqh;line-height:1;z-index:14;pointer-events:none;animation:polbit 1.2s ease-out forwards}@keyframes polbit{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
 .polstrip{position:absolute;inset:0;width:400%;display:flex;height:100%}.polstrip.go{animation:polstrip 7s linear infinite}.polstrip i{flex:0 0 25%;background-size:100% 100%;height:100%}.polstrip i:nth-child(even){transform:scaleX(-1)}@keyframes polstrip{to{transform:translateX(-50%)}}
-.polw.siren::after{content:'';position:absolute;inset:0;z-index:11;pointer-events:none;animation:polsir .5s steps(1) infinite}@keyframes polsir{0%{background:rgba(255,0,50,.2)}50%{background:rgba(0,90,255,.22)}}
+.polgas{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}.polspeed{position:relative;width:min(420px,90%);height:34px;border-radius:20px;background:#2b3447;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}.polspeed i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3ecf6b,#ffd23f 55%,#ff3b30);background-size:420px 100%;transition:width .3s}.polspeed b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;text-shadow:0 1px 3px #000}.polwind{position:absolute;right:-40%;height:3px;border-radius:3px;background:rgba(255,255,255,.85);z-index:10;pointer-events:none;animation:polwind .6s linear both}@keyframes polwind{to{right:130%}}.polw.siren::after{content:'';position:absolute;inset:0;z-index:11;pointer-events:none;animation:polsir .5s steps(1) infinite}@keyframes polsir{0%{background:rgba(255,0,50,.2)}50%{background:rgba(0,90,255,.22)}}
 .polcell{position:absolute;transform:translate(-50%,-100%);width:13.2%;height:33.5%;border-radius:50% 50% 0 0/36% 36% 0 0;overflow:hidden;z-index:4;pointer-events:none}.polcell::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 11%,#4a5361 11% 12.5%,#c5cedb 13.5% 15%,#3a424e 16.6% 18%),linear-gradient(transparent 46%,#59636f 46% 50%,transparent 50%);transform:translateY(-104%);transition:transform .35s cubic-bezier(.5,0,.9,.6)}.polcell.shut::before{transform:none}
 .pollock{position:absolute;transform:translate(-50%,-50%);font-size:9cqh;line-height:1;z-index:6;animation:pzgrow .5s both;pointer-events:none}
 .polcount{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;font-size:clamp(17px,3vw,26px);line-height:1;margin:6px 0}.polcount i{font-style:normal;filter:grayscale(1);opacity:.35}.polcount i.on{filter:none;opacity:1}
@@ -196,14 +196,25 @@ window.renderPolice=function(d,shell){
     help('כל הגנבים בניידת! לוחצים על הסירנה – ונוסעים לכלא!');const order=p.van||[0,1,2,3,4,5,6,7];
     W.innerHTML=`<div class="polstrip" id="polstrip">${['day','day','day','day'].map(n=>`<i style="background-image:url(${PIC(n+'.jpg')})"></i>`).join('')}</div>`;
     const vn=van(50,101,72,TOTAL,true);[...vn.querySelectorAll('.polhead:not(.drv) img')].forEach((im,q)=>{im.src=TH(order[q])});
-    look(50,false);let k=0;
+    look(50,false);let k=0;const dog=fig('d1.png',-20,99,24,'dogrun');dog.style.zIndex=13;
+    /* the game with sh: the child presses "עכשיו לנסוע יותר מהר!", says it, and every time the van drives faster (GAS times) */
+    if(sh){const GAS=5,SAY=['','ניי־נו־ניי־נו! יצאנו לדרך! לוחצים שוב, אומרים – ונוסעים יותר מהר! 🚓','יותר מהר! הכלב רץ איתנו! 🐕','עוד יותר מהר! 💨','וואו, איזו מהירות! עוד פעם אחת! ⚡','הכי מהר בעולם!!! 🔥'];
+      help('כל הגנבים בניידת! לוחצים על הכפתור, אומרים – והניידת נוסעת מהר!');
+      $('polfoot').innerHTML='<div class="polgas"><div class="polspeed"><i id="polbar"></i><b id="polkm">0 קמ״ש</b></div><button class="btn coral polbig" id="polsir" type="button">עכשיו לנסוע יותר מהר!</button></div>';
+      $('polsir').onclick=()=>{if(p.busy||S.overlay)return;p.busy=true;speak(SH.drive,null,'אומרים – והניידת נוסעת יותר מהר!',async()=>{
+        k++;SFX.siren();SFX.whoosh();W.classList.add('siren');vn.classList.add('on','go');const st=$('polstrip');st.classList.add('go');const an=st.getAnimations?st.getAnimations()[0]:null;if(an)an.updatePlaybackRate(k*1.2);
+        st.style.filter=k>2?`blur(${(k-2)*1.1}px)`:'';$('polbar').style.width=k*100/GAS+'%';$('polkm').textContent=k*40+' קמ״ש';help(SAY[k]);
+        const im=vn.firstChild;im.style.transition='transform .25s';im.style.transform=`skewX(${-k}deg)`;setTimeout(()=>{im.style.transform=''},300);
+        for(let q=0;q<k*3;q++){const s=document.createElement('span');s.className='polwind';s.style.cssText=`top:${8+Math.random()*80}%;width:${10+k*6}%;animation-duration:${(.8-k*.09).toFixed(2)}s;animation-delay:${(q*.09).toFixed(2)}s`;W.appendChild(s);setTimeout(()=>s.remove(),2300)}
+        bits(16,88,k>=4?['🔥','💨']:['💨'],5+k*2);if(k===1)mv(dog,{left:12},1200,'ease-out');
+        if(k<GAS){await wait(900);p.busy=false;return}
+        $('polsir').disabled=true;await wait(1700);help('מגיעים לבית הסוהר… 🏰');SFX.launch();mv(dog,{left:125},900,'ease-in');await mv(vn,{left:150},900,'ease-in');p.ph='jail';p.j=0;p.busy=false;render()});p.busy=false};
+      p.busy=false;return}
     $('polfoot').innerHTML='<button class="btn coral polbig" id="polsir" type="button">🚨 סירנה!</button>';
-    const dog=fig('d1.png',-20,99,24,'dogrun');dog.style.zIndex=13;
-    $('polsir').onclick=async()=>{if(p.busy||S.overlay)return;if(sh&&!p.said){speak(SH.drive,null,'אומרים – והניידת יוצאת לדרך!',()=>{p.said=true;$('polsir').click()});return}k++;SFX.siren();SFX.whoosh();W.classList.add('siren');vn.classList.add('on','go');const st=$('polstrip');st.classList.add('go');const an=st.getAnimations?st.getAnimations()[0]:null;if(an)an.updatePlaybackRate(k);bits(16,88,['💨'],6);
+    $('polsir').onclick=async()=>{if(p.busy||S.overlay)return;k++;SFX.siren();SFX.whoosh();W.classList.add('siren');vn.classList.add('on','go');const st=$('polstrip');st.classList.add('go');const an=st.getAnimations?st.getAnimations()[0]:null;if(an)an.updatePlaybackRate(k);bits(16,88,['💨'],6);
       if(k===1){help('ניי־נו־ניי־נו! עוד סירנה – ונוסעים מהר יותר! 🚓');mv(dog,{left:12},1200,'ease-out')}
       if(k===2)help('הכלב רץ איתנו! עוד! 🐕');if(k===3)help('הכי מהר בעולם!!! עוד פעם אחת! 💨');
-      if(k>=4){p.busy=true;$('polsir').disabled=true;help('מגיעים לכלא… 🏰');await wait(1600);SFX.launch();mv(dog,{left:125},1300,'ease-in');await mv(vn,{left:150},1300,'ease-in');p.ph='jail';p.j=0;p.busy=false;render()}};
-    p.busy=false;return}
+      if(k>=4){p.busy=true;$('polsir').disabled=true;help('מגיעים לכלא… 🏰');await wait(1600);SFX.launch();mv(dog,{left:125},1300,'ease-in');await mv(vn,{left:150},1300,'ease-in');p.ph='jail';p.j=0;p.busy=false;render()}};    p.busy=false;return}
 
   /* ---------- 3. the jail ---------- */
   W.style.backgroundImage=`url(${PIC('jail.jpg')})`;const order=p.van||[0,1,2,3,4,5,6,7];p.busy=false;
