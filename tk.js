@@ -84,7 +84,7 @@ const fresh=(g,lv)=>({g,lv:lv||0,o:order(),n:0,got:[],vo:{},busy:false,end:false
 window.tkStart=(d,g)=>{d.tk=fresh(g,d.tkLv)};
 
 /* the story game "who took the crown" (tk2.js) is a personal game of its own (kind 'tkstory'): a higher level, Daniela opens it separately */
-const K2=cb=>loadScriptOnce('tk2.js?v=4',cb);
+const K2=cb=>loadScriptOnce('tk2.js?v=5',cb);
 window.renderTK=function(d,shell){
   if(d.game.kind==='tkstory'){
     if(!window.renderK2){K2(()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}

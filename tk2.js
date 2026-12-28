@@ -20,7 +20,23 @@ const IT=[
  ['דג','דָּג שׁוֹמֵר עַל הָאוֹצָר','f2','💰'],
  ['כט','דֻּבִּי קָטָן אוֹהֵב חָלָב','j0','🍼'],
  ['כט','כֶּתֶר עַל הָרֹאשׁ','crown','🐻']];
-window.K2_IT=IT;const N=IT.length;
+/* the same story with צ (game.snd='ts'): the same characters and scenes, other sentences; here the sentence is also written, with צ coloured */
+const ITS=[
+ ['','הַתֻּכִּי מֵצִיץ מֵהָעֵץ','p0','🌳'],
+ ['','הַתֻּכִּי קָפַץ הַחוּצָה','p2','🌿'],
+ ['','מָצָאנוּ תֻּכִּי צִבְעוֹנִי','p1','🌺'],
+ ['','הַתֻּכִּי צוֹחֵק וּמְצַיֵּץ','p4','🎵'],
+ ['','הָרַכֶּבֶת יוֹצֵאת וְצוֹפֶרֶת','loco','💨'],
+ ['','רוֹצִים לְהַגִּיעַ לַקָּצֶה','loco','⛰️'],
+ ['','אַבָּא דֹּב רוֹצֶה לְהַצִּיל','b0','🪨'],
+ ['','הָרַכֶּבֶת רָצָה כְּמוֹ חֵץ','loco','🌊'],
+ ['','הַדָּגִים צְרִיכִים קְצָת אוֹר','f0,f1,f2','💡'],
+ ['','הַדָּג רוֹצֶה לִקְפֹּץ','f1','😄'],
+ ['','הַדָּג מָצָא אוֹצָר','f2','💰'],
+ ['','הַדֻּבִּי צָמֵא וְרוֹצֶה לִמְצֹץ','j0','🍼'],
+ ['','הַתֻּכִּי מִצְטַעֵר וְרוֹצֶה חִבּוּק','p5','🤗']];
+window.K2_IT=IT;window.K2_ITS=ITS;const N=IT.length,TSG=d=>!!d.game&&d.game.snd==='ts';
+const tsHl=t=>t.replace(/[צץ][\u05B0-\u05BC]*/g,'<span style="color:#e0312b">$&</span>');
 /* pictures; an internet filter may answer with a 1x1 white picture: then an allowed one of the same family is shown */
 const ALT={},FAM=[['p0','p2','p4','p1','p5','p3'],['f1','f0','f2','f3'],['m0','m1'],['j0','j1'],['b1','m1'],['tree0','tree1'],['flo0','flo1','bush1'],['hog','j1']],BG=['jungle','mount','sea','yard'],ALL=[...new Set([...FAM.flat(),'crown','loco','wag','rock'])];
 const K3={b1:'d3'};'m0 m1 j0 j1 tree0 tree1 bush1 flo0 flo1 hog'.split(' ').forEach(n=>{K3[n]=n});
@@ -53,6 +69,7 @@ const CSS=`
 .k2drag{cursor:grab;touch-action:none;z-index:45;animation:none}.k2drag.now{cursor:grabbing}.k2drag>img{filter:drop-shadow(0 0 14px #ffe45c) drop-shadow(0 0 5px #fff)!important}
 .k2aim{position:absolute;width:130px;height:86px;border-radius:50%;border:5px dashed #ffe45c;transform:translate(-50%,-50%);z-index:44;animation:k2aim .8s ease-in-out infinite alternate;pointer-events:none}@keyframes k2aim{to{scale:1.14;box-shadow:0 0 30px #ffe45c}}
 .k2say .tkpic{height:min(35vh,300px)!important;width:auto!important;gap:0}.k2say .tkpic .k2duo{height:100%;animation:k2pop 1.8s ease-in-out infinite}.k2say .tkpic img{height:100%;width:auto;max-width:86%;object-fit:contain;animation:k2pop 1.8s ease-in-out infinite}.k2say .tkpic.three img{height:56%;max-width:40%;margin:0 -2%}.k2say .tkpic.three img:nth-child(2){margin-top:26%}@keyframes k2pop{50%{transform:translateY(-4%) rotate(1.6deg)}}
+.k2txt{font-size:clamp(27px,5.4vw,44px);font-weight:800;line-height:1.5;color:#22305c;text-align:center;text-wrap:balance;margin:0 0 10px}
 .k2card{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;border:4px solid #fff;border-radius:28px;margin:0 0 18px;padding:10px 18px;min-height:150px;cursor:pointer;font:inherit;font-weight:800;font-size:clamp(22px,3.4vw,34px);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.75);background-size:cover;background-position:center 60%;box-shadow:0 10px 24px rgba(0,0,0,.3)}.k2card img{height:140px;width:auto;filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}.k2card small{display:block;font-size:.58em}
 .k2mine{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 12px}.k2mine button{border:3px solid #ffc933;border-radius:18px;background:#fff;width:76px;height:76px;padding:6px;cursor:pointer;position:relative}.k2mine .k2duo{height:100%;margin:0 auto}.k2mine img{width:100%;height:100%;object-fit:contain}.k2mine span{position:absolute;right:2px;bottom:0;font-size:22px}.k2mine button.on{background:#fff1b8;animation:pzwob .4s infinite}
 @media(max-width:620px){.k2top{flex-wrap:nowrap!important;gap:6px!important}.k2top .btn{font-size:15px!important;padding:9px 10px!important;min-height:0!important;flex:1;white-space:nowrap}.k2card{min-height:112px;gap:8px}.k2card img{height:96px}}`;
@@ -74,7 +91,7 @@ const MUS=(()=>{let ac,g,iv=0,step=0,at=0;const off=()=>store.get('k2mus')==='1'
   return{start(){if(!iv)iv=setInterval(tick,140)},flip(){store.set('k2mus',off()?'1':'0');tick()},label:()=>off()?'🔇 מוזיקה כבויה':'🎵 מוזיקה פועלת'}})();
 
 window.renderK2=function(d,shell){
-  loadScriptOnce('tts-k2.js?v=1',()=>{});const p=d.k2;
+  const p=d.k2,ts=TSG(d),IT=ts?ITS:K2_IT;loadScriptOnce(ts?'tts-ts.js?v=1':'tts-k2.js?v=1',()=>{});
   if(!READY){shell(`<div class="card stage" style="text-align:center"><p style="font-size:54px;margin:20px 0 6px">🦜👑</p><p style="font-size:22px;margin:0 0 14px">הסיפור מתחיל עוד רגע…</p><div style="width:min(320px,80%);height:16px;margin:0 auto 24px;border-radius:9px;background:rgba(0,0,0,.12);overflow:hidden"><div id="k2load" style="height:100%;width:${got/(ALL.length+BG.length)*100}%;background:#ffb52e;transition:width .3s"></div></div></div>`);ready.then(()=>{if(S.data===d&&d.k2===p)render()});return}
   shell(`<div class="card stage"><div class="row k2top" style="justify-content:space-between;margin:0"><button class="btn ghost" id="k2back" type="button">→ חזרה להתחלה</button><button class="btn ghost" id="k2mus" type="button">${MUS.label()}</button></div><div class="k2gems" id="k2gems">${IT.map((x,i)=>`<i class="${i<p.i?'on':''}">💎</i>`).join('')}</div><p class="k2help" id="k2help"></p><div class="k2out" id="k2out"><div class="k2v" id="k2v"></div></div><div class="tkfoot" id="k2foot"></div></div>`);
   const $=id=>document.getElementById(id),O=$('k2out'),V=$('k2v'),PH=O.parentElement.clientWidth<600,VW=PH?430:960,VH=540;V.style.width=VW+'px';V.style.height=VH+'px';
@@ -101,7 +118,7 @@ window.renderK2=function(d,shell){
   const LET=c=>`<span class="tklet" dir="rtl">${[...c].map(l=>`<b class="${'טד'.includes(l)?'f':'b'}">${l==="כ"?"כּ":l}</b>`).join('')}</span>`;
   /* the speaking step: the sentence is heard at once (and again with the button), then the child says it */
   const speak=()=>new Promise(res=>{const i=p.i,[c,say,im,hint]=IT[i],L=im.split(','),ov=document.createElement('div');ov.className='overlay';
-    ov.innerHTML=`<div class="card stage pop-in tksay k2say"><p class="muted" style="margin:0 0 4px;font-size:19px">שומעים – ואז אומרים</p><div class="tkpic${L.length>1?' three':''}">${L.map(n=>PICH(n)).join('')}</div><div class="tksen">${LET(c)}<i>＋</i><span>${hint}</span></div><button class="tkear" type="button">🔊 שומעים שוב</button><div id="k2rec"></div></div>`;
+    ov.innerHTML=`<div class="card stage pop-in tksay k2say"><p class="muted" style="margin:0 0 4px;font-size:19px">שומעים – ואז אומרים</p><div class="tkpic${L.length>1?' three':''}">${L.map(n=>PICH(n)).join('')}</div>${ts?`<div class="k2txt" dir="rtl">${tsHl(say)}</div>`:`<div class="tksen">${LET(c)}<i>＋</i><span>${hint}</span></div>`}<button class="tkear" type="button">🔊 שומעים שוב</button><div id="k2rec"></div></div>`;
     document.body.appendChild(ov);S.overlay=true;const host=ov.querySelector('#k2rec'),ear=ov.querySelector('.tkear'),hear=()=>{if(host.querySelector('#recMsg,.ears'))return;saySyl(say);ear.classList.add('say');setTimeout(()=>ear.classList.remove('say'),2200)};
     ear.onclick=hear;const pic=ov.querySelector('.tkpic');pic.style.cursor='pointer';pic.onclick=hear;setTimeout(()=>{if(ov.isConnected)hear()},180);
     new MutationObserver(()=>{if(host.querySelector('#recMsg,.ears')){ear.style.visibility='hidden';try{if(window._sylA)window._sylA.pause()}catch(e){}}}).observe(host,{childList:true});
