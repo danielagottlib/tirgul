@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=24"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=26"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -2729,7 +2729,10 @@ function renderHome(){
   SOUNDS.forEach((s,i)=>{if(has(S.bits,i))tiles.push(`<button class="tile" data-sound="${i}">${badge(sum('snd'+i+':'))}<span class="letter">${s.name}</span>הגה ${s.name}<span class="sub">היגוי</span></button>`)});
   VOICING.forEach((v,i)=>{if(has(S.bits,v.bit))tiles.push(`<button class="tile" data-pair="${i}">${badge(p.ctx['pair'+i]||0)}<span class="letter" style="font-size:38px">${v.a[0]}&nbsp;/&nbsp;${v.b[0]}</span>${v.name}<span class="sub">קולי ובלתי קולי</span></button>`)});
   GOAL_LANG.forEach(g=>{if(has(S.bits,g.bit))tiles.push(`<button class="tile" data-lang="${g.id}">${badge(p.ctx['lang:'+g.id]||0)}<span class="big">${g.icon}</span>${g.name}<span class="sub">שפה</span></button>`)});
-  if(myAssigned(S.code).length)tiles.unshift(`<button class="tile" data-mine="1" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${badge(p.ctx['mine']||0)}<span class="big">⭐</span>${kidName()?'המשחקים של '+esc(kidName()):'המשחקים שלי'}<span class="sub">משחקים אישיים</span></button>`);
+  /* a daily programme has a big button of its own; the other personal games stay under the star */
+  const plans=isTestCode(S.code)?[]:myAssigned(S.code).filter(g=>g.kind==='plan');
+  if(myAssigned(S.code).length>plans.length)tiles.unshift(`<button class="tile" data-mine="1" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${badge(p.ctx['mine']||0)}<span class="big">⭐</span>${kidName()?'המשחקים של '+esc(kidName()):'המשחקים שלי'}<span class="sub">משחקים אישיים</span></button>`);
+  plans.slice().reverse().forEach(g=>tiles.unshift(`<button class="tile" data-plan="${esc(g.id)}" style="--tc:#2E9E5B;--tl:#E6F9EC;--td:#1D7A43"><span class="big">${g.icon}</span>${esc(g.name)}<span class="sub">${esc(g.sub)}</span></button>`));
   const pct=Math.min(1,td.t/DAY_GOAL),C=2*Math.PI*42;
   const goalLine=pct>=1?'עשית את היעד של היום! 🎉':td.t?(DAY_GOAL-td.t===1?'עוד כוכב אחד ליעד של היום':'עוד '+(DAY_GOAL-td.t)+' כוכבים ליעד של היום'):'היעד של היום: '+DAY_GOAL+' כוכבים';
   const dash=`<div class="card dash">
@@ -2742,6 +2745,7 @@ function renderHome(){
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>go('lang',{lang:b.dataset.lang}));
   app.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>go('pair',{pair:+b.dataset.pair}));
   app.querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>go('mine'));
+  app.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.plan;startAct('mine','home')});
 }
 /* personal games: only the games Daniela ticked for this child, no levels */
 /* games with "sec" are shown under a heading of their own (e.g. "משחקי ש לאלופים"), before the other games */
@@ -3576,7 +3580,7 @@ PZ.push(
   fin:{big:'🌕',big2:'👽',anim:'grow',rain:['⭐','👽','🚀'],msg:'הגעת לירח – וחייזר אומר לך שלום!'}}
 );
 /* the sounds being practised are coloured in the sentence */
-function pzHl(g,html){if(g.hl==='tss')return html.replace(/([צץ])[\u0591-\u05C7]*|(ס|ש(?=[\u0591-\u05C7]*\u05C2))[\u0591-\u05C7]*/g,(m,a)=>`<span class="${a?'tsT':'tsS'}">${m}</span>`);if(g.hl==='r')return html.replace(/ר[֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);if(g.hl==='chr')return html.replace(/[חר][֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);return html}
+function pzHl(g,html){if(g.hl==='tss')return html.replace(/([צץ])[\u0591-\u05C7]*|(ס|ש(?=[\u0591-\u05C7]*\u05C2))[\u0591-\u05C7]*/g,(m,a)=>`<span class="${a?'tsT':'tsS'}">${m}</span>`);if(g.hl==='l')return html.replace(/ל[֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);if(g.hl==='r')return html.replace(/ר[֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);if(g.hl==='chr')return html.replace(/[חר][֑-ׇ]*/g,m=>`<span class="pzr">${m}</span>`);return html}
 /* the mole moves to another hole every few seconds */
 function pzMole(d,tok){if(S.data!==d||d.pz!=='mole'||d.pzfin||d.moleTok!==tok)return;
   if(!S.overlay&&!d.busy){const open=d.pzi.map((p,i)=>i).filter(i=>!d.pzi[i].done&&i!==d.mole);if(open.length){d.mole=open[Math.floor(Math.random()*open.length)];render()}}
@@ -4242,6 +4246,10 @@ function renderAct(){
   /* the policeman game with ש sentences: a tile inside "תרגול ש" and a personal game of its own (kind 'polsh'); tk.js = the games of ט / כ and ד / ג in one word */
   if(S.act==='mine'&&['shpractice','polsh','polr','polts'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=10',()=>{if(S.data===d)render()});else{if(['polsh','polr','polts'].includes(d.game.kind)&&!d.pol){const m={polr:'r',polts:'ts'}[d.game.kind]||'sh';S.sound=SOUNDS.findIndex(s=>s.id===m);polStart(d,m)}if(d.pol){renderPolice(d,shell);return}}
     if(['polsh','polr','polts'].includes(d.game.kind)){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
+  /* the daily training programme: exercises one after the other (plan.js) */
+  if(S.act==='mine'&&(d.plan||d.game.kind==='plan')){if(window.renderPlan){renderPlan(d,shell);return}loadScriptOnce('plan.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧩 ⏳</p></div>');return}
+  /* the camera game: played with a closed mouth, breathing through the nose (cam.js) */
+  if(S.act==='mine'&&d.game.kind==='camnose'){if(window.renderCam){renderCam(d,shell);return}loadScriptOnce('cam.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
   if(S.act==='mine'&&(d.game.kind==='tk'||d.game.kind==='tkstory')){if(window.renderTK){renderTK(d,shell);return}withPics('tk-pics.js?v=1','tk.js?v=9',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='shpractice'){
     /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
