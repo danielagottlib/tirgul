@@ -5,14 +5,14 @@
 (function(){
 /* ר in the middle of a word, in sentences: no other ר at the start or at the end of a word */
 PZ.push(
- /* ר only at the end of the word: "אוכל" and not "זרעים" */
+ /* the child has no ל yet and hears recordings of himself: no ל in any ר sentence */
  {grp:'rend',id:'pl-birds',icon:'🐦',name:'מאכילים ציפורים',bg:'linear-gradient(#dff4ff,#bfe3a6)',deco:['🌳','🌿','🌳','🌻'],hl:'r',
   help:'נוגעים בציפור רעבה, אומרים את המשפט – והיא מקבלת אוכל',
-  s:['אֲנִי נוֹתֵן אֹכֶל','אֲנִי נוֹתֶנֶת אֹכֶל'],w:[['🐦','לַצִּפּוֹר']],n:6,mode:'swap',over:'🌾',
+  s:'בְּתֵאָבוֹן,',w:[['🐦','צִפּוֹר!']],n:6,mode:'swap',over:'🌾',
   fin:{big:'🎶',big2:'🐦',anim:'grow',rain:['🐦','🎵','🎶'],msg:'הציפורים שרות לך שיר תודה!'}},
  {grp:'rmid',id:'pl-soup',icon:'🍲',name:'מבשלים מרק',bg:'linear-gradient(#fff3d9,#ffd8a8)',deco:['🧂','🍽️','🥣','🧂'],hl:'r',
   help:'נוגעים במצרך, אומרים את המשפט – והוא נכנס לסיר',
-  s:['אֲנִי שָׂם בַּמָּרָק','אֲנִי שָׂמָה בַּמָּרָק'],w:[['🌽','תִּירָס'],['🍚','אֹרֶז'],['🧅','בָּצָל'],['🌽','תִּירָס'],['🍚','אֹרֶז'],['🧂','מֶלַח']],n:6,mode:'fly',box:'🍲',
+  s:['אֲנִי שָׂם בַּמָּרָק','אֲנִי שָׂמָה בַּמָּרָק'],w:[['🌽','תִּירָס'],['🍚','אֹרֶז'],['🍠','בָּטָטָה'],['🌽','תִּירָס'],['🍚','אֹרֶז'],['💧','מַיִם']],n:6,mode:'fly',box:'🍲',
   fin:{big:'😋',big2:'🍲',anim:'grow',rain:['🌽','🧅','😋'],msg:'איזה מרק טעים! כולם מבקשים עוד!'}},
  {grp:'rmid',id:'pl-boat',icon:'⛵',name:'הסירה שטה לאי',bg:'linear-gradient(#bfe9ff 0 34%,#3fa9d8 34%,#1b6fa8)',deco:['☁️','☀️','🐬','🐠'],hl:'r',seq:true,
   help:'נוגעים בגל הבא, אומרים את המשפט – והסירה שטה הלאה',
@@ -36,7 +36,7 @@ PZ.push(
   help:'הליצן הביא מתנות! נוגעים במתנה, אומרים את המילה – ורואים מה יצא',
   s:'',w:[['❤️','לֵב'],['🧱','לֶגוֹ'],['🦎','לְטָאָה'],['🐋','לִוְיָתָן'],['🤡','לֵיצָן'],['🍋','לִימוֹן']],n:6,mode:'reveal',hide:'🎁',over:'✨',center:'🤡',
   pos:[[14,24],[34,15],[66,15],[86,24],[17,72],[83,72]],
-  fin:{big:'🤡',big2:'🎈',anim:'spin',rain:['🎈','🎉','😂'],msg:'הליצן הסתובב והסתובב… ונפל על הישבן! 😂'}},
+  fin:{big:'🤡',big2:'🎈',anim:'spin',rain:['🎈','🎉','🎩'],msg:'הליצן הסתובב והסתובב… והכובע שלו עף למעלה! 🎩'}},
  {grp:'linit',id:'pl-lizard',icon:'🦎',name:'הלטאה מטפסת לשמש',bg:'linear-gradient(#ffe9a8,#d9b27a)',deco:['🌵','🪨','🌵'],hl:'l',seq:true,
   help:'נוגעים בדבר הבא בדרך, אומרים את המילה – והלטאה מטפסת',
   s:'',w:[['❤️','לֵב'],['🍞','לֶחֶם'],['🧱','לֶגוֹ'],['🍋','לִימוֹן'],['👅','לָשׁוֹן'],['🤡','לֵיצָן']],n:6,mode:'move',char:'🦎',over:'✅',
@@ -47,10 +47,12 @@ PZ.push(
   s:'',w:[['🧱','לֶגוֹ','#ff5d5d'],['🧱','לֶגוֹ','#ffc43d'],['🧱','לֶגוֹ','#35c46a'],['🧱','לֶגוֹ','#3c8dde'],['🧱','לֶגוֹ','#b76cf0'],['🧱','לֶגוֹ','#ff922b']],n:6,mode:'stack',box:'🏗️',
   fin:{big:'🏰',big2:'👑',anim:'grow',rain:['🧱','⭐','🎉'],msg:'המגדל הפך לארמון!'}}
 );
+/* the same games as for everybody, with sentences without ל */
+[['light',{s:'הִנֵּה',w:[['💡','אוֹר!']]}],['donkey',{s:'הַחֲמוֹר אוֹהֵב'}],['climb',{s:['אֲנִי מְטַפֵּס','אֲנִי מְטַפֶּסֶת'],w:[['🚩','בָּהָר']]}],['rocket',{w:[['⭐','רָקֵטָה רָצָה רָחוֹק!']]}]].forEach(([id,o])=>{const g=PZ.find(x=>x.id===id);if(g)PZ.push(Object.assign({},g,{grp:'rend',id:'pl-'+id},o))});
 /* complex words (a closed syllable inside the word) are shown with a hyphen in the programme; the recorded example stays whole */
-const DASH=[['מַדְלִיק','מַדְ-לִיק'],['אַרְנָב','אַרְ-נָב'],['לַחְמָנִיָּה','לַחְ-מָנִיָּה'],['לִוְיָתָן','לִוְ-יָתָן']],dash=x=>Array.isArray(x)?x.map(dash):typeof x==='string'?DASH.reduce((t,w)=>t.split(w[0]).join(w[1]),x):x;
+const DASH=[['אַרְנָב','אַרְ-נָב'],['לַחְמָנִיָּה','לַחְ-מָנִיָּה'],['לִוְיָתָן','לִוְ-יָתָן']],dash=x=>Array.isArray(x)?x.map(dash):typeof x==='string'?DASH.reduce((t,w)=>t.split(w[0]).join(w[1]),x):x;
 {const o=window.pzSent;window.pzSent=(g,it,html)=>html&&S.data&&S.data.run?o(Object.assign({},g,{s:dash(g.s),t:dash(g.t)}),[it[0],dash(it[1])].concat(it.slice(2)),html):o(g,it,html)}
-loadScriptOnce('tts-plan.js?v=2',()=>{});
+['tts-plan.js?v=4','tts-plan2.js?v=1','tts-plan3.js?v=1'].forEach(f=>loadScriptOnce(f,()=>{}));
 const CSS=`
 .plb{width:min(920px,100%);box-sizing:border-box;margin:0 auto;border-radius:26px;padding:22px 16px 18px;background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.25);position:relative}
 .plday{display:inline-block;background:#fffdf3;border:4px solid #ffc933;border-radius:26px;padding:6px 22px;font-weight:800;font-size:clamp(19px,3vw,26px);color:#22305c;margin:0 auto 74px}
@@ -79,10 +81,11 @@ window.renderPlan=function(d,shell){const g=d.plan||(d.plan=d.game),p=load(g),n=
     const next=()=>{const q=load(g);q.u=Math.max(q.u||0,u.i+1);const last=q.u>=U.length&&!q.fin;if(last){q.fin=1;q.n++;d.newp=1;try{logEv('סיום משחק',g.name+' – יום '+q.n+' הושלם')}catch(e){}}save(g,q);if(last){addStar(5);home();return}if(q.u>=U.length){d.again=0;home();return}
       /* the next game of the same exercise follows at once; a new exercise begins from the map */
       const v=U[u.i+1];if(v&&v.s===u.s&&u.i+1===q.u)start(v,u.i+1);else home()};
-    if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'התוכי מחזיר את הכתר',kind:'camnose',mins:u.cam});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
+    if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'התוכי מחזיר את הכתר',kind:'camnose',mins:u.cam});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
+    if(u.pz==='gur'){if(window.renderGur)renderGur(d,shell,{next,home});else{loadScriptOnce('gur.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>')}return}
     pzGame(d,shell);const b=document.getElementById('pzback');if(b){b.textContent='→ לאימון היומי';b.onclick=home}
     const o=document.getElementById('pzother');if(o){o.className='btn leaf';o.textContent='ממשיכים ←';o.onclick=next;o.parentNode.insertBefore(o,o.parentNode.firstChild)}return}
-  function start(v,i){clearTimers();d.run=Object.assign({i},v);d.cm=null;d.camg=null;d.pz=null;d.onEnd=null;d.game=g;if(v.pz)pzStart(d,v.pz);render();window.scrollTo(0,0)}
+  function start(v,i){clearTimers();d.run=Object.assign({i},v);d.cm=null;d.camg=null;d.pz=null;d.onEnd=null;d.game=g;d.gu=null;if(v.pz&&v.pz!=='gur')pzStart(d,v.pz);render();window.scrollTo(0,0)}
   if(p.fin&&!d.again)return done();
   const cur=U[p.u]||U[0];
   shell(`<div class="card stage" style="text-align:center"><div class="plb" style="background-image:url(scn/k2-jungle.jpg)"><div class="plday">${esc(g.name)} · יום ${n+1}</div><div class="plrow">${g.steps.map((st,s)=>{const mine=U.map((u,i)=>[u,i]).filter(x=>x[0].s===s),dn=mine.filter(x=>x[1]<p.u).length,ok=dn===mine.length,now=s===cur.s,r=st.rot?rotOf(g,st,n):null;
