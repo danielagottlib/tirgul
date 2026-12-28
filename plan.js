@@ -5,6 +5,11 @@
 (function(){
 /* ר in the middle of a word, in sentences: no other ר at the start or at the end of a word */
 PZ.push(
+ /* ר only at the end of the word: "אוכל" and not "זרעים" */
+ {grp:'rend',id:'pl-birds',icon:'🐦',name:'מאכילים ציפורים',bg:'linear-gradient(#dff4ff,#bfe3a6)',deco:['🌳','🌿','🌳','🌻'],hl:'r',
+  help:'נוגעים בציפור רעבה, אומרים את המשפט – והיא מקבלת אוכל',
+  s:['אֲנִי נוֹתֵן אֹכֶל','אֲנִי נוֹתֶנֶת אֹכֶל'],w:[['🐦','לַצִּפּוֹר']],n:6,mode:'swap',over:'🌾',
+  fin:{big:'🎶',big2:'🐦',anim:'grow',rain:['🐦','🎵','🎶'],msg:'הציפורים שרות לך שיר תודה!'}},
  {grp:'rmid',id:'pl-soup',icon:'🍲',name:'מבשלים מרק',bg:'linear-gradient(#fff3d9,#ffd8a8)',deco:['🧂','🍽️','🥣','🧂'],hl:'r',
   help:'נוגעים במצרך, אומרים את המשפט – והוא נכנס לסיר',
   s:['אֲנִי שָׂם בַּמָּרָק','אֲנִי שָׂמָה בַּמָּרָק'],w:[['🌽','תִּירָס'],['🍚','אֹרֶז'],['🧅','בָּצָל'],['🌽','תִּירָס'],['🍚','אֹרֶז'],['🧂','מֶלַח']],n:6,mode:'fly',box:'🍲',
@@ -42,7 +47,10 @@ PZ.push(
   s:'',w:[['🧱','לֶגוֹ','#ff5d5d'],['🧱','לֶגוֹ','#ffc43d'],['🧱','לֶגוֹ','#35c46a'],['🧱','לֶגוֹ','#3c8dde'],['🧱','לֶגוֹ','#b76cf0'],['🧱','לֶגוֹ','#ff922b']],n:6,mode:'stack',box:'🏗️',
   fin:{big:'🏰',big2:'👑',anim:'grow',rain:['🧱','⭐','🎉'],msg:'המגדל הפך לארמון!'}}
 );
-loadScriptOnce('tts-plan.js?v=1',()=>{});
+/* complex words (a closed syllable inside the word) are shown with a hyphen in the programme; the recorded example stays whole */
+const DASH=[['מַדְלִיק','מַדְ-לִיק'],['אַרְנָב','אַרְ-נָב'],['לַחְמָנִיָּה','לַחְ-מָנִיָּה'],['לִוְיָתָן','לִוְ-יָתָן']],dash=x=>Array.isArray(x)?x.map(dash):typeof x==='string'?DASH.reduce((t,w)=>t.split(w[0]).join(w[1]),x):x;
+{const o=window.pzSent;window.pzSent=(g,it,html)=>html&&S.data&&S.data.run?o(Object.assign({},g,{s:dash(g.s),t:dash(g.t)}),[it[0],dash(it[1])].concat(it.slice(2)),html):o(g,it,html)}
+loadScriptOnce('tts-plan.js?v=2',()=>{});
 const CSS=`
 .plb{width:min(920px,100%);box-sizing:border-box;margin:0 auto;border-radius:26px;padding:22px 16px 18px;background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.25);position:relative}
 .plday{display:inline-block;background:#fffdf3;border:4px solid #ffc933;border-radius:26px;padding:6px 22px;font-weight:800;font-size:clamp(19px,3vw,26px);color:#22305c;margin:0 auto 74px}
