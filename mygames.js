@@ -38,7 +38,7 @@ window.MY_GAMES=[
  /* a daily programme: the exercises come in order; block = after how many training days the place of the sound changes */
  {id:'plan-1',icon:'🧩',name:'האימון היומי',sub:'פה סגור ונשימה מהאף · משפטים עם ר · מילים שמתחילות ב־ל',kind:'plan',block:5,items:[],steps:[
   {k:'cam',mins:3,icon:'👃',name:'נושמים מהאף',sub:'הפה סגור – והתוכי עף'},
-  {k:'pz',icon:'ר',name:'משפטים עם ר',n:2,rot:[['ר בסוף מילה',['birds','magic','donkey','light','climb']],['ר בתחילת מילה',['roni','robot','run','rocket']],['ר באמצע מילה',['pl-soup','pl-boat','pl-bunny','pl-green']]]},
+  {k:'pz',icon:'ר',name:'משפטים עם ר',n:2,rot:[['ר בסוף מילה',['pl-birds','magic','donkey','light','climb']],['ר בתחילת מילה',['roni','robot','run','rocket']],['ר באמצע מילה',['pl-soup','pl-boat','pl-bunny','pl-green']]]},
   {k:'pz',icon:'ל',name:'מילים עם ל',n:2,rot:[['ל בתחילת מילה',['pl-whale','pl-clown','pl-lizard','pl-lego']]]}]},
  {id:'r-police',icon:'🚓',name:'השוטר והגנבים עם ר',sub:'כלב משטרה רץ אחרי הגנב · אני רוצה יותר מהר! · הגנב רוצה לברוח!',kind:'polr',items:[]},
  {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
