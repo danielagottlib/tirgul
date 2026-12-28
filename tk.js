@@ -83,19 +83,21 @@ const PW=(k,px)=>`<span class="tkpic" style="width:${px}px;height:${px}px">${W[k
 const fresh=(g,lv)=>({g,lv:lv||0,o:order(),n:0,got:[],vo:{},busy:false,end:false});
 window.tkStart=(d,g)=>{d.tk=fresh(g,d.tkLv)};
 
-/* the story game of level 2 lives in its own file and is loaded only when level 2 is chosen */
-const K2=cb=>loadScriptOnce('tk2.js?v=3',cb);
+/* the story game "who took the crown" (tk2.js) is a personal game of its own (kind 'tkstory'): a higher level, Daniela opens it separately */
+const K2=cb=>loadScriptOnce('tk2.js?v=4',cb);
 window.renderTK=function(d,shell){
-  if(d.k2&&window.renderK2){renderK2(d,shell);return}
+  if(d.game.kind==='tkstory'){
+    if(!window.renderK2){K2(()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
+    if(d.k2){renderK2(d,shell);return}
+    shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2>${k2Card()}</div>`);document.getElementById('k2card').onclick=()=>{SFX.pop();k2Start(d);render()};return}
   loadScriptOnce('tts-tk.js?v=1',()=>{});['train','bear','fish'].forEach(n=>{new Image().src=TP(n)});
   const p=d.tk;
-  if(!p){shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><div class="tklv">${[['1','מילה אחת'],['2','משפט קצר']].map((x,i)=>`<button type="button" data-lv="${i}" class="${(d.tkLv||0)===i?'on':''}"><b>${x[0]}</b> ${x[1]}</button>`).join('')}</div>${d.tkLv&&window.k2Card?k2Card():''}<div class="tkmenu">
+  if(!p){shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><div class="tklv">${[['1','מילה אחת'],['2','משפט קצר']].map((x,i)=>`<button type="button" data-lv="${i}" class="${(d.tkLv||0)===i?'on':''}"><b>${x[0]}</b> ${x[1]}</button>`).join('')}</div><div class="tkmenu">
     <button type="button" data-tk="train" style="background:linear-gradient(#59b7ff,#4caf6a)"><span class="tkpic">${W.kater.p}</span>הרכבת מטפסת על ההר</button>
     <button type="button" data-tk="crown" style="background:linear-gradient(#ffb347,#f0637c)"><span class="tkpic">${PARROT}${CROWN}</span>התוכי עף אל הכתר</button>
     <button type="button" data-tk="fish" style="background:linear-gradient(#4cc9f0,#1b5fb8)"><span class="tkpic">${W.dag.p}</span>הדג הקטן נהיה גדול</button></div></div>`);
     app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SFX.pop();d.tkLv=+b.dataset.lv;render()});
-    if(d.tkLv&&!window.k2Card)K2(()=>{if(S.data===d&&!d.tk&&!d.k2)render()});{const b=document.getElementById('k2card');if(b)b.onclick=()=>{SFX.pop();k2Start(d);render()}}
-    app.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{SFX.pop();tkStart(d,b.dataset.tk);render()});return}
+   app.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{SFX.pop();tkStart(d,b.dataset.tk);render()});return}
 
   shell(`<div class="card stage"><div class="row" style="justify-content:space-between;margin:0"><button class="btn ghost" id="tkback" type="button">→ לכל המשחקים</button></div><div class="tkbar" id="tkbar">${'<i></i>'.repeat(N)}</div><div class="tkout" id="tkout"><div class="tks" id="tks"></div></div><div class="tkfoot" id="tkfoot"></div></div>`);
   const $=id=>document.getElementById(id),O=$('tkout'),T=$('tks');
