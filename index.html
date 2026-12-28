@@ -4247,9 +4247,9 @@ function renderAct(){
   if(S.act==='mine'&&['shpractice','polsh','polr','polts'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=10',()=>{if(S.data===d)render()});else{if(['polsh','polr','polts'].includes(d.game.kind)&&!d.pol){const m={polr:'r',polts:'ts'}[d.game.kind]||'sh';S.sound=SOUNDS.findIndex(s=>s.id===m);polStart(d,m)}if(d.pol){renderPolice(d,shell);return}}
     if(['polsh','polr','polts'].includes(d.game.kind)){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
   /* the daily training programme: exercises one after the other (plan.js) */
-  if(S.act==='mine'&&(d.plan||d.game.kind==='plan')){if(window.renderPlan){renderPlan(d,shell);return}loadScriptOnce('plan.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧩 ⏳</p></div>');return}
+  if(S.act==='mine'&&(d.plan||d.game.kind==='plan')){if(window.renderPlan){renderPlan(d,shell);return}loadScriptOnce('plan.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧩 ⏳</p></div>');return}
   /* the camera game: played with a closed mouth, breathing through the nose (cam.js) */
-  if(S.act==='mine'&&d.game.kind==='camnose'){if(window.renderCam){renderCam(d,shell);return}loadScriptOnce('cam.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='camnose'){if(window.renderCam){renderCam(d,shell);return}loadScriptOnce('cam.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
   if(S.act==='mine'&&(d.game.kind==='tk'||d.game.kind==='tkstory')){if(window.renderTK){renderTK(d,shell);return}withPics('tk-pics.js?v=1','tk.js?v=9',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='shpractice'){
     /* "תרגול ש": the ש games of long sentences and of the last level (מתארים ומספרים) in one place;
