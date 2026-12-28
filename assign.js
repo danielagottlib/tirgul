@@ -85,5 +85,11 @@ window.MY_ASSIGN={
  "VPKF-85JB": [
   "tk-words",
   "r-police"
+ ],
+ "HUSV-EAX5": [
+  "ts-police",
+  "ts-crown",
+  "ts-s-words",
+  "ts-s"
  ]
 };
