@@ -1,3 +1,5 @@
+/* closed lips: the sign of the closed-mouth game */
+window.LIPS_SVG='<svg class="lipsic" viewBox="0 0 100 62" width="1.35em" height=".84em" style="vertical-align:-.12em;overflow:visible" aria-hidden="true"><defs><linearGradient id="lpA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0788a"/><stop offset="1" stop-color="#cf3f58"/></linearGradient><linearGradient id="lpB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0526a"/><stop offset=".55" stop-color="#f07f92"/><stop offset="1" stop-color="#c9405a"/></linearGradient></defs><path d="M5 31C20 23 33 8 42 9c4 .4 6 4 8 4s4-3.600 8-4c9-1 22 14 37 22-14 1-28 0-36 .6-4 .4-6 2.400-9 2.400s-5-2-9-2.400C33 31 19 32 5 31Z" fill="url(#lpA)"/><path d="M5 31c14 1 28 0 36 .6 4 .4 6 2.400 9 2.400s5-2 9-2.400C67 31 81 32 95 31 83 47 67 56 50 56S17 47 5 31Z" fill="url(#lpB)"/><path d="M5 31c14 1 28 0 36 .6 4 .4 6 2.400 9 2.400s5-2 9-2.400C67 31 81 32 95 31" fill="none" stroke="#7d1b30" stroke-width="2.600" stroke-linecap="round"/><path d="M34 44c10 4 22 4 32 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.600" stroke-linecap="round"/></svg>';
 /* personal games, built for specific patients.
    Daniela ticks in the therapist screen which patient sees each game (saved in assign.js).
    kind: how the game plays.
@@ -34,17 +36,18 @@ window.MY_GAMES=[
  {id:'ts-police',sec:'🌟 משחקי צ מיוחדים',icon:'🚓',name:'השוטר והגנבים עם צ',sub:'משפטי חזרה: הגנב מציץ מהצד · הכלב רוצה לרוץ · הגנב לא רוצה להיכנס, אבל הוא צריך!',kind:'polts',items:[]},
  {id:'ts-crown',sec:'🌟 משחקי צ מיוחדים',icon:'👑',name:'מי לקח את הכתר? (צ)',sub:'הסיפור עם הדובים והתוכי, במשפטים עם צ: התוכי מציץ מהעץ · הדג מצא אוצר',kind:'tkstory',snd:'ts',items:[]},
  {id:'ts-s-words',sec:'🌟 משחקי צ מיוחדים',icon:'🚂',name:'מילים עם צ ומילים עם ס',sub:'אומרים מילים: ציפור · סוס · וזוגות דומים: סב – צב',kind:'tss',say:1,items:[]},
- {id:'cam-nose',icon:'👃',name:'התוכי מחזיר את הכתר',sub:'משחק מצלמה: פה סגור ונשימה מהאף – התוכי עף. הפה נפתח – הכול נעצר',kind:'camnose',items:[]},
+ {id:'cam-nose',icon:window.LIPS_SVG,name:'התוכי מחזיר את הכתר',sub:'משחק מצלמה: פה סגור ונשימה מהאף – התוכי עף. הפה נפתח – הכול נעצר',kind:'camnose',items:[]},
  /* a daily programme: the exercises come in order; block = after how many training days the place of the sound changes */
  {id:'plan-1',icon:'🧩',name:'האימון היומי',sub:'פה סגור ונשימה מהאף · משפטים עם ר · מילים שמתחילות ב־ל',kind:'plan',block:5,items:[],steps:[
-  {k:'cam',mins:3,icon:'👃',name:'נושמים מהאף',sub:'הפה סגור – והתוכי עף'},
-  {k:'pz',icon:'ר',name:'משפטים עם ר',n:2,rot:[['ר בסוף מילה',['pl-birds','magic','donkey','light','climb']],['ר בתחילת מילה',['roni','robot','run','rocket']],['ר באמצע מילה',['pl-soup','pl-boat','pl-bunny','pl-green']]]},
+  {k:'cam',mins:3,icon:window.LIPS_SVG,name:'נושמים מהאף',sub:'הפה סגור – והתוכי עף'},
+  {k:'pz',icon:'ר',name:'משפטים עם ר',n:2,rot:[['ר בסוף מילה',['gur','magic','pl-birds','pl-donkey','pl-light','pl-climb']],['ר בתחילת מילה',['roni','robot','run','pl-rocket']],['ר באמצע מילה',['pl-soup','pl-boat','pl-bunny','pl-green']]]},
   {k:'pz',icon:'ל',name:'מילים עם ל',n:2,rot:[['ל בתחילת מילה',['pl-whale','pl-clown','pl-lizard','pl-lego']]]}]},
  {id:'r-police',icon:'🚓',name:'השוטר והגנבים עם ר',sub:'כלב משטרה רץ אחרי הגנב · אני רוצה יותר מהר! · הגנב רוצה לברוח!',kind:'polr',items:[]},
  {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
  {id:'r-special',icon:'🩺',name:'תרגול ספציפי עבור ר',sub:'הרופאה מרפאה · הדובי אוכל רק · האופנוע צריך · זהירות!',kind:'rspecial',items:[]},
  {id:'prosody',icon:'🧩',name:'מילים במורכבות פרוזודית',sub:'קודה אמצעית (פִּטְ·רִיָּה) · צרורות (כְּרוּב)',kind:'prosody',items:[]},
- {id:'r-final',icon:'🔚',name:'ר בסוף מילה – משפטים',sub:'הקוסם אומר · מדליקים אור · ההר · הציפורים · החמור · רק',kind:'rfinal',items:[]},
+ {id:'r-final',icon:'🔚',name:'ר בסוף מילה – משפטים',sub:'הגמד אומר · מדליקים אור · ההר · הציפורים · החמור · רק',kind:'rfinal',items:[]},
+ {id:'r-gur',icon:'🐶',name:'הגור חופר בור',sub:'סיפור עם כמה מילים שנגמרות ב־ר: הגור חופר בור · חבר עוזר · הגור יוצא מהבור',kind:'gur',items:[]},
  {id:'r-start',icon:'🔝',name:'ר בתחילת מילה – משפטים',sub:'רוני רוצה רימון · רצים · רובוטים · רקטה',kind:'rstart',items:[]},
  {id:'zohar',icon:'✨',name:'זוהרות ומהירות',sub:'מרוץ המכוניות הזוהרות · מדוזות זוהרות',kind:'zohar',items:[]},
  {id:'choc-seq',icon:'🍫',name:'מכינים כפתורי שוקולד',sub:'מסדרים את התמונות ומספרים: בהתחלה... ואז... בסוף...',kind:'photoseq',
