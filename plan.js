@@ -71,7 +71,7 @@ window.renderPlan=function(d,shell){const g=d.plan||(d.plan=d.game),p=load(g),n=
     const next=()=>{const q=load(g);q.u=Math.max(q.u||0,u.i+1);const last=q.u>=U.length&&!q.fin;if(last){q.fin=1;q.n++;d.newp=1;try{logEv('סיום משחק',g.name+' – יום '+q.n+' הושלם')}catch(e){}}save(g,q);if(last){addStar(5);home();return}if(q.u>=U.length){d.again=0;home();return}
       /* the next game of the same exercise follows at once; a new exercise begins from the map */
       const v=U[u.i+1];if(v&&v.s===u.s&&u.i+1===q.u)start(v,u.i+1);else home()};
-    if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'התוכי מחזיר את הכתר',kind:'camnose',mins:u.cam});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
+    if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'התוכי מחזיר את הכתר',kind:'camnose',mins:u.cam});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
     pzGame(d,shell);const b=document.getElementById('pzback');if(b){b.textContent='→ לאימון היומי';b.onclick=home}
     const o=document.getElementById('pzother');if(o){o.className='btn leaf';o.textContent='ממשיכים ←';o.onclick=next;o.parentNode.insertBefore(o,o.parentNode.firstChild)}return}
   function start(v,i){clearTimers();d.run=Object.assign({i},v);d.cm=null;d.camg=null;d.pz=null;d.onEnd=null;d.game=g;if(v.pz)pzStart(d,v.pz);render();window.scrollTo(0,0)}

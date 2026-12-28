@@ -6,8 +6,8 @@
    d.game.mins = minutes of flying (default 3); d.onEnd = what to do after the end (the daily programme). */
 (function(){
 const LIB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const PIC={p3:'k2-p3.png',crown:'k2-crown.png',tree0:'k3-tree0.png',tree1:'k3-tree1.png',bush:'k3-bush1.png',flo0:'k3-flo0.png',flo1:'k3-flo1.png',hog:'k3-hog.png',loco:'k2-loco.png',wag:'k2-wag.png',thief:'pol-t2.png',m0:'k3-m0.png',m1:'k3-m1.png',j1:'k3-j1.png',p2:'k2-p2.png',p4:'k2-p4.png',jungle:'k2-jungle.jpg',mount:'k2-mount.jpg',park:'pol-park.jpg',night:'pol-night.jpg',yard:'k2-yard.jpg'};
-const ALT={p3:['p4','p2'],m0:['m1'],m1:['m0'],flo0:['flo1','bush'],flo1:['flo0','bush'],tree0:['tree1'],tree1:['tree0'],bush:['flo1'],mount:['jungle'],park:['mount','jungle'],night:['park','mount'],yard:['jungle']};
+const PIC={p3:'k2-p3.png',crown:'k2-crown.png',tree0:'k3-tree0.png',tree1:'k3-tree1.png',bush:'k3-bush1.png',flo0:'k3-flo0.png',flo1:'k3-flo1.png',hog:'k3-hog.png',loco:'k2-loco.png',wag:'k2-wag.png',thief:'pol-t2.png',thief0:'pol-t0.png',m0:'k3-m0.png',m1:'k3-m1.png',j1:'k3-j1.png',p2:'k2-p2.png',p4:'k2-p4.png',jungle:'k2-jungle.jpg',mount:'k2-mount.jpg',park:'pol-park.jpg',night:'pol-night.jpg',yard:'k2-yard.jpg'};
+const ALT={thief:['thief0'],p3:['p4','p2'],m0:['m1'],m1:['m0'],flo0:['flo1','bush'],flo1:['flo0','bush'],tree0:['tree1'],tree1:['tree0'],bush:['flo1'],mount:['jungle'],park:['mount','jungle'],night:['park','mount'],yard:['jungle']};
 const STAGE=[['jungle','היער'],['mount','ההרים'],['park','הפארק'],['night','העיר בלילה']];
 const CSS=`
 .cmout{position:relative;margin:8px auto 0;overflow:hidden;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.32);background:#16324a;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -61,7 +61,7 @@ window.renderCam=function(d,shell){
   if(!d.cmW){d.cmW=setInterval(()=>{if(S.data!==d||S.view!=='act'){clearInterval(d.cmW);stopCam()}},700)}
   if(p.ph==='intro')return intro();if(p.ph==='cal')return calib();if(p.ph==='end')return ending();return play();
 
-  function intro(){const sens=store.get('cam-sens')||'mid';pics();
+  function intro(){const sens=store.get('cam-sens')||'mid';pics();engine().catch(()=>{});
     shell(`<div class="card stage"><div class="cmhero" style="background-image:url(scn/k2-yard.jpg)"><img src="scn/k2-p3.png" alt=""></div><h2 style="margin:4px 0">התוכי מחזיר את הכתר</h2>
       <div class="cmhow"><div>👃 <b>הפה סגור ונושמים מהאף</b> – התוכי עף!</div><div>😮 <b>הפה נפתח</b> – הכול נעצר ומחכה.</div><div>👆 מזיזים את האצבע או את העכבר למעלה ולמטה, אוספים יהלומים ובורחים מענני הסערה.</div></div>
       <div class="row"><button class="btn leaf" id="cmgo" type="button" style="font-size:24px">📷 מתחילים</button></div><p class="muted" id="cmst" style="text-align:center;min-height:1.4em;margin:6px 0"></p>
