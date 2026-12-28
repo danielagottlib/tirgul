@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=23"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=24"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -3628,12 +3628,16 @@ function tssStart(d,m){d.tm=m;d.tk=0;d.tbusy=false;d.tparty=false;d.topen=false;
   if(m==='hear')d.tq=shuffle(TSS_PAIRS.slice()).slice(0,8).map((p,i)=>({p,side:null,flip:Math.random()<.5}));
   if(m==='hear'){const sd=shuffle(d.tq.map((x,i)=>i%2?'s':'ts'));d.tq.forEach((q,i)=>{q.side=sd[i]})}
   if(m==='sort'){const pick=k=>shuffle(TSS_WORDS.filter(w=>w[2]===k)).slice(0,5);d.tq=shuffle([...pick('s'),...pick('ts')]);d.tin={s:[],ts:[]}}
+  if(m==='say'){const pick=k=>shuffle(TSS_WORDS.filter(w=>w[2]===k)).slice(0,6);d.tq=shuffle([...pick('s'),...pick('ts')]);d.tin={s:[],ts:[]}}
   if(m==='match'){const a=shuffle(TSS_PAIRS.slice());d.tq=[a.slice(0,4),a.slice(4,8),a.slice(8,12)];d.tdone=[];tssRound(d)}}
 function tssRound(d){const r=d.tq[d.tk];d.tfound=[];d.tsel=null;if(r){d.tl=shuffle(r.slice());d.tr=shuffle(r.slice())}}
 function renderTss(d,shell){
   if(d.pz){pzGame(d,shell);return}
   loadScriptOnce('tts-tss.js?v=1',()=>{});
-  const T=[['hear','🗝️','איזו מילה שמעתי?','שומעים מילה ובוחרים תמונה'],['sort','🚂','הרכבת של צ ו־ס','ממיינים לקרון הנכון'],['match','👯','זוגות דומים','סָב – צָב: מוצאים ואומרים']];
+  const T=[['hear','🗝️','איזו מילה שמעתי?','שומעים מילה ובוחרים תמונה'],['sort','🚂','הרכבת של צ ו־ס','ממיינים לקרון הנכון'],['match','👯','זוגות דומים','סָב – צָב: מוצאים ואומרים']],SAYT=['say','🚂','רכבת המילים','אומרים את המילה – והיא עולה לרכבת'];/* game.say = only saying words (no listening tasks) */if(d.game.say){T.splice(0,2,SAYT)}
+  if(!d.tm&&d.game.say){
+    shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><p class="muted" style="text-align:center">${pzHl({hl:'tss'},'<b>צִפּוֹר</b> · <b>סוּס</b> · <b>צָב</b> · <b>סָב</b>')}</p><div class="grid">${T.map(t=>`<button class="tile" data-tm="${t[0]}" type="button"><span class="big">${t[1]}</span>${t[2]}<span class="sub">${t[3]}</span></button>`).join('')}</div></div>`);
+    app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{tssStart(d,b.dataset.tm);render()});return}
   if(!d.tm){
     shell(`<div class="card stage"><h2>${esc(d.game.name)}</h2><h3 class="pzh">👂 שומעים את ההבדל</h3><p class="muted" style="text-align:center">זוגות מילים שרק הצליל שונה בהן: ${pzHl({hl:'tss'},'<b>סָב – צָב</b>, <b>שָׂם – צָם</b>, <b>כּוֹס – קוֹץ</b>')}</p>
       <div class="grid">${T.map(t=>`<button class="tile" data-tm="${t[0]}" type="button"><span class="big">${t[1]}</span>${t[2]}<span class="sub">${t[3]}</span></button>`).join('')}</div>
@@ -3659,13 +3663,14 @@ function renderTss(d,shell){
       if(b.dataset.s!==q.side){no(b);TIMERS.push(setTimeout(()=>{if(ok()&&!d.tbusy)play()},700));return}
       d.tbusy=true;SFX.good();b.classList.add('ok');TIMERS.push(setTimeout(()=>{if(!ok()){return}pzSay(TSS_SAY,[p[1]+' '+p[4],p[0]+' – '+p[3]],()=>{d.tbusy=false;if(!ok())return;d.tk++;render()})},700))});
     return}
-  if(d.tm==='sort'){
+  if(d.tm==='sort'||d.tm==='say'){const sy=d.tm==='say';
     /* the picture is shown without its letters (they would give the answer away); after the right carriage the child says the word */
     const car=(k,l)=>`<button class="tscar ${k}" data-k="${k}" type="button"><span class="tsload">${d.tin[k].map(w=>`<i>${w[1]}</i>`).join('')}</span><b>${l}</b><span class="tswh">⚫ ⚫</span></button>`;
     const w=d.tq[d.tk],train=`<div class="tstrain ${fin?'go':''}"><span class="tsloco">🚂</span>${car('ts','צ')}${car('s','ס')}</div>`;
-    frame(fin?'כל המילים עלו לרכבת!':'מקשיבים למילה: שומעים בה צ או ס? נוגעים בקרון הנכון',`${fin?'':`<div class="tsnow"><span class="pzbig" id="tspic">${w[1]}</span><button class="btn sun" id="tshear" type="button">🔊 שומעים</button></div>`}<div class="tsrail">${train}</div>${fin?`<div class="tsend"><div class="pzfmsg">צוּ־צוּ! הרכבת יוצאת לדרך! 🎉</div>${again}</div>`:''}`,`${Math.min(d.tk+1,N)} / ${N}`);
+    frame(fin?'כל המילים עלו לרכבת!':sy?'נוגעים בתמונה, אומרים את המילה – והיא עולה לקרון שלה':'מקשיבים למילה: שומעים בה צ או ס? נוגעים בקרון הנכון',`${fin?'':`<div class="tsnow"><span class="pzbig" id="tspic"${sy?' style="cursor:pointer"':''}>${w[1]}</span>${sy?`<div class="sentence" style="margin:0 0 8px">${pzHl({hl:'tss'},w[0])}</div><button class="btn leaf" id="tssayb" type="button">🗣️ אומרים</button>`:''}<button class="btn sun" id="tshear" type="button">🔊 שומעים</button></div>`}<div class="tsrail">${train}</div>${fin?`<div class="tsend"><div class="pzfmsg">צוּ־צוּ! הרכבת יוצאת לדרך! 🎉</div>${again}</div>`:''}`,`${Math.min(d.tk+1,N)} / ${N}`);
     if(fin){party(['🚂','💨','🎉','⭐']);bindAgain();return}
-    const play=()=>saySeq([w[0]]);document.getElementById('tshear').onclick=play;if(d.tplayed!==w){d.tplayed=w;TIMERS.push(setTimeout(()=>{if(ok()&&d.tq[d.tk]===w)play()},500))}
+    const play=()=>saySeq([w[0]]);document.getElementById('tshear').onclick=play;if(!sy&&d.tplayed!==w){d.tplayed=w;TIMERS.push(setTimeout(()=>{if(ok()&&d.tq[d.tk]===w)play()},500))}
+    if(sy){const go=()=>{if(S.overlay||d.tbusy)return;d.tbusy=true;SFX.pop();pzSay(TSS_SAY,[w[1],w[0]],()=>{d.tbusy=false;if(!ok())return;SFX.good();d.tin[w[2]].push(w);d.tk++;render()})};['tspic','tssayb'].forEach(i=>{document.getElementById(i).onclick=go});app.querySelectorAll('.tscar').forEach(b=>b.onclick=go);return}
     app.querySelectorAll('.tscar').forEach(b=>b.onclick=()=>{if(S.overlay||d.tbusy)return;if(b.dataset.k!==w[2]){no(b);TIMERS.push(setTimeout(()=>{if(ok()&&!d.tbusy)play()},700));return}
       d.tbusy=true;SFX.good();TIMERS.push(setTimeout(()=>{if(!ok())return;pzSay(TSS_SAY,[w[1],w[0]],()=>{d.tbusy=false;if(!ok())return;d.tin[w[2]].push(w);d.tk++;render()})},400))});
     return}
