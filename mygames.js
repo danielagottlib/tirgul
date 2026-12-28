@@ -34,6 +34,12 @@ window.MY_GAMES=[
  {id:'ts-police',sec:'🌟 משחקי צ מיוחדים',icon:'🚓',name:'השוטר והגנבים עם צ',sub:'משפטי חזרה: הגנב מציץ מהצד · הכלב רוצה לרוץ · הגנב לא רוצה להיכנס, אבל הוא צריך!',kind:'polts',items:[]},
  {id:'ts-crown',sec:'🌟 משחקי צ מיוחדים',icon:'👑',name:'מי לקח את הכתר? (צ)',sub:'הסיפור עם הדובים והתוכי, במשפטים עם צ: התוכי מציץ מהעץ · הדג מצא אוצר',kind:'tkstory',snd:'ts',items:[]},
  {id:'ts-s-words',sec:'🌟 משחקי צ מיוחדים',icon:'🚂',name:'מילים עם צ ומילים עם ס',sub:'אומרים מילים: ציפור · סוס · וזוגות דומים: סב – צב',kind:'tss',say:1,items:[]},
+ {id:'cam-nose',icon:'👃',name:'התוכי מחזיר את הכתר',sub:'משחק מצלמה: פה סגור ונשימה מהאף – התוכי עף. הפה נפתח – הכול נעצר',kind:'camnose',items:[]},
+ /* a daily programme: the exercises come in order; block = after how many training days the place of the sound changes */
+ {id:'plan-1',icon:'🧩',name:'האימון היומי',sub:'פה סגור ונשימה מהאף · משפטים עם ר · מילים שמתחילות ב־ל',kind:'plan',block:5,items:[],steps:[
+  {k:'cam',mins:3,icon:'👃',name:'נושמים מהאף',sub:'הפה סגור – והתוכי עף'},
+  {k:'pz',icon:'ר',name:'משפטים עם ר',n:2,rot:[['ר בסוף מילה',['birds','magic','donkey','light','climb']],['ר בתחילת מילה',['roni','robot','run','rocket']],['ר באמצע מילה',['pl-soup','pl-boat','pl-bunny','pl-green']]]},
+  {k:'pz',icon:'ל',name:'מילים עם ל',n:2,rot:[['ל בתחילת מילה',['pl-whale','pl-clown','pl-lizard','pl-lego']]]}]},
  {id:'r-police',icon:'🚓',name:'השוטר והגנבים עם ר',sub:'כלב משטרה רץ אחרי הגנב · אני רוצה יותר מהר! · הגנב רוצה לברוח!',kind:'polr',items:[]},
  {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
  {id:'r-special',icon:'🩺',name:'תרגול ספציפי עבור ר',sub:'הרופאה מרפאה · הדובי אוכל רק · האופנוע צריך · זהירות!',kind:'rspecial',items:[]},
