@@ -25,6 +25,7 @@ const CSS=`
 .cmman{margin:10px auto 0;display:block}
 @media(max-width:620px){.cmtop{padding:8px;gap:7px}.cmpill{padding:3px 10px}.cmface{left:8px;bottom:8px}}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
+const LIPS=window.LIPS_SVG||'🤐';
 const $=id=>document.getElementById(id),med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
 
 /* ---- pictures (a blocked picture is replaced by an allowed one) ---- */
@@ -37,17 +38,17 @@ const engine=()=>lmP||(lmP=(async()=>{const m=await import(LIB+'/vision_bundle.m
   const mk=g=>m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:g},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.4,minFacePresenceConfidence:.35,minTrackingConfidence:.35});
   try{LM=await mk('GPU')}catch(e){LM=await mk('CPU')}return LM})().catch(e=>{lmP=null;throw e}));
 const stopCam=()=>{try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;if(vid){vid.srcObject=null;vid=null}};
-const startCam=async()=>{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+const startCam=async()=>{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
   vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.autoplay=true;vid.srcObject=stream;await vid.play()};
 /* how open the mouth is, relative to the distance between the eyes: null = no face, -1 = too far away.
    Measured between the inner edges of the lips at three places; the eyes do not move when the jaw drops */
 let lastT=-1;
 const gap=()=>{if(!LM||!vid||vid.readyState<2)return undefined;if(vid.currentTime===lastT)return undefined;lastT=vid.currentTime;
   const r=LM.detectForVideo(vid,performance.now()),f=r.faceLandmarks&&r.faceLandmarks[0];if(!f)return null;const w=vid.videoWidth,h=vid.videoHeight;
-  const D=(a,b)=>Math.hypot((f[a].x-f[b].x)*w,(f[a].y-f[b].y)*h,(f[a].z-f[b].z)*w),eye=D(33,263);if(eye<w*.07)return -1;
+  /* the lips are measured flat (no depth), otherwise a small opening is swallowed */const D=(a,b,z)=>Math.hypot((f[a].x-f[b].x)*w,(f[a].y-f[b].y)*h,z?(f[a].z-f[b].z)*w:0),eye=D(33,263,1);if(eye<w*.07)return -1;
   return (D(13,14)+D(82,87)+D(312,317))/3/eye};
 window.camGap=gap;
-const SENS={easy:[.085,.06],mid:[.055,.036],strict:[.036,.024]};
+const SENS={easy:[.085,.06],mid:[.045,.03],high:[.018,.014]},sensOf=()=>{const v=store.get('cam-sens2');return SENS[v]?v:'high'};
 
 /* ---- music that plays only while the mouth is closed ---- */
 const MUS=(()=>{let ac,g,iv=0,st=0,at=0;const hz=m=>440*Math.pow(2,(m-69)/12),B=[48,55,57,52,53,48,53,55],T=[[72,0,76,79,0,76,74,0],[74,0,79,0,83,79,0,0],[76,0,81,0,84,0,83,81],[79,0,76,0,71,0,0,0],[77,0,81,84,0,81,79,0],[76,0,79,0,84,0,0,0],[77,79,81,0,79,77,76,0],[74,0,79,0,74,71,0,0]];
@@ -61,14 +62,14 @@ window.renderCam=function(d,shell){
   if(!d.cmW){d.cmW=setInterval(()=>{if(S.data!==d||S.view!=='act'){clearInterval(d.cmW);stopCam()}},700)}
   if(p.ph==='intro')return intro();if(p.ph==='cal')return calib();if(p.ph==='end')return ending();return play();
 
-  function intro(){const sens=store.get('cam-sens')||'mid';pics();engine().catch(()=>{});
+  function intro(){const sens=sensOf();pics();engine().catch(()=>{});
     shell(`<div class="card stage"><div class="cmhero" style="background-image:url(scn/k2-yard.jpg)"><img src="scn/k2-p3.png" alt=""></div><h2 style="margin:4px 0">התוכי מחזיר את הכתר</h2>
-      <div class="cmhow"><div>👃 <b>הפה סגור ונושמים מהאף</b> – התוכי עף!</div><div>😮 <b>הפה נפתח</b> – הכול נעצר ומחכה.</div><div>👆 מזיזים את האצבע או את העכבר למעלה ולמטה, אוספים יהלומים ובורחים מענני הסערה.</div></div>
+      <div class="cmhow"><div>${LIPS} <b>הפה סגור ונושמים מהאף</b> – התוכי עף!</div><div>😮 <b>הפה נפתח</b> – הכול נעצר ומחכה.</div><div>👆 מזיזים את האצבע או את העכבר למעלה ולמטה, אוספים יהלומים ובורחים מענני הסערה.</div></div>
       <div class="row"><button class="btn leaf" id="cmgo" type="button" style="font-size:24px">📷 מתחילים</button></div><p class="muted" id="cmst" style="text-align:center;min-height:1.4em;margin:6px 0"></p>
       <details style="max-width:560px;margin:0 auto;text-align:right"><summary style="cursor:pointer;font-weight:700">להורים</summary><p class="muted" style="font-size:16px">המצלמה בודקת רק אם השפתיים סגורות. שום תמונה לא נשמרת ולא נשלחת. כשהאף סתום או כשקשה לנשום ממנו – לא משחקים היום. כדאי לשבת מול האור, כשרואים את כל הפנים.</p>
-      <div class="row" style="align-items:center">${d.game.mins?'':`<label>כמה דקות? <select class="txt" id="cmmin" style="width:auto">${[1,2,3,4,5].map(x=>`<option ${x===M?'selected':''}>${x}</option>`).join('')}</select></label>`}<label>רגישות <select class="txt" id="cmsens" style="width:auto"><option value="easy" ${sens==='easy'?'selected':''}>סלחנית (רק פה פתוח ממש)</option><option value="mid" ${sens==='mid'?'selected':''}>רגילה</option><option value="strict" ${sens==='strict'?'selected':''}>קפדנית (גם פתח קטן)</option></select></label></div>
+      <div class="row" style="align-items:center">${d.game.mins?'':`<label>כמה דקות? <select class="txt" id="cmmin" style="width:auto">${[1,2,3,4,5].map(x=>`<option ${x===M?'selected':''}>${x}</option>`).join('')}</select></label>`}<label>רגישות <select class="txt" id="cmsens" style="width:auto"><option value="high" ${sens==='high'?'selected':''}>גבוהה (גם פתח קטן)</option><option value="mid" ${sens==='mid'?'selected':''}>רגילה</option><option value="easy" ${sens==='easy'?'selected':''}>סלחנית (רק פה פתוח ממש)</option></select></label></div>
       <div class="row"><button class="ghost" id="cmman" type="button">בלי מצלמה: ההורה עוצר בכפתור</button></div></details></div>`);
-    if($('cmmin'))$('cmmin').onchange=e=>store.set('cam-min',e.target.value);$('cmsens').onchange=e=>store.set('cam-sens',e.target.value);
+    if($('cmmin'))$('cmmin').onchange=e=>store.set('cam-min',e.target.value);$('cmsens').onchange=e=>store.set('cam-sens2',e.target.value);
     $('cmman').onclick=()=>{p.man=true;p.ph='play';pics().then(()=>{if(alive())render()})};
     $('cmgo').onclick=async()=>{const st=$('cmst'),b=$('cmgo');b.disabled=true;p.man=false;SFX.pop();
       try{st.textContent='מבקשים רשות למצלמה… לוחצים "אפשר"';if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NotFoundError'};await startCam()}catch(e){if(!alive())return stopCam();b.disabled=false;const n=e&&e.name;st.textContent=n==='NotAllowedError'?'המצלמה חסומה. לוחצים על סמל המצלמה או המנעול ליד כתובת האתר, בוחרים "אפשר" ומנסים שוב.':n==='NotReadableError'?'תוכנה אחרת משתמשת במצלמה. סוגרים אותה ומנסים שוב.':'לא מצאתי מצלמה במכשיר הזה. אפשר לשחק עם כפתור להורה (למטה, ב"להורים").';return}
@@ -77,31 +78,31 @@ window.renderCam=function(d,shell){
       if(!alive())return stopCam();p.ph='cal';render()}}
 
   /* learn how this child's closed mouth looks, so that the check fits every face */
-  function calib(){shell(`<div class="card stage" style="text-align:center"><h2 id="cmh">סוגרים את הפה בנעימות ונושמים מהאף 👃</h2><div class="cmcal" id="cmcal"></div><div class="cmbar"><i id="cmb"></i></div><p class="muted" id="cmst" style="min-height:1.5em">מסתכלים למצלמה ומחכים רגע</p><div class="row"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
+  function calib(){shell(`<div class="card stage" style="text-align:center"><h2 id="cmh">סוגרים את הפה בנעימות ונושמים מהאף ${LIPS}</h2><div class="cmcal" id="cmcal"></div><div class="cmbar"><i id="cmb"></i></div><p class="muted" id="cmst" style="min-height:1.5em">מסתכלים למצלמה ומחכים רגע</p><div class="row"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
     $('cmbk').onclick=back;$('cmcal').appendChild(vid);vid.play().catch(()=>{});let s=[],t0=performance.now(),bad=0;
     const tick=()=>{if(!alive()||p.ph!=='cal')return;let g;try{g=gap()}catch(e){g=null}
       if(g!==undefined){const st=$('cmst');if(g===null||g===-1){s=[];st.textContent=g===null?'לא רואה את הפנים. מתקרבים ומסתכלים למצלמה':'קצת רחוק – מתקרבים';$('cmcal').className='cmcal'}
-        else if(g>.09){s=[];st.textContent='הפה עוד קצת פתוח. סוגרים בנעימות 😊';$('cmcal').className='cmcal'}
-        else{s.push(g);if(s.length>1&&Math.max(...s)-Math.min(...s)>.04)s=s.slice(-3);st.textContent='מצוין! ממשיכים ככה…';$('cmcal').className='cmcal ok'}
-        $('cmb').style.width=Math.min(100,s.length/18*100)+'%';if(s.length>=18){p.base=Math.min(.05,med(s));p.ph='play';SFX.good();render();return}}
+        else if(g>.05){s=[];st.textContent='הפה עוד קצת פתוח. סוגרים בנעימות 😊';$('cmcal').className='cmcal'}
+        else{s.push(g);if(s.length>1&&Math.max(...s)-Math.min(...s)>.02)s=s.slice(-3);st.textContent='מצוין! ממשיכים ככה…';$('cmcal').className='cmcal ok'}
+        $('cmb').style.width=Math.min(100,s.length/18*100)+'%';if(s.length>=18){p.base=Math.min(.03,med(s));p.ph='play';SFX.good();render();return}}
       setTimeout(tick,90)};tick()}
 
   function play(){
-    shell(`<div class="card stage"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas><div class="cmtop"><span class="cmpill" id="cmg">💎 0</span><div class="cmway"><i id="cmw"></i><b>🏰</b></div><span class="cmpill" id="cms">👃 0</span></div><div class="cmface" id="cmf"${p.man?' style="display:none"':''}></div><div class="cmmsg" id="cmm"></div></div>${p.man?'<button class="btn coral cmman" id="cmtog" type="button">😮 הפה נפתח – לעצור</button>':''}<div class="row" style="margin-top:8px"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
+    shell(`<div class="card stage"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas><div class="cmtop"><span class="cmpill" id="cmg">💎 0</span><div class="cmway"><i id="cmw"></i><b>🏰</b></div><span class="cmpill">${LIPS} <span id="cms">0</span></span></div><div class="cmface" id="cmf"${p.man?' style="display:none"':''}></div><div class="cmmsg" id="cmm"></div></div>${p.man?'<button class="btn coral cmman" id="cmtog" type="button">😮 הפה נפתח – לעצור</button>':''}<div class="row" style="margin-top:8px"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
     $('cmbk').onclick=back;if(!p.man&&vid){$('cmf').appendChild(vid);vid.play().catch(()=>{})}
     const O=$('cmout'),cv=$('cmcv'),x=cv.getContext('2d'),PH=O.parentElement.clientWidth<600,W=PH?430:960,H=PH?600:540;
     const fit=()=>{if(!O.isConnected)return;const c=getComputedStyle(O.parentElement),w=O.parentElement.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),k=Math.min(w/W,Math.max(300,innerHeight*(PH?.66:.7))/H);if(Math.abs((O._k||0)-k)<.003)return;O._k=k;O.style.width=W*k+'px';O.style.height=H*k+'px';const r=Math.min(2,window.devicePixelRatio||1)*k;cv.width=Math.round(W*r);cv.height=Math.round(H*r);x.setTransform(cv.width/W,0,0,cv.height/H,0,0)};
     fit();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(O.parentElement);
     const G=p.G||(p.G={t:0,open:!p.man,why:'',gems:0,streak:0,best:0,opens:0,y:H*.45,ty:H*.45,X:0,ob:[],fx:[],next:{gem:1.2,cloud:5,big:8},hurt:0,mag:0,wings:0,st:0,seen:!!p.man}),TOT=M*60,SEG=TOT/STAGE.length;
     const px=PH?105:230;
-    /* the lips: open for .35 s = stop, closed for .25 s = go on */
-    const [op,cl]=SENS[store.get('cam-sens')||'mid'],B=p.base||0;let since=0,want=null,noF=0;
-    const set=(open,why)=>{if(G.open===open&&G.why===why)return;if(open&&!G.open&&G.seen&&why==='mouth')G.opens++;const ch=G.open!==open;G.open=open;G.why=why;O.classList.toggle('off',open);$('cmm').innerHTML=why==='face'?'👀 לא רואים את הפנים<small>מסתכלים אל המצלמה</small>':why==='far'?'👀 קצת רחוק<small>מתקרבים אל המצלמה</small>':'סוגרים את הפה<small>נושמים מהאף – וממשיכים לעוף! 👃</small>';
+    /* the lips: open for a moment (.2 s, .35 s when less strict) = stop, closed for .25 s = go on */
+    const [op,cl]=SENS[sensOf()],HI=sensOf()==='high';let B=p.base||0,since=0,L3=[],want=null,noF=0;
+    const set=(open,why)=>{if(G.open===open&&G.why===why)return;if(open&&!G.open&&G.seen&&why==='mouth')G.opens++;const ch=G.open!==open;G.open=open;G.why=why;O.classList.toggle('off',open);$('cmm').innerHTML=why==='face'?'👀 לא רואים את הפנים<small>מסתכלים אל המצלמה</small>':why==='far'?'👀 קצת רחוק<small>מתקרבים אל המצלמה</small>':'סוגרים את הפה<small>נושמים מהאף – וממשיכים לעוף!</small>'+LIPS;
       if(open){G.streak=0;if(ch)SFX.boing&&SFX.boing()}else{G.seen=true;if(ch)SFX.whoosh&&SFX.whoosh()}};
-    O.classList.toggle('off',G.open);if(G.open)$('cmm').innerHTML='👃<small>הפה סגור – ויוצאים לדרך!</small>';
-    if(p.man){const b=$('cmtog');b.onclick=()=>{set(!G.open,'mouth');b.textContent=G.open?'👃 הפה סגור – ממשיכים':'😮 הפה נפתח – לעצור';b.className='btn cmman '+(G.open?'leaf':'coral')}}
+    O.classList.toggle('off',G.open);if(G.open)$('cmm').innerHTML=LIPS+'<small>הפה סגור – ויוצאים לדרך!</small>';
+    if(p.man){const b=$('cmtog');b.onclick=()=>{set(!G.open,'mouth');b.innerHTML=G.open?LIPS+' הפה סגור – ממשיכים':'😮 הפה נפתח – לעצור';b.className='btn cmman '+(G.open?'leaf':'coral')}}
     else{const look=()=>{if(!alive()||p.ph!=='play'||!cv.isConnected)return;let g;try{g=gap()}catch(e){g=null}const now=performance.now();if(g===undefined){if(!stream||!stream.active){set(true,'face')}setTimeout(look,50);return}
-        p.last=g;let w;if(g===null||g===-1){noF=noF||now;if(now-noF>900){set(true,g===null?'face':'far');want=null}}else{noF=0;/* a single picture without a face does not cancel what was seen before it */const o=G.open?g>B+cl:g>B+op;if(o!==want){want=o;since=now}if(now-since>(o?350:250))set(o,o?'mouth':'')}
+        p.last=g;let w;if(g===null||g===-1){noF=noF||now;if(now-noF>900){set(true,g===null?'face':'far');want=null}}else{noF=0;/* a single picture without a face does not cancel what was seen before it *//* the middle one of the last three pictures: a single wrong measure does not stop the game */L3.push(g);if(L3.length>3)L3.shift();const v=med(L3);if(v<B)B+=(v-B)*.15;p.base=B;p.v=v-B;const o=G.open?v>B+cl:v>B+op;if(o!==want){want=o;since=now}if(now-since>(o?(HI?200:350):250))set(o,o?'mouth':'')}
         setTimeout(look,80)};look()}
     MUS.start(()=>!G.open&&p.ph==='play');
     const aim=e=>{const r=cv.getBoundingClientRect();G.ty=Math.max(70,Math.min(H-70,(e.clientY-r.top)/r.height*H))};cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}aim(e)};cv.onpointermove=aim;
@@ -133,7 +134,7 @@ window.renderCam=function(d,shell){
           if(o.k==='thief'&&!o.hit&&Math.abs(dx)<75&&G.y>H-290){o.hit=1;o.v=-330;G.gems+=8;for(let i=0;i<8;i++)G.fx.push({x:o.x,y:H-150,vx:R(-120,120),vy:R(-320,-120),g:380,t:'💎',l:1.2,s:30});G.fx.push({x:W/2,y:H*.4,vx:0,vy:-14,t:'החזרת את היהלום! 8+',l:2,s:PH?30:44,txt:1});SFX.good()}
           return o.x>-420&&o.x<W+1500});
         G.fx=G.fx.filter(f=>{f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt;return f.l>0});
-        $('cmg').textContent='💎 '+G.gems;$('cms').textContent='👃 '+Math.floor(G.streak);$('cmw').style.width=Math.min(100,G.t/TOT*100)+'%';
+        $('cmg').textContent='💎 '+G.gems;$('cms').textContent=Math.floor(G.streak);$('cmw').style.width=Math.min(100,G.t/TOT*100)+'%';
         if(G.t>=TOT){p.ph='end';p.stat={gems:G.gems,best:Math.round(G.best),opens:G.opens};stopCam();render();return}}
       draw();(document.hidden?setTimeout(frame,200):requestAnimationFrame(frame))};
     const draw=()=>{x.clearRect(0,0,W,H);const s=STAGE[G.st][0];if(G.sw>0&&G.st>0){bg(STAGE[G.st-1][0],G.X,1);bg(s,G.X,1-Math.max(0,G.sw))}else bg(s,G.X,1);
@@ -146,7 +147,7 @@ window.renderCam=function(d,shell){
 
   /* the castle: the crown falls on the baby's head, he walks around blind, and at last it reaches mother bear */
   function ending(){const s=p.stat,key='cam-best-'+S.code,old=+store.get(key)||0,rec=s.best>old;if(!p.paid){p.paid=1;if(rec)store.set(key,String(s.best));SFX.fanfare();addStar(5);try{logEv('סיום משחק',d.game.name+' · '+M+' דק׳ · רצף ארוך '+s.best+' שנ׳ · הפה נפתח '+s.opens+' פעמים',5)}catch(e){}if(S.gkey){const q=prog(),g=q.games[S.gkey]||(q.games[S.gkey]={s:0,d:0});g.d++;saveProg(q)}}
-    shell(`<div class="card stage" style="text-align:center"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas></div><h2 id="cmh" style="min-height:1.4em;margin:10px 0 0">הגענו לארמון!</h2><div class="cmstat"><span>💎 ${s.gems} יהלומים</span><span>👃 ${s.best} שניות ברצף${rec?' – שיא חדש! 🏆':''}</span></div><div class="row">${d.onEnd?'<button class="btn leaf" id="cmnx" type="button" style="font-size:22px">ממשיכים ←</button>':'<button class="btn sun" id="cmag" type="button">🔁 עוד פעם</button>'}</div></div>`);
+    shell(`<div class="card stage" style="text-align:center"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas></div><h2 id="cmh" style="min-height:1.4em;margin:10px 0 0">הגענו לארמון!</h2><div class="cmstat"><span>💎 ${s.gems} יהלומים</span><span>${LIPS} ${s.best} שניות ברצף${rec?' – שיא חדש! 🏆':''}</span></div><div class="row">${d.onEnd?'<button class="btn leaf" id="cmnx" type="button" style="font-size:22px">ממשיכים ←</button>':'<button class="btn sun" id="cmag" type="button">🔁 עוד פעם</button>'}</div></div>`);
     if($('cmnx'))$('cmnx').onclick=()=>d.onEnd();if($('cmag'))$('cmag').onclick=()=>{d.cm=null;render()};
     const O=$('cmout'),cv=$('cmcv'),x=cv.getContext('2d'),PH=O.parentElement.clientWidth<600,W=PH?430:960,H=PH?480:540,c=getComputedStyle(O.parentElement),k=Math.min((O.parentElement.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/W,Math.max(260,innerHeight*.56)/H),r=Math.min(2,window.devicePixelRatio||1)*k;O.style.width=W*k+'px';O.style.height=H*k+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
     const img=(n,X,Y,w,o)=>{const i=IMG[n];if(!i)return;o=o||{};const h=w*i.naturalHeight/i.naturalWidth;x.save();x.translate(X,Y);if(o.r)x.rotate(o.r);x.scale(o.f||1,o.q||1);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=9;x.shadowOffsetY=5;x.drawImage(i,-w/2,-h,w,h);x.restore()};
