@@ -91,5 +91,12 @@ window.MY_ASSIGN={
   "ts-crown",
   "ts-s-words",
   "ts-s"
+ ],
+ "ZLU5-HGJR": [
+  "plan-1",
+  "r-final",
+  "zohar",
+  "choc-seq",
+  "chr-words"
  ]
 };
