@@ -15,13 +15,16 @@ const ST=[
  ['הַגּוּר יוֹצֵא מֵהַבּוֹר!','@pol-d2','pull','תופסים את הגור ומושכים אותו למעלה, החוצה'],
  ['הַגּוּר חוֹפֵר עוֹד בּוֹר','@pol-d1','dig3','משהו נוצץ באדמה! חופרים בור חדש'],
  ['בַּבּוֹר יֵשׁ אוֹצָר!','@k2-crown','gold',''],
- ['הִנֵּה עוֹד גּוּר!','@pol-d0','end','']];
+ ['הִנֵּה עוֹד גּוּר!','@pol-d0','end',''],
+ ['הַגּוּר סוֹגֵר אֶת הַבּוֹר','@pol-d1','fill','מחזירים את האדמה לבור! מזיזים את האצבע על האדמה, הלוך וחזור'],
+ ['הַגּוּר סוֹגֵר עוֹד בּוֹר','@pol-d2','fill2','עכשיו הבור השני! מחזירים את כל האדמה'],
+ ['אֵין עוֹד בּוֹר!','@pol-d0','close','']];
 window.GUR_TXT=ST.map(s=>s[0]);
-const TAP=['לוחצים על הגור','הבור עוד קטן! לוחצים על הגור','אופס! הגור נפל פנימה. לוחצים עליו','יורד ערב וקריר בפנים… לוחצים על הגור','מי יבוא? לוחצים על הגור','הדובי כאן! לוחצים על הגור','איזה מזל! לוחצים על הגור','מה מציץ מהאדמה? לוחצים על הבור','רגע… משהו זז בפנים! לוחצים על הבור'];
+const TAP=['לוחצים על הגור','הבור עוד קטן! לוחצים על הגור','אופס! הגור נפל פנימה. לוחצים עליו','יורד ערב וקריר בפנים… לוחצים על הגור','מי יבוא? לוחצים על הגור','הדובי כאן! לוחצים על הגור','איזה מזל! לוחצים על הגור','מה מציץ מהאדמה? לוחצים על הבור','רגע… משהו זז בפנים! לוחצים על הבור','איזה בלגן בגינה! צריך לסגור. לוחצים על הגור','נשאר עוד בור פתוח! לוחצים על הגור','הכול סגור ויפה! לוחצים על הגור'];
 const CSS=`.guo{position:relative;margin:6px auto 0;overflow:hidden;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#7fae5a;touch-action:none;user-select:none;-webkit-user-select:none}.guo canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .guh{min-height:1.6em;margin:8px 0 0;text-align:center;font-weight:800;font-size:clamp(18px,2.6vw,25px);color:#22305c}.gudots{display:flex;gap:6px;justify-content:center;margin:6px 0}.gudots i{width:15px;height:15px;border-radius:50%;background:#d5dbe6}.gudots i.on{background:#35c46a}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
-['tts-plan.js?v=4','tts-plan2.js?v=1','tts-plan3.js?v=1'].forEach(f=>loadScriptOnce(f,()=>{}));
+['tts-plan.js?v=4','tts-plan2.js?v=1','tts-plan3.js?v=1','tts-kpt.js?v=1'].forEach(f=>loadScriptOnce(f,()=>{}));
 const $=i=>document.getElementById(i),IMG={};let P0=null;
 const pics=()=>P0||(P0=Promise.race([Promise.all(Object.keys(PIC).map(k=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{if(i.naturalWidth>=20)IMG[k]=i;r()};i.src='scn/'+PIC[k]}))),new Promise(r=>setTimeout(r,15000))]).then(()=>{Object.keys(ALT).forEach(k=>{if(!IMG[k]){const a=ALT[k].find(x=>IMG[x]);if(a)IMG[k]=IMG[a]}})}));
 const SAY={id:'gur',grp:'gur',hl:'r',s:''};
@@ -51,18 +54,21 @@ window.renderGur=function(d,shell,opt){opt=opt||{};
       else if(a==='friend'){p.mode='wait';go2(1900,u=>{w.fr=W+160+(h1+(PH?88:215)-W-160)*u;w.fy=-Math.abs(Math.sin(u*16))*12},()=>{w.fy=0;w.frHi=1;SFX.good();next()})}
       else if(a==='pull'){p.mode='pull';hint('✋ '+ST[p.k][3])}
       else if(a==='gold'){p.mode='wait';SFX.fanfare&&SFX.fanfare();go2(1500,u=>{w.gold=u;if(Math.random()<.3)fx.push({t:'✨',x:h2+R(-80,80),y:GR-R(20,150),vx:0,vy:-40,l:.8,s:24})},()=>{w.trem=1;next()})}
-      else if(a==='end'){p.mode='wait';w.trem=0;dirt(h2,26);SFX.boing&&SFX.boing();go2(1100,u=>{w.pup=u;if(u>.3)w.dark=.42*(1-u)},()=>{w.dance=1;finish()})}};
+      else if(a==='fill'||a==='fill2'){p.mode='dig';p.g=0;w.pic='d2';w.f=a==='fill'?-1:1;hint('🐾 '+ST[p.k][3])}
+      else if(a==='close'){p.mode='wait';w.pic='d0';w.flo=.01;SFX.fanfare&&SFX.fanfare();go2(1500,u=>{w.flo=u},()=>{hint('רגע… מה הגור הקטן עושה שם?');setTimeout(()=>{if(!alive())return;w.dig2=1;let n=0;go2(2300,u=>{w.b=u*.55;w.flo2=1-u;if(++n%7===0){dirt(h2,4);SFX.tick&&SFX.tick()}},()=>{w.dig2=0;w.dance=1;finish()})},1300)})}
+      else if(a==='end'){p.mode='wait';w.trem=0;dirt(h2,26);SFX.boing&&SFX.boing();go2(1100,u=>{w.pup=u;if(u>.3)w.dark=.42*(1-u)},()=>{hint('הפתעה! בתוך האוצר התחבא גור קטן עם כתר! 👑');SFX.fanfare&&SFX.fanfare();setTimeout(()=>{if(!alive())return;go2(1000,u=>{w.out=u;w.gold=1-u},()=>{w.gold=0;next()})},1500)})}};
     const fall=()=>{p.mode='wait';hint('אוי… האדמה זזה!');const x0=w.x;SFX.whoosh&&SFX.whoosh();go2(1100,u=>{w.x=x0+(h1-x0)*Math.min(1,u*1.6);w.y=u<.62?-Math.sin(u/.62*Math.PI)*70:depthY()*((u-.62)/.38);w.rot=u<.95?Math.sin(u*14)*.2:0},()=>{w.rot=0;w.in=1;w.pic='d0';SFX.boing&&SFX.boing();dirt(h1,16);setTimeout(()=>alive()&&next(),700)})};
-    const finish=()=>{SFX.fanfare&&SFX.fanfare();hint('הפתעה! בתוך האוצר התחבא גור קטן עם כתר! 👑');for(let i=0;i<46;i++)fx.push({t:['💎','⭐','🦴','🎉'][i%4],x:R(20,W-20),y:-R(20,700),vx:R(-20,20),vy:R(150,240),l:6,s:R(22,34)});
+    const finish=()=>{SFX.fanfare&&SFX.fanfare();hint('אוי לא… הגור הקטן חופר עוד בור! 😄');for(let i=0;i<46;i++)fx.push({t:['💎','⭐','🦴','🎉'][i%4],x:R(20,W-20),y:-R(20,700),vx:R(-20,20),vy:R(150,240),l:6,s:R(22,34)});
       p.done=1;p.k=ST.length;O.parentElement.querySelectorAll('.gudots i').forEach(e=>e.className='on');if(!p.paid){p.paid=1;addStar(3);if(!opt.next)try{logEv('סיום משחק','הגור חופר בור – ר בסוף מילה',3);if(S.gkey){const q=prog(),g=q.games[S.gkey]||(q.games[S.gkey]={s:0,d:0});g.d++;saveProg(q)}}catch(e){}}
       showEnd()};
     const showEnd=()=>{const e=$('guend');if(!e)return;e.style.display='';e.innerHTML=opt.next?'<button class="btn leaf" id="pzother" type="button">ממשיכים ←</button><button class="ghost" id="guag" type="button">🔁 עוד פעם</button>':'<button class="btn sun" id="guag" type="button">🔁 עוד פעם</button>';if($('pzother'))$('pzother').onclick=()=>{d.gu=null;opt.next()};$('guag').onclick=()=>{d.gu=null;render()}};
     const alive=()=>S.data===d&&d.gu===p&&cv.isConnected;
     const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
-    const digAt=n=>{const a=ST[p.k][2],X=a==='dig3'?h2:h1;p.g+=n;const u=Math.min(1,p.g/2100);if(a==='dig')w.a=u*.5;else if(a==='dig2')w.a=.5+u*.5;else w.b=u*.8;if((p.gn=(p.gn||0)+n)>90){p.gn=0;dirt(X,5);SFX.tick&&SFX.tick();w.dg=.16}
+    const hx=a=>a==='dig3'||a==='fill'?h2:h1;
+    const digAt=n=>{const a=ST[p.k][2],X=hx(a);p.g+=n;const u=Math.min(1,p.g/2100);if(a==='dig')w.a=u*.5;else if(a==='dig2')w.a=.5+u*.5;else if(a==='fill')w.b=.8*(1-u);else if(a==='fill2')w.a=1-u;else w.b=u*.8;if((p.gn=(p.gn||0)+n)>90){p.gn=0;dirt(X,5);SFX.tick&&SFX.tick();w.dg=.16}
       if(u>=1&&p.mode==='dig'){drag=null;SFX.good();if(a==='dig2')fall();else next()}};
     cv.onpointerdown=e=>{if(S.overlay||anim)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[X,Y]=pos(e);
-      if(p.mode==='tap'&&!p.done){const hole=p.k>=7,tx=hole?h2:w.x,ok=Math.abs(X-tx)<DW*.8&&Y>GR-DW*1.35;if(!ok){hint('👆 '+TAP[p.k]);return}SFX.pop();p.mode='say';pzSay(SAY,[ST[p.k][1],ST[p.k][0]],()=>{if(alive())act()})}
+      if(p.mode==='tap'&&!p.done){const hole=p.k===7||p.k===8,tx=hole?h2:w.x,ok=Math.abs(X-tx)<DW*.8&&Y>GR-DW*1.35;if(!ok){hint('👆 '+TAP[p.k]);return}SFX.pop();p.mode='say';pzSay(SAY,[ST[p.k][1],ST[p.k][0]],()=>{if(alive())act()})}
       else if(p.mode==='dig'){drag=[X,Y];digAt(60)}
       else if(p.mode==='pull'&&Math.abs(X-w.x)<DW*.75&&Y>GR-DW*1.1){drag=[X,Y,w.y]}};
     cv.onpointermove=e=>{if(!drag)return;const[X,Y]=pos(e);if(p.mode==='dig'){const m=Math.hypot(X-drag[0],Y-drag[1]);drag=[X,Y];if(Y>GR-150)digAt(m)}
@@ -82,9 +88,11 @@ window.renderGur=function(d,shell,opt){opt=opt||{};
       const pup=()=>img(w.pic,w.x+sh,GR+18+w.y-dn,DW*(w.pic==='d1'?1.15:1),{f:w.f,r:(w.rot||0)+dg});
       if(w.in&&w.y>-10)inside(h1,w.a,pup);else pup();
       if(w.gold>0){const u=Math.min(1,w.gold),t=w.trem?Math.sin(T*34)*3:0;inside(h2,w.b,()=>{[[-46,0],[-18,-14],[14,-10],[44,2]].forEach((c,i)=>em('💎',h2+c[0]*(PH?.8:1)+t,GR+44-u*50+c[1],PH?30:38));if(w.pup<=0&&IMG.crown)img('crown',h2+t,GR+52-u*62,PH?62:82)})}
-      if(w.pup>0){const u=w.pup,Y=GR+DW*.62-Math.min(1,u*1.5)*DW*.68-(w.dance?Math.abs(Math.sin(T*8+2))*14:0),pw=DW*.62;inside(h2,w.b,()=>{const h=img('d0',h2,Y+10,pw)||0;if(IMG.crown)img('crown',h2-pw*.02,Y+10-h*.86,pw*.52)})}
+      if(w.flo>0){const s=Math.min(1,w.flo)*(PH?26:34),F=(X,k)=>[[-46,4],[-22,16],[2,2],[26,15],[50,5]].forEach((c,i)=>{if(s*k>2)em(['🌼','🌷','🌻','🌸','🌼'][i],X+c[0]*(PH?.8:1),GR+c[1]-s*k*.3,s*k)});F(h1,1);F(h2,w.flo2===undefined?1:w.flo2)}
+      if(w.out>0){const o=Math.min(1,w.out),pw=DW*.62,X=h2+(PH?-72:-150)*o,dj=w.dig2?Math.sin(T*30)*5:0,Y=GR+22-Math.sin(o*Math.PI)*70-(w.dance?Math.abs(Math.sin(T*8+2))*14:0),k=w.dig2?'d2':'d0',h=img(k,X+dj,Y,pw,{r:w.dig2?Math.sin(T*30)*.08:0})||0;if(IMG.crown&&k==='d0')img('crown',X-pw*.02,Y-h*.86,pw*.52)}
+      else if(w.pup>0){const u=w.pup,Y=GR+DW*.62-Math.min(1,u*1.5)*DW*.68-(w.dance?Math.abs(Math.sin(T*8+2))*14:0),pw=DW*.62;inside(h2,w.b,()=>{const h=img('d0',h2,Y+10,pw)||0;if(IMG.crown)img('crown',h2-pw*.02,Y+10-h*.86,pw*.52)})}
       if(w.dark>0){x.fillStyle=`rgba(16,24,70,${w.dark})`;x.fillRect(0,0,W,H)}
-      if(p.mode==='dig'&&!drag){const X=(ST[p.k][2]==='dig3'?h2:h1)+Math.sin(T*4)*48;em('👆',X,GR+34,44)}
+      if(p.mode==='dig'&&!drag){const X=hx(ST[p.k][2])+Math.sin(T*4)*48;em('👆',X,GR+34,44)}
       if(p.mode==='pull'&&!drag)em('👆',w.x,GR-20-((T*70)%80),44);
       fx.forEach(f=>{x.globalAlpha=Math.min(1,f.l*2);if(f.t)em(f.t,f.x,f.y,f.s);else{x.fillStyle=f.c;x.beginPath();x.arc(f.x,f.y,f.s,0,7);x.fill()}x.globalAlpha=1})};
     let pr=performance.now();const frame=()=>{if(!alive())return;const n=performance.now(),dt=Math.min(.06,(n-pr)/1000);pr=n;T+=dt;if(anim)anim();if(w.dg>0)w.dg-=dt;
