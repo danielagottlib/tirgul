@@ -4251,7 +4251,7 @@ function renderAct(){
   /* the daily training programme: exercises one after the other (plan.js) */
   if(S.act==='mine'&&(d.plan||d.game.kind==='plan')){if(window.renderPlan){renderPlan(d,shell);return}loadScriptOnce('plan.js?v=10',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧩 ⏳</p></div>');return}
   /* the camera game: played with a closed mouth, breathing through the nose (cam.js) */
-  if(S.act==='mine'&&d.game.kind==='sfr'){if(window.renderSfr){renderSfr(d,shell);return}loadScriptOnce('sfr.js?v=4',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📒 ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='sfr'){if(window.renderSfr){renderSfr(d,shell);return}loadScriptOnce('sfr.js?v=5',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📒 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='kpt'){if(window.renderKpt){renderKpt(d,shell);return}loadScriptOnce('kpt.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧵 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='gur'){if(window.renderGur){renderGur(d,shell);return}loadScriptOnce('gur.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='camnose'){if(window.renderCam){renderCam(d,shell);return}loadScriptOnce('cam.js?v=5',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
