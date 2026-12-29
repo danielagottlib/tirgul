@@ -2992,7 +2992,7 @@ const SYL_TASKS=[
 /* a picture her internet filter blocks is skipped (picture description) */
 function sylBad(im){im.style.display='none';const d=S.data;if(!d||d.mode!=='pic')return;d.bad=d.bad||{};d.bad[d.k]=1;const N=(window.SYL_IMG||[]).length;if(Object.keys(d.bad).length>=N)return;let k=d.k;do{k=(k+1)%N}while(d.bad[k]);d.k=k;d.said=false;render()}
 function sylMenu(d,shell){
-  const M=[['cards','🔵','משפטים בצלילים','משפט כתוב עם עיגול לכל הברה'],['pic','🖼️','מתארים תמונה','מתארים במילים שלכם מה רואים בתמונה'],['lang','💬','משימות שפה','מסבירים, מונים, מגדירים, משווים ומספרים']];
+  const M=[['cards','🔵','משפטים בצלילים','משפט כתוב עם עיגול לכל הברה'],['pic','🖼️','מתארים תמונה','מתארים במילים שלכם מה רואים בתמונה'],['lang','💬','משימות שפה','מסבירים, מונים, מגדירים, משווים ומספרים'],['zoom','🎥','שיחת וידאו','דמות שואלת, מקשיבה, עונה ונותנת פידבק על הקצב']];
   shell(`<div class="card stage dad"><h2 class="dadh">דיבור בצלילים</h2><p class="muted" style="text-align:center">בוחרים תרגול. בכל תרגול מדברים בצלילים – הברה אחר הברה, בקצב רגוע</p>
     <div class="dadsteps">${M.map(m=>`<button class="dadstep" data-m="${m[0]}" type="button"><span class="dn">${m[1]}</span><span class="dt"><b>${m[2]}</b><small>${m[3]}</small></span></button>`).join('')}</div></div>`);
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.m;d.k=0;d.said=false;d.blob=null;SFX.blip();render()})}
@@ -4293,7 +4293,7 @@ function renderAct(){
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
        🔊 plays the sentence; "בקצב" lights the circles one by one with a soft beat; the patient records himself and can download it */
-    if(!d.mode){sylMenu(d,shell);return}if(d.mode!=='cards'){sylMore(d,shell);return}
+    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');
