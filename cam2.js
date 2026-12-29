@@ -82,8 +82,8 @@ T.train={name:'הארנב על הרכבת',icon:'🐇',hero:['k2-mount.jpg','k4-
    for(let a=0;a<3;a++){const u=(t*.8+a/3)%1;x.globalAlpha=(1-u)*.7;x.fillStyle='#fff';x.beginPath();x.arc(cx-u*50,cy-u*80,14+u*26,0,7);x.fill()}x.globalAlpha=1}}};
 
 /* ---------------- the fish and its friends ---------------- */
-T.fish={name:'הדג והחברים',icon:'🐠',hero:['k4-reef.jpg','k2-f0.png'],go1:'הדג שוחה',go:'וממשיכים לשחות!',how:'👆 מזיזים את האצבע או את העכבר למעלה ולמטה: אוספים צדפים, פוגשים חברים ונזהרים מדג הקוצים.',
- gem:'🐚',gems:'צדפים',goal:'💰',bonus:'30 שניות מהאף! זרם מהיר!',need:['f0','f1','f2','f3','reef','chest'],
+T.fish={name:'הדג והחברים',icon:'🐠',hero:['k2-sea.jpg','k2-f0.png'],go1:'הדג שוחה',go:'וממשיכים לשחות!',how:'👆 מזיזים את האצבע או את העכבר למעלה ולמטה: אוספים צדפים, פוגשים חברים ונזהרים מדג הקוצים.',
+ gem:'🐚',gems:'צדפים',goal:'💰',bonus:'30 שניות מהאף! זרם מהיר!',need:['f0','f1','f2','f3','reef','sea','chest'],
  stages:[['reef','השונית'],['reef','יער הים'],['reef','המים העמוקים'],['reef','הדרך לאוצר']],lim:(W,H)=>[80,H-95],
  init(G){G.fr=[];G.tr=[];G.n2={sh:1.2,puf:5,fr:7,gift:15};G.bb=[]},
  step(E,dt,sp){const {G,W,H,PH,px,R}=E,n=G.n2,X=W+90,end=G.t>E.TOT-5;if(G.mag>0)sp*=1.35;G.D=(G.D||0)+sp*dt*.6;G.tr.unshift(G.y);if(G.tr.length>150)G.tr.pop();
