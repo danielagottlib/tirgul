@@ -7,7 +7,8 @@
 (function(){
 const LIB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const PIC={p3:'k2-p3.png',crown:'k2-crown.png',tree0:'k3-tree0.png',tree1:'k3-tree1.png',bush:'k3-bush1.png',flo0:'k3-flo0.png',flo1:'k3-flo1.png',hog:'k3-hog.png',loco:'k2-loco.png',wag:'k2-wag.png',thief:'pol-t2.png',thief0:'pol-t0.png',m0:'k3-m0.png',m1:'k3-m1.png',j1:'k3-j1.png',p2:'k2-p2.png',p4:'k2-p4.png',jungle:'k2-jungle.jpg',mount:'k2-mount.jpg',park:'pol-park.jpg',night:'pol-night.jpg',yard:'k2-yard.jpg'};
-const ALT={thief:['thief0'],p3:['p4','p2'],m0:['m1'],m1:['m0'],flo0:['flo1','bush'],flo1:['flo0','bush'],tree0:['tree1'],tree1:['tree0'],bush:['flo1'],mount:['jungle'],park:['mount','jungle'],night:['park','mount'],yard:['jungle']};
+const BASE=Object.keys(PIC);Object.assign(PIC,{car0:'k4-car0.png',car1:'k4-car1.png',car2:'k4-car2.png',track:'k4-track.jpg',tyre:'k4-tyre.png',cup:'k4-cup.png',cap:'k4-cap.png',fire:'k4-fire.png',b0:'k4-b0.png',b1:'k4-b1.png',b2:'k4-b2.png',f0:'k2-f0.png',f1:'k2-f1.png',f2:'k2-f2.png',f3:'k2-f3.png',reef:'k4-reef.jpg',chest:'k4-chest.png',rok:'k4-rok.png',rock:'k4-rock.png',plan:'k4-plan.png',space:'k4-space.jpg'});
+const ALT={car0:['car1','car2'],car1:['car2','car0'],car2:['car1','car0'],b0:['b1','b2'],b1:['b0','b2'],b2:['b1','b0'],f0:['f1','f2'],f1:['f2','f0'],f2:['f1','f0'],f3:['f2'],cap:['fire'],fire:['cap'],thief:['thief0'],p3:['p4','p2'],m0:['m1'],m1:['m0'],flo0:['flo1','bush'],flo1:['flo0','bush'],tree0:['tree1'],tree1:['tree0'],bush:['flo1'],mount:['jungle'],park:['mount','jungle'],night:['park','mount'],yard:['jungle']};
 const STAGE=[['jungle','היער'],['mount','ההרים'],['park','הפארק'],['night','העיר בלילה']];
 const CSS=`
 .cmout{position:relative;margin:8px auto 0;overflow:hidden;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.32);background:#16324a;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -22,15 +23,16 @@ const CSS=`
 .cmhow{display:grid;gap:8px;max-width:560px;margin:10px auto;text-align:right;font-size:clamp(17px,2.4vw,20px)}.cmhow div{background:#fff;border-radius:16px;padding:9px 14px;box-shadow:0 2px 8px rgba(0,0,0,.09)}
 .cmhero{width:min(520px,100%);aspect-ratio:16/7;border-radius:22px;margin:0 auto 10px;background-size:cover;background-position:center 65%;position:relative;overflow:hidden}.cmhero img{position:absolute;left:50%;top:50%;height:74%;transform:translate(-50%,-50%);animation:cmh 2.2s ease-in-out infinite alternate}@keyframes cmh{to{transform:translate(-50%,-62%) rotate(-3deg)}}
 .cmstat{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}.cmstat span{background:#fff;border-radius:16px;padding:8px 16px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.cmman{margin:10px auto 0;display:block}
+.cmman{margin:10px auto 0;display:block}.cmpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.cmpick .on{background:#ffe9a8;border-color:#ffc933;font-weight:800}
 @media(max-width:620px){.cmtop{padding:8px;gap:7px}.cmpill{padding:3px 10px}.cmface{left:8px;bottom:8px}}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
 const LIPS=window.LIPS_SVG||'🤐';
 const $=id=>document.getElementById(id),med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
 
 /* ---- pictures (a blocked picture is replaced by an allowed one) ---- */
-const IMG={};let picsP=null;
-const pics=()=>picsP||(picsP=Promise.race([Promise.all(Object.keys(PIC).map(k=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{if(i.naturalWidth>=20)IMG[k]=i;r()};i.src='scn/'+PIC[k]}))),new Promise(r=>setTimeout(r,20000))]).then(()=>{Object.keys(ALT).forEach(k=>{if(!IMG[k]){const a=ALT[k].find(x=>IMG[x]);if(a)IMG[k]=IMG[a]}})}));
+const IMG={},pend={};
+const load1=k=>pend[k]||(pend[k]=new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{if(i.naturalWidth>=20)IMG[k]=i;r()};i.src='scn/'+PIC[k]}));
+const pics=K=>Promise.race([Promise.all((K||BASE).map(load1)),new Promise(r=>setTimeout(r,20000))]).then(()=>{(K||BASE).forEach(k=>{if(!IMG[k]&&ALT[k]){const a=ALT[k].find(x=>IMG[x]);if(a)IMG[k]=IMG[a]}})});
 
 /* ---- the camera and the lips ---- */
 let LM=null,lmP=null,stream=null,vid=null;
@@ -57,24 +59,27 @@ const MUS=(()=>{let ac,g,iv=0,st=0,at=0;const hz=m=>440*Math.pow(2,(m-69)/12),B=
     if(at<ac.currentTime)at=ac.currentTime+.06;while(at<ac.currentTime+.4){const b=(st>>3)%8,s=st%8,r=B[b];if(s%2===0)n(hz(r-(s%4?5:12)),at,.24,.15,'triangle');if(s%2)[12,16,19].forEach(q=>n(hz(r+q),at,.1,.022,'triangle'));const m=T[b][s];if(m){n(hz(m),at,.3,.09,'triangle');n(hz(m+12),at,.18,.018,'sine')}at+=.21;st++}}catch(e){}},140)}}})();
 
 window.renderCam=function(d,shell){
+  /* the other games (race car, train, fish, rocket) come from cam2.js */
+  if(!window.CAM_TH){loadScriptOnce('cam2.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
+  const free=!d.game.mins,th=free?store.get('cam-th')||'':d.game.th||'',TH=CAM_TH[th]||null,need=TH?TH.need:null,STG=TH?TH.stages:STAGE,GEM=TH?TH.gem:'💎';
   const mins=+store.get('cam-min')||0,M=d.game.mins||mins||3,p=d.cm||(d.cm={ph:'intro'}),back=()=>{stopCam();d.cm=null;render()};
   const alive=()=>S.data===d&&d.cm===p&&S.view==='act';
   if(!d.cmW){d.cmW=setInterval(()=>{if(S.data!==d||S.view!=='act'){clearInterval(d.cmW);stopCam()}},700)}
   if(p.ph==='intro')return intro();if(p.ph==='cal')return calib();if(p.ph==='end')return ending();return play();
 
-  function intro(){const sens=sensOf();pics();engine().catch(()=>{});
-    shell(`<div class="card stage"><div class="cmhero" style="background-image:url(scn/k2-yard.jpg)"><img src="scn/k2-p3.png" alt=""></div><h2 style="margin:4px 0">התוכי מחזיר את הכתר</h2>
-      <div class="cmhow"><div>${LIPS} <b>הפה סגור ונושמים מהאף</b> – התוכי עף!</div><div>😮 <b>הפה נפתח</b> – הכול נעצר ומחכה.</div><div>👆 מזיזים את האצבע או את העכבר למעלה ולמטה, אוספים יהלומים ובורחים מענני הסערה.</div></div>
+  function intro(){const sens=sensOf();pics(need);engine().catch(()=>{});
+    shell(`<div class="card stage"><div class="cmhero" style="background-image:url(scn/${TH?TH.hero[0]:"k2-yard.jpg"})"><img src="scn/${TH?TH.hero[1]:"k2-p3.png"}" alt=""></div><h2 style="margin:4px 0">${TH?TH.name:"התוכי מחזיר את הכתר"}</h2>${free?`<div class="cmpick">${CAM_ROT.map(k=>`<button type="button" class="ghost${k===th?" on":""}" data-th="${k}">${k?CAM_TH[k].icon+" "+CAM_TH[k].name:"🦜 התוכי והכתר"}</button>`).join("")}</div>`:""}
+      <div class="cmhow"><div>${LIPS} <b>הפה סגור ונושמים מהאף</b> – ${TH?TH.go1:"התוכי עף"}!</div><div>😮 <b>הפה נפתח</b> – הכול נעצר ומחכה.</div><div>${TH?TH.how:"👆 מזיזים את האצבע או את העכבר למעלה ולמטה, אוספים יהלומים ובורחים מענני הסערה."}</div></div>
       <div class="row"><button class="btn leaf" id="cmgo" type="button" style="font-size:24px">📷 מתחילים</button></div><p class="muted" id="cmst" style="text-align:center;min-height:1.4em;margin:6px 0"></p>
       <details style="max-width:560px;margin:0 auto;text-align:right"><summary style="cursor:pointer;font-weight:700">להורים</summary><p class="muted" style="font-size:16px">המצלמה בודקת רק אם השפתיים סגורות. שום תמונה לא נשמרת ולא נשלחת. כשהאף סתום או כשקשה לנשום ממנו – לא משחקים היום. כדאי לשבת מול האור, כשרואים את כל הפנים.</p>
       <div class="row" style="align-items:center">${d.game.mins?'':`<label>כמה דקות? <select class="txt" id="cmmin" style="width:auto">${[1,2,3,4,5].map(x=>`<option ${x===M?'selected':''}>${x}</option>`).join('')}</select></label>`}<label>רגישות <select class="txt" id="cmsens" style="width:auto"><option value="high" ${sens==='high'?'selected':''}>גבוהה (גם פתח קטן)</option><option value="mid" ${sens==='mid'?'selected':''}>רגילה</option><option value="easy" ${sens==='easy'?'selected':''}>סלחנית (רק פה פתוח ממש)</option></select></label></div>
       <div class="row"><button class="ghost" id="cmman" type="button">בלי מצלמה: ההורה עוצר בכפתור</button></div></details></div>`);
-    if($('cmmin'))$('cmmin').onchange=e=>store.set('cam-min',e.target.value);$('cmsens').onchange=e=>store.set('cam-sens2',e.target.value);
-    $('cmman').onclick=()=>{p.man=true;p.ph='play';pics().then(()=>{if(alive())render()})};
+    app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{store.set('cam-th',b.dataset.th);SFX.pop();render()});if($('cmmin'))$('cmmin').onchange=e=>store.set('cam-min',e.target.value);$('cmsens').onchange=e=>store.set('cam-sens2',e.target.value);
+    $('cmman').onclick=()=>{p.man=true;p.ph='play';pics(need).then(()=>{if(alive())render()})};
     $('cmgo').onclick=async()=>{const st=$('cmst'),b=$('cmgo');b.disabled=true;p.man=false;SFX.pop();
       try{st.textContent='מבקשים רשות למצלמה… לוחצים "אפשר"';if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NotFoundError'};await startCam()}catch(e){if(!alive())return stopCam();b.disabled=false;const n=e&&e.name;st.textContent=n==='NotAllowedError'?'המצלמה חסומה. לוחצים על סמל המצלמה או המנעול ליד כתובת האתר, בוחרים "אפשר" ומנסים שוב.':n==='NotReadableError'?'תוכנה אחרת משתמשת במצלמה. סוגרים אותה ומנסים שוב.':'לא מצאתי מצלמה במכשיר הזה. אפשר לשחק עם כפתור להורה (למטה, ב"להורים").';return}
       if(!alive())return stopCam();st.textContent='מכינים את המשחק… בפעם הראשונה זה לוקח קצת זמן';
-      try{await Promise.race([Promise.all([engine(),pics()]),new Promise((r,j)=>setTimeout(()=>j(new Error('slow')),90000))])}catch(e){stopCam();if(!alive())return;b.disabled=false;st.textContent='החלק שמזהה את הפה לא נטען (אולי האינטרנט איטי או שהסינון חוסם). אפשר לנסות שוב, או לשחק עם כפתור להורה (למטה, ב"להורים").';return}
+      try{await Promise.race([Promise.all([engine(),pics(need)]),new Promise((r,j)=>setTimeout(()=>j(new Error('slow')),90000))])}catch(e){stopCam();if(!alive())return;b.disabled=false;st.textContent='החלק שמזהה את הפה לא נטען (אולי האינטרנט איטי או שהסינון חוסם). אפשר לנסות שוב, או לשחק עם כפתור להורה (למטה, ב"להורים").';return}
       if(!alive())return stopCam();p.ph='cal';render()}}
 
   /* learn how this child's closed mouth looks, so that the check fits every face */
@@ -88,16 +93,16 @@ window.renderCam=function(d,shell){
       setTimeout(tick,90)};tick()}
 
   function play(){
-    shell(`<div class="card stage"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas><div class="cmtop"><span class="cmpill" id="cmg">💎 0</span><div class="cmway"><i id="cmw"></i><b>🏰</b></div><span class="cmpill">${LIPS} <span id="cms">0</span></span></div><div class="cmface" id="cmf"${p.man?' style="display:none"':''}></div><div class="cmmsg" id="cmm"></div></div>${p.man?'<button class="btn coral cmman" id="cmtog" type="button">😮 הפה נפתח – לעצור</button>':''}<div class="row" style="margin-top:8px"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
+    shell(`<div class="card stage"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas><div class="cmtop"><span class="cmpill" id="cmg">${GEM} 0</span><div class="cmway"><i id="cmw"></i><b>${TH?TH.goal:"🏰"}</b></div><span class="cmpill">${LIPS} <span id="cms">0</span></span></div><div class="cmface" id="cmf"${p.man?' style="display:none"':''}></div><div class="cmmsg" id="cmm"></div></div>${p.man?'<button class="btn coral cmman" id="cmtog" type="button">😮 הפה נפתח – לעצור</button>':''}<div class="row" style="margin-top:8px"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
     $('cmbk').onclick=back;if(!p.man&&vid){$('cmf').appendChild(vid);vid.play().catch(()=>{})}
     const O=$('cmout'),cv=$('cmcv'),x=cv.getContext('2d'),PH=O.parentElement.clientWidth<600,W=PH?430:960,H=PH?600:540;
     const fit=()=>{if(!O.isConnected)return;const c=getComputedStyle(O.parentElement),w=O.parentElement.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),k=Math.min(w/W,Math.max(300,innerHeight*(PH?.66:.7))/H);if(Math.abs((O._k||0)-k)<.003)return;O._k=k;O.style.width=W*k+'px';O.style.height=H*k+'px';const r=Math.min(2,window.devicePixelRatio||1)*k;cv.width=Math.round(W*r);cv.height=Math.round(H*r);x.setTransform(cv.width/W,0,0,cv.height/H,0,0)};
     fit();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(O.parentElement);
-    const G=p.G||(p.G={t:0,open:!p.man,why:'',gems:0,streak:0,best:0,opens:0,y:H*.45,ty:H*.45,X:0,ob:[],fx:[],next:{gem:1.2,cloud:5,big:8},hurt:0,mag:0,wings:0,st:0,seen:!!p.man}),TOT=M*60,SEG=TOT/STAGE.length;
+    const G=p.G||(p.G={t:0,open:!p.man,why:'',gems:0,streak:0,best:0,opens:0,y:H*.45,ty:H*.45,X:0,ob:[],fx:[],next:{gem:1.2,cloud:5,big:8},hurt:0,mag:0,wings:0,st:0,seen:!!p.man}),TOT=M*60,SEG=TOT/STG.length;
     const px=PH?105:230;
     /* the lips: open for a moment (.2 s, .35 s when less strict) = stop, closed for .25 s = go on */
     const [op,cl]=SENS[sensOf()],HI=sensOf()==='high';let B=p.base||0,since=0,L3=[],want=null,noF=0;
-    const set=(open,why)=>{if(G.open===open&&G.why===why)return;if(open&&!G.open&&G.seen&&why==='mouth')G.opens++;const ch=G.open!==open;G.open=open;G.why=why;O.classList.toggle('off',open);$('cmm').innerHTML=why==='face'?'👀 לא רואים את הפנים<small>מסתכלים אל המצלמה</small>':why==='far'?'👀 קצת רחוק<small>מתקרבים אל המצלמה</small>':'סוגרים את הפה<small>נושמים מהאף – וממשיכים לעוף!</small>'+LIPS;
+    const set=(open,why)=>{if(G.open===open&&G.why===why)return;if(open&&!G.open&&G.seen&&why==='mouth')G.opens++;const ch=G.open!==open;G.open=open;G.why=why;O.classList.toggle('off',open);$('cmm').innerHTML=why==='face'?'👀 לא רואים את הפנים<small>מסתכלים אל המצלמה</small>':why==='far'?'👀 קצת רחוק<small>מתקרבים אל המצלמה</small>':'סוגרים את הפה<small>נושמים מהאף – '+(TH?TH.go:'וממשיכים לעוף!')+'</small>'+LIPS;
       if(open){G.streak=0;if(ch)SFX.boing&&SFX.boing()}else{G.seen=true;if(ch)SFX.whoosh&&SFX.whoosh()}};
     O.classList.toggle('off',G.open);if(G.open)$('cmm').innerHTML=LIPS+'<small>הפה סגור – ויוצאים לדרך!</small>';
     if(p.man){const b=$('cmtog');b.onclick=()=>{set(!G.open,'mouth');b.innerHTML=G.open?LIPS+' הפה סגור – ממשיכים':'😮 הפה נפתח – לעצור';b.className='btn cmman '+(G.open?'leaf':'coral')}}
@@ -105,14 +110,17 @@ window.renderCam=function(d,shell){
         p.last=g;let w;if(g===null||g===-1){noF=noF||now;if(now-noF>900){set(true,g===null?'face':'far');want=null}}else{noF=0;/* a single picture without a face does not cancel what was seen before it *//* the middle one of the last three pictures: a single wrong measure does not stop the game */L3.push(g);if(L3.length>3)L3.shift();const v=med(L3);if(v<B)B+=(v-B)*.15;p.base=B;p.v=v-B;const o=G.open?v>B+cl:v>B+op;if(o!==want){want=o;since=now}if(now-since>(o?(HI?200:350):250))set(o,o?'mouth':'')}
         setTimeout(look,80)};look()}
     MUS.start(()=>!G.open&&p.ph==='play');
-    const aim=e=>{const r=cv.getBoundingClientRect();G.ty=Math.max(70,Math.min(H-70,(e.clientY-r.top)/r.height*H))};cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}aim(e)};cv.onpointermove=aim;
-    const key=e=>{if(!cv.isConnected){removeEventListener('keydown',key);return}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();G.ty=Math.max(70,Math.min(H-70,G.ty+(e.key==='ArrowUp'?-60:60)))}};addEventListener('keydown',key);
+    const LM2=TH&&TH.lim?TH.lim(W,H):[70,H-70],CL=v=>Math.max(LM2[0],Math.min(LM2[1],v)),aim=e=>{const r=cv.getBoundingClientRect();G.ty=CL((e.clientY-r.top)/r.height*H+(TH&&TH.off||0))};cv.onpointerdown=e=>{if(TH&&TH.tap)TH.tap(E);try{cv.setPointerCapture(e.pointerId)}catch(_){}aim(e)};cv.onpointermove=aim;
+    const key=e=>{if(!cv.isConnected){removeEventListener('keydown',key);return}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();G.ty=CL(G.ty+(e.key==='ArrowUp'?-60:60))}if(TH&&TH.key&&(e.key===' '||e.key==='ArrowUp')){e.preventDefault();TH.key(E)}};addEventListener('keydown',key);
     const R=(a,b)=>a+Math.random()*(b-a),pop=(X,Y,t,s)=>{for(let i=0;i<(s||5);i++)G.fx.push({x:X,y:Y,vx:R(-130,130),vy:R(-170,40),t,l:.8,s:R(16,28)})};
     const img=(k,X,Y,w,o)=>{const i=IMG[k];if(!i)return;o=o||{};const h=w*i.naturalHeight/i.naturalWidth;x.save();x.translate(X,Y);if(o.r)x.rotate(o.r);x.scale(o.f||1,o.q||1);if(o.sh){x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.shadowOffsetY=6}if(o.gl){x.shadowColor=o.gl;x.shadowBlur=26}x.drawImage(i,-w/2,-h*(o.a==null?.5:o.a),w,h);x.restore()};
     const em=(t,X,Y,s,r)=>{x.save();x.translate(X,Y);if(r)x.rotate(r);x.font=s+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(t,0,0);x.restore()};
     /* the far picture: tiles that mirror each other, so it scrolls without a seam */
     const bg=(k,off,al)=>{const i=IMG[k];if(!i)return;const w=H*i.naturalWidth/i.naturalHeight;x.globalAlpha=al;for(let n=Math.floor(off/w);n*w-off<W;n++){x.save();x.translate(n*w-off,0);if(((n%2)+2)%2){x.translate(w,0);x.scale(-1,1)}x.drawImage(i,0,0,w+1,H);x.restore()}x.globalAlpha=1};
     const cloud=(X,Y,s,t)=>{x.save();x.translate(X,Y);x.scale(s,s);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=12;x.shadowOffsetY=8;const g=x.createLinearGradient(0,-50,0,40);g.addColorStop(0,'#8f9bb0');g.addColorStop(1,'#4b5568');x.fillStyle=g;x.beginPath();[[-48,8,28],[-18,-16,36],[22,-12,32],[50,10,26],[0,14,34]].forEach(c=>{x.moveTo(c[0]+c[2],c[1]);x.arc(c[0],c[1],c[2],0,7)});x.fill();x.restore();if(Math.sin(t*5)>.1)em('⚡',X,Y+48*s,40*s)};
+    /* what a theme of cam2.js can use */
+    const lose=n=>{const l=Math.min(n,G.gems);G.gems-=l;for(let i=0;i<l;i++)G.fx.push({x:px,y:G.y-40,vx:R(-160,60),vy:R(-260,-90),g:520,t:GEM,l:1.3,s:30})},win=n=>{G.gems+=n;SFX.tick&&SFX.tick()},say=t=>G.fx.push({x:W/2,y:H*.36,vx:0,vy:-14,t,l:2.2,s:PH?28:44,txt:1}),tint=c=>{x.fillStyle=c;x.fillRect(0,0,W,H)};
+    const E={G,x,W,H,PH,px,IMG,TOT,img,em,bg,pop,R,say,win,lose,tint};if(TH&&!G.init){G.init=1;TH.init(G,W,H)}
     let prev=performance.now();
     const spawn=()=>{const n=G.next,X=W+90;
       if(G.t>n.gem){n.gem=G.t+R(1.5,2.3);const y=R(95,H-130),k=Math.floor(R(3,6)),a=R(-60,60),e=Math.random()<.12?'🎁':'💎';if(e==='🎁')G.ob.push({k:'gift',x:X,y,s:54});else for(let i=0;i<k;i++)G.ob.push({k:'gem',x:X+i*58,y:Math.max(80,Math.min(H-90,y+Math.sin(i/(k-1)*Math.PI)*a)),s:38})}
@@ -123,35 +131,38 @@ window.renderCam=function(d,shell){
         else G.ob.push({k:'thief',p:'thief',x:X+80,y:H+4,w:PH?110:135,v:10})}};
     const frame=()=>{if(!alive()||p.ph!=='play'||!cv.isConnected)return;const now=performance.now(),dt=Math.min(.1,(now-prev)/1000);prev=now;
       if(!G.open&&!document.hidden&&!S.overlay){G.t+=dt;G.streak+=dt;if(G.streak>G.best)G.best=G.streak;G.wings+=dt;const sp=(PH?165:215)+G.t/TOT*50;G.X+=sp*dt*.35;G.y+=(G.ty-G.y)*Math.min(1,dt*6);if(G.hurt>0)G.hurt-=dt;if(G.mag>0)G.mag-=dt;
-        const s=Math.min(STAGE.length-1,Math.floor(G.t/SEG));if(s!==G.st){G.st=s;G.sw=1;G.fx.push({x:W/2,y:H*.3,vx:0,vy:-14,t:STAGE[s][1]+'!',l:2.4,s:PH?40:56,txt:1});SFX.star&&SFX.star()}if(G.sw>0)G.sw-=dt/1.4;
-        if(G.streak>=30&&!G.r30){G.r30=1;G.mag=Math.max(G.mag,6);G.fx.push({x:W/2,y:H*.4,vx:0,vy:-14,t:'30 שניות מהאף! כנפי קסם!',l:2.6,s:PH?27:42,txt:1});SFX.good()}if(G.streak<1)G.r30=0;
-        spawn();
+        const s=Math.min(STG.length-1,Math.floor(G.t/SEG));if(s!==G.st){G.st=s;G.sw=1;G.fx.push({x:W/2,y:H*.3,vx:0,vy:-14,t:STG[s][1]+'!',l:2.4,s:PH?40:56,txt:1});SFX.star&&SFX.star()}if(G.sw>0)G.sw-=dt/1.4;
+        if(G.streak>=30&&!G.r30){G.r30=1;G.mag=Math.max(G.mag,6);G.fx.push({x:W/2,y:H*.4,vx:0,vy:-14,t:TH?TH.bonus:'30 שניות מהאף! כנפי קסם!',l:2.6,s:PH?27:42,txt:1});SFX.good()}if(G.streak<1)G.r30=0;
+        if(TH)TH.step(E,dt,sp);else{spawn();
         G.ob=G.ob.filter(o=>{o.x-=(sp+(o.v||0))*dt;if(o.k==='cloud')o.yy=o.y+Math.sin(G.t*1.6+o.w)*34;const oy=o.yy||o.y,dx=o.x-px,dy=oy-G.y,ds=Math.hypot(dx,dy);
           if((o.k==='gem'||o.k==='gift')&&G.mag>0&&ds<260){o.x-=dx*dt*7;o.y-=dy*dt*7}
           if(o.k==='gem'&&ds<62){G.gems++;pop(o.x,oy,'✨',3);SFX.tick&&SFX.tick();return false}
           if(o.k==='gift'&&ds<72){G.mag=8;pop(o.x,oy,'🌟',9);G.fx.push({x:W/2,y:H*.4,vx:0,vy:-14,t:'כנפי קסם! 🌈',l:2,s:PH?34:46,txt:1});SFX.good();return false}
           if(o.k==='cloud'&&!(G.hurt>0)&&G.mag<=0&&Math.hypot(dx,dy*1.2)<72){G.hurt=1.6;const l=Math.min(3,G.gems);G.gems-=l;for(let i=0;i<l;i++)G.fx.push({x:px,y:G.y,vx:R(-160,60),vy:R(-220,-60),g:500,t:'💎',l:1.3,s:30});pop(px,G.y,'⚡',4);SFX.crack?SFX.crack():SFX.boing()}
           if(o.k==='thief'&&!o.hit&&Math.abs(dx)<75&&G.y>H-290){o.hit=1;o.v=-330;G.gems+=8;for(let i=0;i<8;i++)G.fx.push({x:o.x,y:H-150,vx:R(-120,120),vy:R(-320,-120),g:380,t:'💎',l:1.2,s:30});G.fx.push({x:W/2,y:H*.4,vx:0,vy:-14,t:'החזרת את היהלום! 8+',l:2,s:PH?30:44,txt:1});SFX.good()}
-          return o.x>-420&&o.x<W+1500});
+          return o.x>-420&&o.x<W+1500})}
         G.fx=G.fx.filter(f=>{f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt;return f.l>0});
-        $('cmg').textContent='💎 '+G.gems;$('cms').textContent=Math.floor(G.streak);$('cmw').style.width=Math.min(100,G.t/TOT*100)+'%';
+        $('cmg').textContent=GEM+' '+G.gems;$('cms').textContent=Math.floor(G.streak);$('cmw').style.width=Math.min(100,G.t/TOT*100)+'%';
         if(G.t>=TOT){p.ph='end';p.stat={gems:G.gems,best:Math.round(G.best),opens:G.opens};stopCam();render();return}}
       draw();(document.hidden?setTimeout(frame,200):requestAnimationFrame(frame))};
-    const draw=()=>{x.clearRect(0,0,W,H);const s=STAGE[G.st][0];if(G.sw>0&&G.st>0){bg(STAGE[G.st-1][0],G.X,1);bg(s,G.X,1-Math.max(0,G.sw))}else bg(s,G.X,1);
+    const draw=()=>{x.clearRect(0,0,W,H);if(TH){TH.draw(E);return fxs()}const s=STAGE[G.st][0];if(G.sw>0&&G.st>0){bg(STAGE[G.st-1][0],G.X,1);bg(s,G.X,1-Math.max(0,G.sw))}else bg(s,G.X,1);
       G.ob.filter(o=>o.k==='pic').forEach(o=>img(o.p,o.x,o.y,o.w,{a:1,sh:1,f:o.f}));
       G.ob.forEach(o=>{if(o.k==='gem')em('💎',o.x,o.y,o.s,Math.sin(G.t*3+o.x*.01)*.2);else if(o.k==='gift')em('🎁',o.x,o.y+Math.sin(G.t*4)*8,o.s);else if(o.k==='thief')img('thief',o.x,o.y-Math.abs(Math.sin(G.t*(o.hit?14:5)))*(o.hit?26:8),o.w,{a:1,sh:1});else if(o.k==='cloud')cloud(o.x,o.yy||o.y,o.s,G.t+o.w)});
       if(G.mag>0){for(let i=0;i<7;i++){x.strokeStyle=['#ff5d5d','#ffa53d','#ffe14d','#5ed66b','#4db8ff','#6d7bff','#c06bff'][i];x.lineWidth=6;x.globalAlpha=.7;x.beginPath();for(let q=0;q<=20;q++){const X=px-30-q*(PH?6:12),Y=G.y-18+i*6+Math.sin(G.wings*7-q*.4)*7*(q/20);q?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}x.globalAlpha=1}
       const fl=Math.sin(G.wings*9),til=Math.max(-.35,Math.min(.35,(G.ty-G.y)/260));if(!(G.hurt>0&&Math.floor(G.hurt*10)%2))img('p3',px,G.y+fl*5,PH?150:185,{r:til+(G.hurt>0?Math.sin(G.hurt*22)*.25:0),q:1+fl*.06,sh:1,gl:G.mag>0?'#ffe45c':0});
-      G.fx.forEach(f=>{x.globalAlpha=Math.min(1,f.l*2);if(f.txt){x.save();x.direction='rtl';x.font='800 '+f.s+'px Heebo,Rubik,Arial,sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#22305c';x.lineJoin='round';x.strokeText(f.t,f.x,f.y);x.fillStyle='#ffe45c';x.fillText(f.t,f.x,f.y);x.restore()}else em(f.t,f.x,f.y,f.s);x.globalAlpha=1})};
+      fxs()};
+    const fxs=()=>{G.fx.forEach(f=>{x.globalAlpha=Math.min(1,f.l*2);if(f.txt){x.save();x.direction='rtl';x.font='800 '+f.s+'px Heebo,Rubik,Arial,sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#22305c';x.lineJoin='round';x.strokeText(f.t,f.x,f.y);x.fillStyle='#ffe45c';x.fillText(f.t,f.x,f.y);x.restore()}else em(f.t,f.x,f.y,f.s);x.globalAlpha=1})};
     p.dbg=G;frame()}
 
   /* the castle: the crown falls on the baby's head, he walks around blind, and at last it reaches mother bear */
-  function ending(){const s=p.stat,key='cam-best-'+S.code,old=+store.get(key)||0,rec=s.best>old;if(!p.paid){p.paid=1;if(rec)store.set(key,String(s.best));SFX.fanfare();addStar(5);try{logEv('סיום משחק',d.game.name+' · '+M+' דק׳ · רצף ארוך '+s.best+' שנ׳ · הפה נפתח '+s.opens+' פעמים',5)}catch(e){}if(S.gkey){const q=prog(),g=q.games[S.gkey]||(q.games[S.gkey]={s:0,d:0});g.d++;saveProg(q)}}
-    shell(`<div class="card stage" style="text-align:center"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas></div><h2 id="cmh" style="min-height:1.4em;margin:10px 0 0">הגענו לארמון!</h2><div class="cmstat"><span>💎 ${s.gems} יהלומים</span><span>${LIPS} ${s.best} שניות ברצף${rec?' – שיא חדש! 🏆':''}</span></div><div class="row">${d.onEnd?'<button class="btn leaf" id="cmnx" type="button" style="font-size:22px">ממשיכים ←</button>':'<button class="btn sun" id="cmag" type="button">🔁 עוד פעם</button>'}</div></div>`);
+  function ending(){const s=p.stat,key='cam-best-'+S.code,old=+store.get(key)||0,rec=s.best>old;if(!p.paid){p.paid=1;if(rec)store.set(key,String(s.best));SFX.fanfare();addStar(5);try{logEv('סיום משחק',(TH?'פה סגור: '+TH.name:d.game.name)+' · '+M+' דק׳ · רצף ארוך '+s.best+' שנ׳ · הפה נפתח '+s.opens+' פעמים',5)}catch(e){}if(S.gkey){const q=prog(),g=q.games[S.gkey]||(q.games[S.gkey]={s:0,d:0});g.d++;saveProg(q)}}
+    shell(`<div class="card stage" style="text-align:center"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas></div><h2 id="cmh" style="min-height:1.4em;margin:10px 0 0">${TH?"הגענו!":"הגענו לארמון!"}</h2><div class="cmstat"><span>${GEM} ${s.gems} ${TH?TH.gems:"יהלומים"}</span><span>${LIPS} ${s.best===1?"שנייה אחת":s.best+" שניות"} ברצף${rec?' – שיא חדש! 🏆':''}</span></div><div class="row">${d.onEnd?'<button class="btn leaf" id="cmnx" type="button" style="font-size:22px">ממשיכים ←</button>':'<button class="btn sun" id="cmag" type="button">🔁 עוד פעם</button>'}</div></div>`);
     if($('cmnx'))$('cmnx').onclick=()=>d.onEnd();if($('cmag'))$('cmag').onclick=()=>{d.cm=null;render()};
     const O=$('cmout'),cv=$('cmcv'),x=cv.getContext('2d'),PH=O.parentElement.clientWidth<600,W=PH?430:960,H=PH?480:540,c=getComputedStyle(O.parentElement),k=Math.min((O.parentElement.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/W,Math.max(260,innerHeight*.56)/H),r=Math.min(2,window.devicePixelRatio||1)*k;O.style.width=W*k+'px';O.style.height=H*k+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
     const img=(n,X,Y,w,o)=>{const i=IMG[n];if(!i)return;o=o||{};const h=w*i.naturalHeight/i.naturalWidth;x.save();x.translate(X,Y);if(o.r)x.rotate(o.r);x.scale(o.f||1,o.q||1);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=9;x.shadowOffsetY=5;x.drawImage(i,-w/2,-h,w,h);x.restore()};
     const mx=PH?115:300,jx=PH?300:600,F=H-40,L=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),N=Math.min(70,s.gems),D=Array.from({length:N},(q,i)=>({x:Math.random()*W,t:9.4+i*.06,y:F+18-Math.random()*26,r:Math.random()*2-1}));let t0=performance.now(),say='';const h=t=>{if(t!==say){say=t;const e=$('cmh');if(e)e.textContent=t}},snd={};const once=(n,f)=>{if(!snd[n]){snd[n]=1;try{f()}catch(e){}}};
+    if(TH){const em=(e,X,Y,z,r)=>{x.save();x.translate(X,Y);if(r)x.rotate(r);x.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(e,0,0);x.restore()},cover=n=>{const b=IMG[n];if(b){const w=H*b.naturalWidth/b.naturalHeight;x.drawImage(b,(W-w)/2,0,w,H)}},Q={x,W,H,PH,F,IMG,N,img,em,cover,h,once,L};p.endQ=Q;
+      const run=()=>{if(!alive()||!cv.isConnected)return;const t=(performance.now()-t0)/1000;x.clearRect(0,0,W,H);TH.end(Q,t);if(t<60)(document.hidden?setTimeout(run,200):requestAnimationFrame(run))};return run()}
     const go=()=>{if(!alive()||!cv.isConnected)return;const t=(performance.now()-t0)/1000,b=IMG.yard;x.clearRect(0,0,W,H);if(b){const w=H*b.naturalWidth/b.naturalHeight;x.drawImage(b,(W-w)/2,0,w,H)}
       const got=t>8.4,mw=PH?125:165,jw=PH?105:135,wob=t>3.4&&t<7.2,jX=wob?jx+Math.sin((t-3.4)*2.6)*70:jx,hop=got?Math.abs(Math.sin(t*6))*16:0;
       img(got?'m1':'m0',mx,F-hop,got?mw*1.42:mw);img('j1',jX,F-(got?Math.abs(Math.sin(t*7+1))*22:wob?Math.abs(Math.sin(t*9))*7:0),jw,{r:wob?Math.sin(t*8)*.12:0});
