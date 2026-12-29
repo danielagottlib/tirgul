@@ -84,7 +84,7 @@ window.renderPlan=function(d,shell){const g=d.plan||(d.plan=d.game),p=load(g),n=
       /* the next game of the same exercise follows at once; a new exercise begins from the map */
       const v=U[u.i+1];if(v&&v.s===u.s&&u.i+1===q.u)start(v,u.i+1);else home()};
     if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'נושמים מהאף',kind:'camnose',mins:u.cam,th:u.th});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=5',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
-    if(u.pz==='gur'){if(window.renderGur)renderGur(d,shell,{next,home});else{loadScriptOnce('gur.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>')}return}
+    if(u.pz==='gur'){if(window.renderGur)renderGur(d,shell,{next,home});else{loadScriptOnce('gur.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>')}return}
     pzGame(d,shell);const b=document.getElementById('pzback');if(b){b.textContent='→ לאימון היומי';b.onclick=home}
     const o=document.getElementById('pzother');if(o){o.className='btn leaf';o.textContent='ממשיכים ←';o.onclick=next;o.parentNode.insertBefore(o,o.parentNode.firstChild)}return}
   function start(v,i){clearTimers();d.run=Object.assign({i},v);d.cm=null;d.camg=null;d.pz=null;d.onEnd=null;d.game=g;d.gu=null;if(v.pz&&v.pz!=='gur')pzStart(d,v.pz);render();window.scrollTo(0,0)}
