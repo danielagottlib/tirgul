@@ -71,7 +71,9 @@ const BGS=['scn/k2-yard.jpg','scn/k2-mount.jpg','scn/k2-sea.jpg','scn/k2-jungle.
 const key=g=>'plan-'+g.id+'-'+S.code,load=g=>{let p={};try{p=JSON.parse(store.get(key(g))||'{}')||{}}catch(e){}const t=dkey();p.n=p.n||0;if(p.day!==t){p.day=t;p.u=0;p.fin=0}return p},save=(g,p)=>store.set(key(g),JSON.stringify(p));
 /* training day number (0 = the first day): n counts the finished days */
 const dayNo=p=>p.fin?p.n-1:p.n,rotOf=(g,st,n)=>{const R=st.rot,b=g.block||5;return n<b*R.length?R[Math.floor(n/b)]:R[n%R.length]};
-const units=(g,n)=>{const U=[];g.steps.forEach((st,s)=>{if(st.k==='cam')U.push({s,cam:st.mins||3});else{const r=rotOf(g,st,n),q=st.n||2;for(let i=0;i<q;i++)U.push({s,pz:r[1][(n*q+i)%r[1].length]})}});return U};
+/* the closed-mouth game changes every two training days: parrot, race car, train, fish, rocket */
+const CR=['','car','train','fish','space'],CN={'':'התוכי עף',car:'המכונית נוסעת',train:'הארנב קופץ על הרכבת',fish:'הדג שוחה',space:'החללית טסה'},camTh=n=>CR[Math.floor(n/2)%CR.length];
+const units=(g,n)=>{const U=[];g.steps.forEach((st,s)=>{if(st.k==='cam')U.push({s,cam:st.mins||3,th:camTh(n)});else{const r=rotOf(g,st,n),q=st.n||2;for(let i=0;i<q;i++)U.push({s,pz:r[1][(n*q+i)%r[1].length]})}});return U};
 window.planUnits=units;
 
 window.renderPlan=function(d,shell){const g=d.plan||(d.plan=d.game),p=load(g),n=dayNo(p),U=units(g,n);
@@ -81,7 +83,7 @@ window.renderPlan=function(d,shell){const g=d.plan||(d.plan=d.game),p=load(g),n=
     const next=()=>{const q=load(g);q.u=Math.max(q.u||0,u.i+1);const last=q.u>=U.length&&!q.fin;if(last){q.fin=1;q.n++;d.newp=1;try{logEv('סיום משחק',g.name+' – יום '+q.n+' הושלם')}catch(e){}}save(g,q);if(last){addStar(5);home();return}if(q.u>=U.length){d.again=0;home();return}
       /* the next game of the same exercise follows at once; a new exercise begins from the map */
       const v=U[u.i+1];if(v&&v.s===u.s&&u.i+1===q.u)start(v,u.i+1);else home()};
-    if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'התוכי מחזיר את הכתר',kind:'camnose',mins:u.cam});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
+    if(u.cam){d.onEnd=next;d.game=d.camg||(d.camg={id:'cam-nose',name:'נושמים מהאף',kind:'camnose',mins:u.cam,th:u.th});if(window.renderCam)renderCam(d,shell);else{loadScriptOnce('cam.js?v=4',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>')}return}
     if(u.pz==='gur'){if(window.renderGur)renderGur(d,shell,{next,home});else{loadScriptOnce('gur.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>')}return}
     pzGame(d,shell);const b=document.getElementById('pzback');if(b){b.textContent='→ לאימון היומי';b.onclick=home}
     const o=document.getElementById('pzother');if(o){o.className='btn leaf';o.textContent='ממשיכים ←';o.onclick=next;o.parentNode.insertBefore(o,o.parentNode.firstChild)}return}
@@ -89,7 +91,7 @@ window.renderPlan=function(d,shell){const g=d.plan||(d.plan=d.game),p=load(g),n=
   if(p.fin&&!d.again)return done();
   const cur=U[p.u]||U[0];
   shell(`<div class="card stage" style="text-align:center"><div class="plb" style="background-image:url(scn/k2-jungle.jpg)"><div class="plday">${esc(g.name)} · יום ${n+1}</div><div class="plrow">${g.steps.map((st,s)=>{const mine=U.map((u,i)=>[u,i]).filter(x=>x[0].s===s),dn=mine.filter(x=>x[1]<p.u).length,ok=dn===mine.length,now=s===cur.s,r=st.rot?rotOf(g,st,n):null;
-    return `<button class="plst ${ok?'ok':now?'now':'wait'}" type="button" data-s="${s}" ${now?'':'disabled'}>${now?'<img class="plpar" src="scn/k2-p2.png" alt="">':''}${ok?'<span class="plok">✅</span>':''}<span class="pli">${st.icon}</span><b>${esc(st.name)}</b><small>${esc(r&&r[0]?r[0]:st.sub||'')}</small>${mine.length>1?`<span class="pldots">${mine.map((x,k)=>`<i class="${k<dn?'on':''}"></i>`).join('')}</span>`:''}</button>`}).join('')}</div>
+    return `<button class="plst ${ok?'ok':now?'now':'wait'}" type="button" data-s="${s}" ${now?'':'disabled'}>${now?'<img class="plpar" src="scn/k2-p2.png" alt="">':''}${ok?'<span class="plok">✅</span>':''}<span class="pli">${st.icon}</span><b>${esc(st.name)}</b><small>${esc(st.k==='cam'?'הפה סגור – ו'+CN[camTh(n)].replace(/^ה/,'ה'):r&&r[0]?r[0]:st.sub||'')}</small>${mine.length>1?`<span class="pldots">${mine.map((x,k)=>`<i class="${k<dn?'on':''}"></i>`).join('')}</span>`:''}</button>`}).join('')}</div>
     <div class="row" style="margin-top:18px"><button class="btn leaf" id="plgo" type="button" style="font-size:24px">${p.u?'ממשיכים':'מתחילים'} ←</button></div></div>
     <p class="muted" style="margin:10px 0 0">שלושה אימונים קצרים, אחד אחרי השני. בסוף מקבלים חלק חדש בפאזל! 🧩</p>${isTestCode(S.code)?`<div class="row" style="align-items:center"><label class="muted">קוד בדיקה – לראות יום אחר: <select class="txt" id="plt" style="width:auto">${Array.from({length:18},(x,i)=>`<option value="${i}" ${i===n?'selected':''}>יום ${i+1}</option>`).join('')}</select></label>${U.length>1?'<button class="ghost" id="plskip" type="button">דילוג על המשחק הבא</button>':''}</div>`:''}</div>`);
   const go=()=>start(cur,U.indexOf(cur));document.getElementById('plgo').onclick=go;app.querySelectorAll('.plst.now').forEach(b=>b.onclick=go);
