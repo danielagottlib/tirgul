@@ -42,7 +42,7 @@ window.MY_GAMES=[
   {k:'cam',mins:3,icon:window.LIPS_SVG,name:'נושמים מהאף',sub:'הפה סגור'},
   {k:'pz',icon:'ר',name:'משפטים עם ר',n:2,rot:[['ר בסוף מילה',['gur','magic','pl-birds','pl-donkey','pl-light','pl-climb']],['ר בתחילת מילה',['roni','robot','run','pl-rocket']],['ר באמצע מילה',['pl-soup','pl-boat','pl-bunny','pl-green']]]},
   {k:'pz',icon:'ל',name:'מילים עם ל',n:2,rot:[['ל בתחילת מילה',['pl-whale','pl-clown','pl-lizard','pl-lego']]]}]},
- {id:'sfr-1',sec:'@ZLU5-HGJR',icon:'📒',name:'ספרון ההכללה',sub:'נוסיף בכל שבוע 2 מילים קבוע! · ובכל דף הפתעה',kind:'sfr',know:['אוראו','ברוך'],words:['בריף','אפרת','שירו\'ש'],items:[]},
+ {id:'sfr-1',sec:'@ZLU5-HGJR',icon:'📒',name:'ספרון ההכללה',sub:'נוסיף בכל שבוע 2 מילים קבוע! · ובכל דף הפתעה',kind:'sfr',know:['אוראו','ברוך'],words:['בריף','אפרת','שירו\'ש','אריאל'],items:[]},
  {id:'r-police',icon:'🚓',name:'השוטר והגנבים עם ר',sub:'כלב משטרה רץ אחרי הגנב · אני רוצה יותר מהר! · הגנב רוצה לברוח!',kind:'polr',items:[]},
  {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
  {id:'r-special',icon:'🩺',name:'תרגול ספציפי עבור ר',sub:'הרופאה מרפאה · הדובי אוכל רק · האופנוע צריך · זהירות!',kind:'rspecial',items:[]},
