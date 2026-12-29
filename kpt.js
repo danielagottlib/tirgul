@@ -2,25 +2,26 @@
    Every step: tap, say the sentence, and then do it yourself (sew the hole with the needle, put the button in place and sew it).
    No other hard sound: no ל in any sentence, no ר at the start or in the middle of a word. */
 (function(){
-const PIC={coat:'kp-coat.jpg',room:'kp-room.jpg',bear0:'kp-bear0.png',bear1:'kp-bear1.png',bear2:'kp-bear2.png',m0:'kp-mouse0.png',m1:'kp-mouse1.png',m2:'kp-mouse2.png',btn:'kp-btn.png',ndl:'kp-needle.png',yard:'k2-yard.jpg'};
+const PIC={coat:'kp-coat.jpg',room:'kp-room.jpg',bear0:'pol-d0.png',bear1:'pol-d1.png',bear2:'kp-bear2.png',m0:'kp-mouse0.png',m1:'kp-mouse1.png',m2:'kp-mouse2.png',btn:'kp-btn.png',ndl:'kp-needle.png',yard:'k2-yard.jpg'};
 const ALT={bear0:['bear1','bear2'],bear1:['bear0'],bear2:['bear1'],m0:['m1','m2'],m1:['m0'],m2:['m0'],room:['yard']};
 /* [sentence, picture on the card, what happens after it, what to tap, scene] */
 const ST=[
  ['בַּבֶּגֶד יֵשׁ חוֹר!','@kp-coat','peek','משהו לא בסדר בבגד… מחפשים ולוחצים על המקום הקרוע','t'],
  ['בַּחוֹר יֵשׁ עַכְבָּר!','@kp-mouse1','run','מי זה שם בפנים? לוחצים עליו','t'],
  ['חָסֵר כַּפְ-תּוֹר!','@kp-btn','bear','העכבר ברח! ומה חסר באמצע הבגד? לוחצים על המקום הריק','t'],
- ['הַתּוֹפֵר סוֹגֵר אֶת הַחוֹר','@kp-bear0','sew','הדובי הוא התופר שלנו! לוחצים עליו','t'],
- ['אֵין עוֹד חוֹר!','@kp-bear1','joy','איזה יופי, הכול תפור! לוחצים על הדובי','t'],
+ ['הַתּוֹפֵר סוֹגֵר אֶת הַחוֹר','@pol-d0','sew','הגור הוא התופר שלנו! לוחצים עליו','t'],
+ ['אֵין עוֹד חוֹר!','@pol-d1','joy','איזה יופי, הכול תפור! לוחצים על הגור','t'],
  ['הָעַכְבָּר מַחְזִיר כַּפְ-תּוֹר','@kp-mouse0','give','מי חזר? לוחצים על העכבר','t'],
- ['הַדֻּבִּי תּוֹפֵר כַּפְ-תּוֹר','@kp-bear0','btn','לוחצים על הדובי','t'],
- ['הַתּוֹפֵר סוֹגֵר אֶת הַכַּפְ-תּוֹר','@kp-btn','close','הכפתור תפור, אבל הבגד עוד פתוח! לוחצים על הדובי','t'],
- ['הַתּוֹפֵר גָּמַר לִסְגּוֹר!','@kp-bear1','fin','הכול סגור! לוחצים על הדובי','t'],
- ['אֵיזֶה בֶּגֶד נֶהְדָּר!','@kp-bear2','pop','הדובי לבש את הבגד! לוחצים עליו','r'],
+ ['הַגּוּר תּוֹפֵר כַּפְ-תּוֹר','@pol-d0','btn','לוחצים על הגור','t'],
+ ['הַתּוֹפֵר סוֹגֵר אֶת הַכַּפְ-תּוֹר','@kp-btn','close','הכפתור תפור, אבל הבגד עוד פתוח! לוחצים על הגור','t'],
+ ['הַתּוֹפֵר גָּמַר לִסְגּוֹר!','@pol-d1','fin','הכול סגור! לוחצים על הגור','t'],
+ ['הַגּוּר הַתּוֹפֵר גָּמַר!','@pol-d0','gift','הבגד מוכן! למי הוא? לוחצים על הגור','t'],
+ ['אֵיזֶה בֶּגֶד נֶהְדָּר!','@kp-bear2','pop','הגור תפר את הבגד בשביל הדובי! לוחצים על הדובי','r'],
  ['שׁוּב חָסֵר כַּפְ-תּוֹר!','@kp-btn','end','אופס! הכפתור עף! לוחצים על הדובי','r']];
 const CSS=`.kpo{position:relative;margin:6px auto 0;overflow:hidden;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#a9743f;touch-action:none;user-select:none;-webkit-user-select:none}.kpo canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .kph{min-height:1.6em;margin:8px 0 0;text-align:center;font-weight:800;font-size:clamp(18px,2.6vw,25px);color:#22305c}.kpdots{display:flex;gap:6px;justify-content:center;margin:6px 0}.kpdots i{width:15px;height:15px;border-radius:50%;background:#d5dbe6}.kpdots i.on{background:#35c46a}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
-loadScriptOnce('tts-kpt.js?v=2',()=>{});
+loadScriptOnce('tts-kpt.js?v=3',()=>{});
 const $=i=>document.getElementById(i),IMG={};let P0=null;
 const pics=()=>P0||(P0=Promise.race([Promise.all(Object.keys(PIC).map(k=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{if(i.naturalWidth>=20)IMG[k]=i;r()};i.src='scn/'+PIC[k]}))),new Promise(r=>setTimeout(r,15000))]).then(()=>{Object.keys(ALT).forEach(k=>{if(!IMG[k]){const a=ALT[k].find(x=>IMG[x]);if(a)IMG[k]=IMG[a]}})}));
 const SAY={id:'kpt',grp:'kpt',hl:'r',s:''};
@@ -41,7 +42,7 @@ window.renderKpt=function(d,shell){
     const BH=[[-1,-1],[1,1],[1,-1],[-1,1]].map(q=>[BU[0]+q[0]*BS*.115,BU[1]+q[1]*BS*.115]);
     const bw=PH?118:172,mw=PH?92:128,BX=PH?58:112;
     /* w = the world: camera (z,cx,cy), mouse, bear, hole sewn so far, button */
-    const w=p.w||(p.w={z:1,cx:W/2,cy:H/2,mo:0,bx:-bw,by:H+60,bp:'bear0',mx:W+mw,my:H-8,mp:null,s:0,b:null,bs:0,nx:0,ny:0,rb:0}),fx=p.fx||(p.fx=[]);let T=0,drag=null,anim=null;
+    const w=p.w||(p.w={z:1,cx:W/2,cy:H/2,mo:0,bx:-bw,by:H+14,bp:'bear0',mx:W+mw,my:H-8,mp:null,s:0,b:null,bs:0,nx:0,ny:0,rb:0}),fx=p.fx||(p.fx=[]);let T=0,drag=null,anim=null;
     const hint=t=>{const e=$('kph');if(e)e.textContent=t},R=(a,b)=>a+Math.random()*(b-a),alive=()=>S.data===d&&d.kp===p&&cv.isConnected,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
     const go2=(ms,f,end)=>{const t0=T;anim=()=>{const u=Math.min(1,(T-t0)*1000/ms);f(u);if(u>=1){anim=null;end&&end()}}};
     const cam=(z,X,Y,ms,end)=>{const a=[w.z,w.cx,w.cy];go2(ms,u=>{const e=ease(u);w.z=a[0]+(z-a[0])*e;w.cx=a[1]+(X-a[1])*e;w.cy=a[2]+(Y-a[2])*e},end)};
@@ -52,13 +53,14 @@ window.renderKpt=function(d,shell){
     const act=()=>{const a=ST[p.k][2];p.mode='wait';
       if(a==='peek'){SFX.boing&&SFX.boing();go2(900,u=>{w.mo=ease(u)},()=>{hint('יש! עכבר קטן מציץ מתוך החור!');wait(700,next)})}
       else if(a==='run'){SFX.whoosh&&SFX.whoosh();const x0=HO[0],y0=HO[1];go2(500,u=>{w.mo=1-u},()=>{w.mo=0;w.mp='m0';go2(1500,u=>{w.mx=x0+(W+mw-x0)*u;w.my=y0+(H-20-y0)*Math.min(1,u*1.6)-Math.abs(Math.sin(u*14))*26},()=>{w.mp=null;next()})})}
-      else if(a==='bear'){go2(1200,u=>{w.bx=-bw+(BX+bw)*ease(u);w.by=H+60-Math.abs(Math.sin(u*9))*12},()=>{w.by=H+60;next()})}
+      else if(a==='bear'){go2(1200,u=>{w.bx=-bw+(BX+bw)*ease(u);w.by=H+14-Math.abs(Math.sin(u*9))*12},()=>{w.by=H+14;next()})}
       else if(a==='sew'){p.st=0;const r=rest();w.nx=r[0];w.ny=r[1];cam(PH?1.75:2,HO[0]+HR*.4,HO[1],800,()=>{p.mode='sew';hint('🪡 גוררים את המחט מנקודה לנקודה וסוגרים את החור')})}
-      else if(a==='joy'){w.bp='bear1';SFX.good();spark(HO[0],HO[1],14);go2(1100,u=>{w.by=H+60-Math.abs(Math.sin(u*9))*26},()=>{w.by=H+60;w.mp='m0';const X=W-mw*.75;go2(1500,u=>{w.mx=W+mw-(W+mw-X)*u;w.my=H-8-Math.abs(Math.sin(u*14))*16},()=>{w.my=H-8;next()})})}
+      else if(a==='joy'){w.bp='bear1';SFX.good();spark(HO[0],HO[1],14);go2(1100,u=>{w.by=H+14-Math.abs(Math.sin(u*9))*26},()=>{w.by=H+14;w.mp='m0';const X=W-mw*.75;go2(1500,u=>{w.mx=W+mw-(W+mw-X)*u;w.my=H-8-Math.abs(Math.sin(u*14))*16},()=>{w.my=H-8;next()})})}
       else if(a==='give'){w.bp='bear0';w.b=[w.mx-mw*.25,H-70];w.mp='m1';const b0=w.b.slice(),b1=[W*(PH?.76:.74),H*(PH?.72:.8)];SFX.boing&&SFX.boing();go2(900,u=>{w.b=[b0[0]+(b1[0]-b0[0])*u,b0[1]+(b1[1]-b0[1])*u-Math.sin(u*Math.PI)*90];w.br=u*6.28},()=>{w.br=0;next()})}
       else if(a==='btn'){p.mode='put';hint('✋ גוררים את הכפתור למקום הריק באמצע הבגד')}
       else if(a==='close'){cam(PH?3:3.4,BU[0]+BS*.7,BU[1],800,()=>{w.slit=1;go2(700,u=>{w.b=[BU[0]+BS*1.55*ease(u),BU[1]]},()=>{p.mode='close';hint('✋ גוררים את הכפתור לתוך החור שלו – וסוגרים!')})})}
-      else if(a==='fin'){w.bp='bear1';SFX.fanfare&&SFX.fanfare();spark(BU[0],BU[1],12);spark(HO[0],HO[1],8);go2(1500,u=>{w.by=H+60-Math.abs(Math.sin(u*12))*28},()=>{w.by=H+60;go2(900,u=>{w.fade=u},()=>{next();p.mode='wait';w.mp=null;go2(700,u=>{w.fade=1-u},()=>{w.fade=0;p.mode='tap'})})})}
+      else if(a==='fin'){w.bp='bear1';SFX.fanfare&&SFX.fanfare();spark(BU[0],BU[1],12);spark(HO[0],HO[1],8);go2(1500,u=>{w.by=H+14-Math.abs(Math.sin(u*12))*28},()=>{w.by=H+14;w.bp='bear0';next()})}
+      else if(a==='gift'){w.bp='bear1';spark(BU[0],BU[1],14);go2(1300,u=>{w.by=H+14-Math.abs(Math.sin(u*10))*34},()=>{w.by=H+14;go2(900,u=>{w.fade=u},()=>{next();p.mode='wait';w.mp=null;go2(700,u=>{w.fade=1-u},()=>{w.fade=0;p.mode='tap'})})})}
       else if(a==='pop'){SFX.fanfare&&SFX.fanfare();go2(1700,u=>{w.jy=-Math.abs(Math.sin(u*9))*26},()=>{w.jy=0;hint('הדובי לוקח נשימה עמוקה מהאף…');go2(1500,u=>{w.puff=ease(u)*.14},()=>{SFX.pop();SFX.boing&&SFX.boing();w.gone=1;const q=btnAt();w.fb=[q[0],q[1]];go2(1500,u=>{w.puff=.14*(1-u);w.fb=[q[0]+(W-(PH?70:150)-q[0])*u,q[1]+(FL-26-q[1])*u-Math.abs(Math.sin(u*Math.PI*2.5))*(1-u*.7)*150];w.fr=u*12},()=>{w.puff=0;next()})})})}
       else if(a==='end'){hint('מי בא לקחת את הכפתור?');go2(1200,u=>{w.mp='m0';w.mx=W+mw+(w.fb[0]-W-mw)*u;w.my=FL-Math.abs(Math.sin(u*14))*14},()=>{w.mp='m2';w.fb=null;SFX.boing&&SFX.boing();w.ride=1;w.rx=w.mx;finish()})}};
     const closed=()=>{const b0=w.b.slice();p.mode='wait';go2(650,u=>{w.b=[b0[0]+(BU[0]-b0[0])*u,b0[1]+(BU[1]-b0[1])*u];w.sq=1-Math.sin(u*Math.PI)*.72},()=>{w.sq=1;w.b=BU.slice();w.slit=0;SFX.pop();SFX.good();spark(BU[0],BU[1],10);wait(800,()=>cam(1,W/2,H/2,700,next))})};
@@ -97,7 +99,7 @@ window.renderKpt=function(d,shell){
         if(p.mode==='tie')dot(BH[w.bs],BS*.05);
         if(p.mode==='close'&&!drag)em('👈',w.b[0]-BS*.1+Math.sin(T*5)*BS*.12,w.b[1]+BS*.85,BS*.5);
         if(p.mode==='put'){dot(BU,BS*.2);if(!drag)em('👆',w.b[0]+6,w.b[1]+BS*.8+Math.sin(T*5)*6,40)}
-        if(w.z<1.05||p.k!==3){if(w.bx>-bw*.9)img(w.bp,w.bx,w.by,bw)}
+        if(w.z<1.05||p.k!==3){if(w.bx>-bw*.9){img(w.bp,w.bx,w.by,bw);if(w.bp==='bear0')img('ndl',w.bx+bw*.28,w.by-bw*.12,bw*.42,{tip:1})}}
         if(w.mp)img(w.mp,w.mx,w.mp==='m1'?H+4:w.my,mw,{f:p.k===1?-1:1});x.restore()}
       else{cover('room');const q=w.puff||0;img('bear2',rbx,FL+(w.jy||0),RB,{sx:1+q,sy:1+q*.35});if(w.gone){const b=btnAt();x.save();x.fillStyle='#43a33a';x.beginPath();x.ellipse(b[0],b[1],RB*.052*(1+q),RB*.05,0,0,7);x.fill();x.restore()}
         if(w.fb)img('btn',w.fb[0],w.fb[1],PH?40:54,{mid:1,r:w.fr||0});
