@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=31"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=32"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -2749,7 +2749,9 @@ function renderHome(){
 }
 /* personal games: only the games Daniela ticked for this child, no levels */
 /* games with "sec" are shown under a heading of their own (e.g. "משחקי ש לאלופים"), before the other games */
-const bySec=gs=>{const m=new Map();gs.filter(g=>g.sec).forEach(g=>m.set(g.sec,[...(m.get(g.sec)||[]),g]));const rest=gs.filter(g=>!g.sec);return [...m.entries(),...(rest.length?[[m.size?'⭐ עוד משחקים אישיים':'',rest]]:[])]};
+/* sec '@CODE' = the games of one child. The heading is the name that is saved on Daniela's own device next to the code (the name itself is never in the site) */
+const secName=s=>{if(s[0]!=='@')return s;const c=s.slice(1),e=savedList().find(r=>r&&fmtCode(r.c)===c);return '🧩 '+(e&&e.n?e.n:fmtCode(S.code||'')===c&&kidName()?'האימון של '+kidName():'האימון האישי')};
+const bySec=gs=>{const m=new Map();gs.filter(g=>g.sec).sort((a,b)=>(b.sec[0]==='@')-(a.sec[0]==='@')).forEach(g=>m.set(g.sec,[...(m.get(g.sec)||[]),g]));const rest=gs.filter(g=>!g.sec);return [...[...m.entries()].map(([k,v])=>[secName(k),v]),...(rest.length?[[m.size?'⭐ עוד משחקים אישיים':'',rest]]:[])]};
 const mgBoxes=(cls,off)=>bySec(myGames()).map(([h,l])=>(h?`<b style="flex-basis:100%;grid-column:1/-1;margin-top:6px">${esc(h)}</b>`:'')+l.map(g=>`<label><input type="checkbox" class="${cls}" value="${esc(g.id)}"${off?' disabled':''}> ${g.icon} ${esc(g.name)}</label>`).join('')).join('');
 function renderMine(){const gs=myAssigned(S.code),p=prog();
   app.innerHTML=header('המשחקים שלי','home')+(gs.length?bySec(gs).map(([h,l])=>`${h?`<div style="text-align:center;margin:18px 0 12px"><h2 style="display:inline-block;margin:0;padding:8px 26px;border-radius:30px;background:#FFF7E0;border:3px solid #E5A93A;color:#8A4B08;box-shadow:0 4px 12px rgba(0,0,0,.2)">${esc(h)}</h2></div>`:''}<div class="grid">${l.map(g=>{const n=(p.games['mine|'+g.id]||{}).s||0;return `<button class="tile" data-mg="${esc(g.id)}" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${n?`<span class="tbadge">⭐ ${n}</span>`:''}<span class="big">${g.icon}</span>${esc(g.name)}${g.sub?`<span class="sub">${esc(g.sub)}</span>`:''}</button>`}).join('')}</div>`).join(''):'<div class="card stage"><p class="muted">עוד אין כאן משחקים.</p></div>');
@@ -4249,7 +4251,7 @@ function renderAct(){
   /* the daily training programme: exercises one after the other (plan.js) */
   if(S.act==='mine'&&(d.plan||d.game.kind==='plan')){if(window.renderPlan){renderPlan(d,shell);return}loadScriptOnce('plan.js?v=7',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧩 ⏳</p></div>');return}
   /* the camera game: played with a closed mouth, breathing through the nose (cam.js) */
-  if(S.act==='mine'&&d.game.kind==='sfr'){if(window.renderSfr){renderSfr(d,shell);return}loadScriptOnce('sfr.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📒 ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='sfr'){if(window.renderSfr){renderSfr(d,shell);return}loadScriptOnce('sfr.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📒 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='gur'){if(window.renderGur){renderGur(d,shell);return}loadScriptOnce('gur.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='camnose'){if(window.renderCam){renderCam(d,shell);return}loadScriptOnce('cam.js?v=4',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
   if(S.act==='mine'&&(d.game.kind==='tk'||d.game.kind==='tkstory')){if(window.renderTK){renderTK(d,shell);return}withPics('tk-pics.js?v=1','tk.js?v=9',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🦜 ⏳</p></div>');return}
