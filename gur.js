@@ -18,13 +18,14 @@ const ST=[
  ['הִנֵּה עוֹד גּוּר!','@pol-d0','end',''],
  ['הַגּוּר סוֹגֵר אֶת הַבּוֹר','@pol-d1','fill','מחזירים את האדמה לבור! מזיזים את האצבע על האדמה, הלוך וחזור'],
  ['הַגּוּר סוֹגֵר עוֹד בּוֹר','@pol-d2','fill2','עכשיו הבור השני! מחזירים את כל האדמה'],
+ ['הַגּוּר גָּמַר!','@pol-d0','gmar',''],
  ['אֵין עוֹד בּוֹר!','@pol-d0','close','']];
 window.GUR_TXT=ST.map(s=>s[0]);
-const TAP=['לוחצים על הגור','הבור עוד קטן! לוחצים על הגור','אופס! הגור נפל פנימה. לוחצים עליו','יורד ערב וקריר בפנים… לוחצים על הגור','מי יבוא? לוחצים על הגור','הדובי כאן! לוחצים על הגור','איזה מזל! לוחצים על הגור','מה מציץ מהאדמה? לוחצים על הבור','רגע… משהו זז בפנים! לוחצים על הבור','איזה בלגן בגינה! צריך לסגור. לוחצים על הגור','נשאר עוד בור פתוח! לוחצים על הגור','הכול סגור ויפה! לוחצים על הגור'];
+const TAP=['לוחצים על הגור','הבור עוד קטן! לוחצים על הגור','אופס! הגור נפל פנימה. לוחצים עליו','יורד ערב וקריר בפנים… לוחצים על הגור','מי יבוא? לוחצים על הגור','הדובי כאן! לוחצים על הגור','איזה מזל! לוחצים על הגור','מה מציץ מהאדמה? לוחצים על הבור','רגע… משהו זז בפנים! לוחצים על הבור','איזה בלגן בגינה! צריך לסגור. לוחצים על הגור','נשאר עוד בור פתוח! לוחצים על הגור','שני הבורות סגורים! לוחצים על הגור','הכול סגור ויפה! לוחצים על הגור'];
 const CSS=`.guo{position:relative;margin:6px auto 0;overflow:hidden;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#7fae5a;touch-action:none;user-select:none;-webkit-user-select:none}.guo canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .guh{min-height:1.6em;margin:8px 0 0;text-align:center;font-weight:800;font-size:clamp(18px,2.6vw,25px);color:#22305c}.gudots{display:flex;gap:6px;justify-content:center;margin:6px 0}.gudots i{width:15px;height:15px;border-radius:50%;background:#d5dbe6}.gudots i.on{background:#35c46a}`;
 {const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
-['tts-plan.js?v=4','tts-plan2.js?v=1','tts-plan3.js?v=1','tts-kpt.js?v=1'].forEach(f=>loadScriptOnce(f,()=>{}));
+['tts-plan.js?v=4','tts-plan2.js?v=1','tts-plan3.js?v=1','tts-kpt.js?v=3'].forEach(f=>loadScriptOnce(f,()=>{}));
 const $=i=>document.getElementById(i),IMG={};let P0=null;
 const pics=()=>P0||(P0=Promise.race([Promise.all(Object.keys(PIC).map(k=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{if(i.naturalWidth>=20)IMG[k]=i;r()};i.src='scn/'+PIC[k]}))),new Promise(r=>setTimeout(r,15000))]).then(()=>{Object.keys(ALT).forEach(k=>{if(!IMG[k]){const a=ALT[k].find(x=>IMG[x]);if(a)IMG[k]=IMG[a]}})}));
 const SAY={id:'gur',grp:'gur',hl:'r',s:''};
@@ -55,6 +56,7 @@ window.renderGur=function(d,shell,opt){opt=opt||{};
       else if(a==='pull'){p.mode='pull';hint('✋ '+ST[p.k][3])}
       else if(a==='gold'){p.mode='wait';SFX.fanfare&&SFX.fanfare();go2(1500,u=>{w.gold=u;if(Math.random()<.3)fx.push({t:'✨',x:h2+R(-80,80),y:GR-R(20,150),vx:0,vy:-40,l:.8,s:24})},()=>{w.trem=1;next()})}
       else if(a==='fill'||a==='fill2'){p.mode='dig';p.g=0;w.pic='d2';w.f=a==='fill'?-1:1;hint('🐾 '+ST[p.k][3])}
+      else if(a==='gmar'){p.mode='wait';w.pic='d1';SFX.fanfare&&SFX.fanfare();go2(1700,u=>{w.y=-Math.abs(Math.sin(u*Math.PI*3))*48;if(Math.random()<.25)fx.push({t:'⭐',x:w.x+R(-90,90),y:GR-R(40,190),vx:0,vy:-40,l:.8,s:24})},()=>{w.y=0;w.pic='d0';next()})}
       else if(a==='close'){p.mode='wait';w.pic='d0';w.flo=.01;SFX.fanfare&&SFX.fanfare();go2(1500,u=>{w.flo=u},()=>{hint('רגע… מה הגור הקטן עושה שם?');setTimeout(()=>{if(!alive())return;w.dig2=1;let n=0;go2(2300,u=>{w.b=u*.55;w.flo2=1-u;if(++n%7===0){dirt(h2,4);SFX.tick&&SFX.tick()}},()=>{w.dig2=0;w.dance=1;finish()})},1300)})}
       else if(a==='end'){p.mode='wait';w.trem=0;dirt(h2,26);SFX.boing&&SFX.boing();go2(1100,u=>{w.pup=u;if(u>.3)w.dark=.42*(1-u)},()=>{hint('הפתעה! בתוך האוצר התחבא גור קטן עם כתר! 👑');SFX.fanfare&&SFX.fanfare();setTimeout(()=>{if(!alive())return;go2(1000,u=>{w.out=u;w.gold=1-u},()=>{w.gold=0;next()})},1500)})}};
     const fall=()=>{p.mode='wait';hint('אוי… האדמה זזה!');const x0=w.x;SFX.whoosh&&SFX.whoosh();go2(1100,u=>{w.x=x0+(h1-x0)*Math.min(1,u*1.6);w.y=u<.62?-Math.sin(u/.62*Math.PI)*70:depthY()*((u-.62)/.38);w.rot=u<.95?Math.sin(u*14)*.2:0},()=>{w.rot=0;w.in=1;w.pic='d0';SFX.boing&&SFX.boing();dirt(h1,16);setTimeout(()=>alive()&&next(),700)})};
