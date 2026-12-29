@@ -94,9 +94,6 @@ window.MY_ASSIGN={
  ],
  "ZLU5-HGJR": [
   "plan-1",
-  "r-final",
-  "zohar",
-  "choc-seq",
-  "chr-words"
+  "sfr-1"
  ]
 };
