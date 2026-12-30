@@ -9,6 +9,7 @@ const $=id=>document.getElementById(id),E=s=>String(s).replace(/[&<>"]/g,c=>({'&
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* on phones the microphone cannot serve the recognition and the rhythm meter together */
 const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+const CONSENT_V='1';
 const LIM={slow:2.7,mid:3.4,easy:4.2},AIT={aiopen:'open',ai:'day',aime:'me'},WHO={a:{n:'מיכל',w:1},b:{n:'אבנר',w:0}},PIC='scn/zn-',FACE={a:{mouth:[.5,.52,.38,.22],eyes:[.5,.352,.44,.13]},b:{mouth:[.51,.555,.4,.23],eyes:[.51,.367,.44,.13]}};
 const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
 
@@ -67,13 +68,27 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 .zmb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.zmb button{border:0;border-radius:99px;padding:11px 18px;font:inherit;font-weight:700;font-size:16px;background:#33485f;color:#fff;cursor:pointer}.zmb button:disabled{opacity:.4}.zmb .ok{background:#2f9e77}.zmb .end{background:#d6453d}
 .zmr{display:grid;gap:10px;width:100%;max-width:760px;margin:0 auto}.zmr>div{background:#fff;border:2px solid #dbe5ef;border-radius:14px;padding:10px 14px;text-align:right}.zmr b{color:#1F3A5F}.zmr em{float:left;font-style:normal;font-weight:800;border-radius:99px;padding:1px 12px;font-size:15px}.zmr em.g{background:#d9f3e6;color:#1c6b4d}.zmr em.o{background:#fdeccb;color:#7a5200}.zmr em.n{background:#eef1f5;color:#55606e}
 .zmtr{position:relative;height:18px;margin-top:6px;background:#eef4fa;border-radius:99px}.zmtr i{position:absolute;top:4px;width:10px;height:10px;margin-right:-5px;border-radius:50%;background:#2F7FC1}
+.zmcon{text-align:right;max-width:680px;margin:0 auto;font-size:18px;line-height:1.55}.zmcon p{margin:0 0 6px}.zmcon ul{margin:0 0 12px;padding:0 22px 0 0}.zmcon li{margin-bottom:6px}.zmcon label{display:flex;gap:10px;align-items:flex-start;background:#eef4fa;border-radius:12px;padding:10px 12px;margin-top:8px;font-weight:700;color:#1F3A5F;cursor:pointer}.zmcon input{flex:none;width:24px;height:24px;margin:2px 0 0}
 @media(max-width:640px){.zmg{height:min(66dvh,600px);grid-template-columns:1fr;grid-template-rows:1.15fr 1fr}.zmb button{padding:9px 13px;font-size:15px}}`;document.head.appendChild(s)}
 
 window.renderZoom=function(d,shell){style();
   if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=3',()=>loadScriptOnce('zface.js?v=1',()=>{if(S.data===d)render()}));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
   const p=d.zm||(d.zm={ph:'set'}),C=ZOOM_COMMON;
   const o={who:store.get('zm-who')||'a',to:store.get('zm-to')||'m',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
-  if(p.ph==='set')return setup();if(p.ph==='end')return summary();return call();
+  if(p.ph==='set')return setup();if(p.ph==='end')return summary();if(p.ph==='ok')return consent();return call();
+
+  /* consent before the real conversation: asked again whenever the site is opened (a device can be shared). A line without a
+     name (code, date, version of the text) goes to the practice log. A change in the text = a new CONSENT_V */
+  function agreed(){return window._zmOK===S.code+CONSENT_V}
+  function consent(){shell(`<div class="card stage dad"><h2 class="dadh">רגע לפני שמתחילים</h2>
+      <div class="zmcon"><p>בשיחה הזאת עונה לכם דמות של בינה מלאכותית.</p>
+      <p>כדי שהיא תבין ותענה, הדברים שלכם הופכים לטקסט ונשלחים לשירותים חיצוניים (Google ו-Claude של Anthropic), לפי מדיניות הפרטיות שלהם. האתר עצמו לא שומר את השיחה.</p>
+      <p>מומלץ לא למסור פרטים מזהים או רפואיים. השיחה מיועדת לתרגול בלבד ואינה ייעוץ מקצועי, וייתכנו בה טעויות.</p>
+      <label><input type="checkbox" id="zmc1"><span>קראתי את הדברים ואני נותן/ת הסכמה. (מתחת לגיל 18 – באישור הורה)</span></label></div>
+      <div class="row"><button class="btn leaf" id="zmyes" type="button" disabled>ממשיכים לשיחה</button><button class="btn ghost" id="zmnoo" type="button">חזרה</button></div></div>`);
+    $('zmc1').onchange=()=>{$('zmyes').disabled=!$('zmc1').checked};
+    $('zmnoo').onclick=()=>{p.ph='set';p.t='day';render()};
+    $('zmyes').onclick=()=>{if($('zmyes').disabled)return;window._zmOK=S.code+CONSENT_V;try{logSend({code:fmtCode(S.code),ev:'הסכמה לשיחה אמיתית',game:'שיחת וידאו',target:'נוסח '+CONSENT_V})}catch(e){}p.ph='set';render();$('zmgo')&&$('zmgo').click()}}
 
   function setup(){const AI=window.ZOOM_AI&&S.code===TEST_CODE;if(AIT[p.t]&&!AI)p.t=AIT[p.t];const T=p.t||'day';['a','b'].forEach(w=>[0,1,2,'o','b','l','r'].forEach(i=>{const m=new Image();m.src=PIC+w+i+'.jpg'}));
     const sel=(id,v,L)=>`<select class="txt" id="${id}" style="width:auto">${L.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
@@ -87,7 +102,7 @@ window.renderZoom=function(d,shell){style();
     $('zmbk').onclick=()=>{d.zm=null;d.mode=null;render()};
     app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{store.set('zm-who',b.dataset.w);render()});app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.t=b.dataset.t;render()});
     $('zmto').onchange=e=>store.set('zm-to',e.target.value);$('zmfb').onchange=e=>store.set('zm-fb',e.target.value);
-    $('zmgo').onclick=async()=>{$('zmgo').disabled=true;$('zms').textContent='מבקשים רשות למצלמה ולמיקרופון… לוחצים "אפשר"';
+    $('zmgo').onclick=async()=>{if(AIT[p.t]&&!agreed()){p.ph='ok';return render()}$('zmgo').disabled=true;$('zms').textContent='מבקשים רשות למצלמה ולמיקרופון… לוחצים "אפשר"';
       /* the sound element is opened inside the click, so that phones let it speak later */
       const au=new Audio();try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}catch(e){}
       let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch(e){}
