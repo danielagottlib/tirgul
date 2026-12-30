@@ -4312,7 +4312,7 @@ function renderAct(){
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
        No spoken example (the rhythm of the computer voice is not syllable-timed); the patient records himself and can download it */
-    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=4',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
+    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=5',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');

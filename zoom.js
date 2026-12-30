@@ -81,10 +81,10 @@ window.renderZoom=function(d,shell){style();
      name (code, date, version of the text) goes to the practice log. A change in the text = a new CONSENT_V */
   function agreed(){return window._zmOK===S.code+CONSENT_V}
   function consent(){shell(`<div class="card stage dad"><h2 class="dadh">רגע לפני שמתחילים</h2>
-      <div class="zmcon"><p>בשיחה הזאת עונה לכם דמות של בינה מלאכותית.</p>
-      <p>כדי שהיא תבין ותענה, הדברים שלכם הופכים לטקסט ונשלחים לשירותים חיצוניים (Google ו-Claude של Anthropic), לפי מדיניות הפרטיות שלהם. האתר עצמו לא שומר את השיחה.</p>
-      <p>מומלץ לא למסור פרטים מזהים או רפואיים. השיחה מיועדת לתרגול בלבד ואינה ייעוץ מקצועי, וייתכנו בה טעויות.</p>
-      <label><input type="checkbox" id="zmc1"><span>קראתי את הדברים ואני נותן/ת הסכמה. (מתחת לגיל 18 – באישור הורה)</span></label></div>
+      <div class="zmcon"><p>בשיחה הזאת עונה לכם דמות של בינה מלאכותית, ולא אדם.</p>
+      <p>כדי שהיא תענה, הדיבור הופך לטקסט בשירות של הדפדפן (בכרום: Google), והטקסט נשלח דרך Google ל-Claude של חברת Anthropic. המידע מטופל לפי מדיניות הפרטיות של החברות. האתר של קליניקת דניאלה גוטליב לא שומר את השיחה. ההשתתפות היא מרצון.</p>
+      <p>התשובות עשויות להכיל טעויות, ואינן ייעוץ מקצועי או רפואי. נא לא למסור פרטים מזהים או מידע רפואי.</p>
+      <label><input type="checkbox" id="zmc1"><span>הגיל שלי 18 ומעלה, קראתי ואני נותן/ת הסכמה</span></label></div>
       <div class="row"><button class="btn leaf" id="zmyes" type="button" disabled>ממשיכים לשיחה</button><button class="btn ghost" id="zmnoo" type="button">חזרה</button></div></div>`);
     $('zmc1').onchange=()=>{$('zmyes').disabled=!$('zmc1').checked};
     $('zmnoo').onclick=()=>{p.ph='set';p.t='day';render()};
