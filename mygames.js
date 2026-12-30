@@ -77,3 +77,18 @@ window.MY_GAMES=[
  {id:'nikud',icon:'📖',name:'קוראים אות עם ניקוד',sub:'אות עם צירה · וגם צירה וסגול מול קמץ ופתח',kind:'nikud',items:[]},
  {id:'chr-words',icon:'⬅️',name:'ח+ר: אחורה, מוכרת, חמורים',sub:'לך אחורה · מי אחרון? · סופרים חמורים · המוכרת · מה ברחוב?',kind:'chrwords',items:[]}
 ];
+/* the headings of the personal games, in this order. A game that is not in the list goes under "עוד משחקים אישיים".
+   Games of one patient (sec '@code') always stay in their own group, at the top. */
+window.MG_SECS=[
+ ['🔤 משחקי ר מיוחדים',['r-start','r-final','r-gur','r-kpt','r-police','r-special','mbox-ri','yr-words','chr-words','zohar']],
+ ['🏆 משחקי ש לאלופים',['sh-practice','sh-police','sh-rhymes']],
+ ['🌟 משחקי צ מיוחדים',['ts-s-words','ts-s','ts-police','ts-crown']],
+ ['🦜 משחקים עם ט-כּ ו־ד-ג',['tk-words','tk-crown']],
+ ['🏠 משחקים עם ל',['house-l']],
+ ['🗣️ תרגול ד',['d-adult']],
+ ['✋ תנועות וניקוד',['vowel-ae','nikud']],
+ ['🖼️ מסדרים תמונות ומספרים',['bubbles-seq','choc-seq']],
+ ['💬 שפה ומילים',['space','kim-yi']],
+ ['🔵 דיבור בצלילים',['syl-speech']],
+ ['👄 פה סגור',['cam-nose']]];
+MG_SECS.forEach(([h,ids],i)=>ids.forEach((id,k)=>{const g=MY_GAMES.find(x=>x.id===id);if(g){if(!g.sec||g.sec[0]!=='@')g.sec=h;g.ord=i*100+k}}));
