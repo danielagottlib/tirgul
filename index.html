@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=37"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=38"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -2445,8 +2445,8 @@ const myGames=()=>window.MY_GAMES||[];
 function myAssigned(code){if(!code)return [];if(isTestCode(code))return myGames();const ids=assignIds(code);return myGames().filter(g=>ids.includes(g.id))}
 /* the folder "מילים לפי מורכבות הברה" (games with fold:'syl' in mygames.js) has a tile of its own on the home screen, with two sub-folders.
    Each game is ticked separately for each patient. An old tick on 'prosody' (all of it) opens every game that came from it. */
-const SYLF={name:'מילים לפי מורכבות הברה',icon:'🧩',subs:[['coda','✂️','קודה אמצעית','מילים עם הברה סגורה באמצע – אומרים אותן בחלוקה: <b>פִּטְ · רִיָּה</b>','פִּטְ · רִיָּה'],['clu','🔗','צרורות','מילים שמתחילות בשני עיצורים צמודים: <b>כְּרוּב, בְּרוֹקוֹלִי, פְּרִי</b>','כְּרוּב · פְּרִי']]};
-function assignIds(code){const ids=((window.MY_ASSIGN||{})[fmtCode(code)]||[]).slice();if(ids.includes('prosody'))myGames().forEach(g=>{if(g.fold==='syl'&&!ids.includes(g.id))ids.push(g.id)});return ids}
+const SYLF={name:'מילים לפי מורכבות הברה',icon:'🧩',subs:[['two','📦','שתי הברות סגורות','מילים של שתי הברות, ושתיהן סגורות: <b>מַחְ-שֵׁב, אַרְ-נָב</b>','מַחְ-שֵׁב · אַרְ-נָב'],['coda','✂️','קודה אמצעית','מילים עם הברה סגורה באמצע – אומרים אותן בחלוקה: <b>פִּטְ · רִיָּה</b>','פִּטְ · רִיָּה'],['clu','🔗','צרורות','מילים שמתחילות בשני עיצורים צמודים: <b>כְּרוּב, בְּרוֹקוֹלִי, פְּרִי</b>','כְּרוּב · פְּרִי']]};
+function assignIds(code){const ids=((window.MY_ASSIGN||{})[fmtCode(code)]||[]).slice();if(ids.includes('prosody'))myGames().forEach(g=>{if(g.kind==='pzone'&&!ids.includes(g.id))ids.push(g.id)});return ids}
 const inSyl=g=>g.fold==='syl',mySyl=code=>myAssigned(code).filter(inSyl);
 /* the ticked games in words: the folder's games are gathered under its name */
 function mgWords(gs){const o=gs.filter(g=>!inSyl(g)).map(g=>g.name),y=SYLF.subs.map(b=>{const all=myGames().filter(g=>inSyl(g)&&g.sub2===b[0]),l=gs.filter(g=>inSyl(g)&&g.sub2===b[0]);return l.length?b[2]+(l.length===all.length?' (הכול)':' ('+l.map(g=>g.name).join(', ')+')'):''}).filter(Boolean);return {own:o,syl:y.length?SYLF.name+': '+y.join(' · '):''}}
@@ -2725,7 +2725,7 @@ function renderHome(){
   if(isAdultCode()){const ad=x=>x.kind==='dadult'||x.kind==='sylspeech',gs=[...myAssigned(S.code).filter(ad),...myAssigned(S.code).filter(x=>!ad(x)&&!inSyl(x))];
     const st=(ic,t,sub,attr)=>`<button class="dadstep" ${attr} type="button"><span class="dn">${ic}</span><span class="dt"><b>${esc(t)}</b><small>${esc(sub||'')}</small></span></button>`;
     const rows=[...gs.map(x=>st(x.icon,x.name,x.sub,`data-mg="${esc(x.id)}"`)),...SOUNDS.map((s,i)=>has(S.bits,i)?st(s.name,'הגה '+s.name,'היגוי – מהברות ועד משפטים',`data-sound="${i}"`):''),...VOICING.map((v,i)=>has(S.bits,v.bit)?st(v.a[0]+'/'+v.b[0],v.name,'קולי ובלתי קולי',`data-pair="${i}"`):''),...GOAL_LANG.map(g=>has(S.bits,g.bit)?st(g.icon,g.name,'שפה',`data-lang="${g.id}"`):''),mySyl(S.code).length?st(SYLF.icon,SYLF.name,'שפה','data-syl="1"'):''].filter(Boolean);
-    app.innerHTML=`<div class="brand small"><img class="logo" src="${LOGO}" alt="דניאלה גוטליב, קלינאית תקשורת M.A."></div>`+header('התרגול שלי')+`<div class="card stage dad"><h2 class="dadh">${kidName()?'שלום '+esc(kidName()):'התרגול שלי'}</h2><p class="dadtxt" style="text-align:center">תרגול אישי. בכל תרגיל שומעים דוגמה, מקליטים, ושומעים את עצמכם. אפשר להוריד כל הקלטה למחשב ולשלוח לדניאלה.</p><div class="dadsteps">${rows.join('')}</div></div>`;bindCommon();
+    app.innerHTML=`<div class="brand small"><img class="logo" src="${LOGO}" alt="דניאלה גוטליב, קלינאית תקשורת M.A."></div>`+header('התרגול שלי')+`<div class="card stage dad"><h2 class="dadh">${kidName()?'שלום '+esc(kidName()):'התרגול שלי'}</h2><p class="dadtxt" style="text-align:center">תרגול אישי. בכל תרגיל מקליטים את עצמכם ושומעים את ההקלטה. אפשר להוריד כל הקלטה למחשב ולשלוח לדניאלה.</p><div class="dadsteps">${rows.join('')}</div></div>`;bindCommon();
     app.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.mg;startAct('mine','home')});
     app.querySelectorAll('[data-syl]').forEach(b=>b.onclick=()=>go('syl',{sylsub:null}));
     app.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>go('sound',{sound:+b.dataset.sound}));
@@ -3012,8 +3012,8 @@ const SYL_TASKS=[
 /* a picture her internet filter blocks is skipped (picture description) */
 function sylBad(im){im.style.display='none';const d=S.data;if(!d||d.mode!=='pic')return;d.bad=d.bad||{};d.bad[d.k]=1;const N=(window.SYL_IMG||[]).length;if(Object.keys(d.bad).length>=N)return;let k=d.k;do{k=(k+1)%N}while(d.bad[k]);d.k=k;d.said=false;render()}
 function sylMenu(d,shell){
-  const M=[['cards','🔵','משפטים בצלילים','משפט כתוב עם עיגול לכל הברה'],['pic','🖼️','מתארים תמונה','מתארים במילים שלכם מה רואים בתמונה'],['lang','💬','משימות שפה','מסבירים, מונים, מגדירים, משווים ומספרים'],['zoom','🎥','שיחת וידאו','דמות שואלת, מקשיבה, עונה ונותנת פידבק על הקצב']];
-  shell(`<div class="card stage dad"><h2 class="dadh">דיבור בצלילים</h2><p class="muted" style="text-align:center">בוחרים תרגול. בכל תרגול מדברים בצלילים – הברה אחר הברה, בקצב רגוע</p>
+  const M=[['cards','🔵','משפטים בצלילים','משפט כתוב עם עיגול לכל הברה'],['pic','🖼️','מתארים תמונה','מתארים במילים שלכם מה רואים בתמונה'],['lang','💬','משימות שפה','מסבירים, מונים, מגדירים, משווים ומספרים'],['zoom','🎥','שיחת וידאו','דמות שואלת, מקשיבה, עונה ונותנת פידבק על רצף ההברות']];
+  shell(`<div class="card stage dad"><h2 class="dadh">דיבור בצלילים</h2><p class="muted" style="text-align:center">בוחרים תרגול. בכל תרגול מדברים ברצף הברות, הברה אחר הברה</p>
     <div class="dadsteps">${M.map(m=>`<button class="dadstep" data-m="${m[0]}" type="button"><span class="dn">${m[1]}</span><span class="dt"><b>${m[2]}</b><small>${m[3]}</small></span></button>`).join('')}</div></div>`);
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.m;d.k=0;d.said=false;d.blob=null;SFX.blip();render()})}
 function sylMore(d,shell){
@@ -3947,7 +3947,7 @@ function soundWords(){const s=SOUNDS[S.sound],ex=excluded();
   w=w.filter(x=>okText(x[0],ex)&&okPos(x[0]));
   return w}
 const allVocab=()=>CATS.flatMap(c=>c.i);
-function startAct(act,from){
+function startAct(act,from){if(act==='mine'){const g=myGames().find(x=>x.id===S.mg);if(g&&g.kind==='direct'){S.sound=SOUNDS.findIndex(s=>s.id===g.snd);S.stage=g.stage;startAct(g.act,'mine');S.gkey='mine|'+g.id;return}}
   clearTimers();if(from!=='mine')S.recDl=false;
   let d={from,act,i:0,st0:S.stars};S.ctx=ctxKey(act,from);S.gkey=S.ctx+'|'+act;
   const items=()=>stageItems(S.stage,act);
@@ -4286,6 +4286,7 @@ function renderAct(){
   }
   if(S.act==='mine'&&d.game.kind==='tss'){renderTss(d,shell);return}
   if(S.act==='mine'&&d.game.kind==='nikud'){if(window.renderNikud){renderNikud(d,shell);return}if((window._ls||{})['nikud.js?v=3']!=='ok')loadScriptOnce('nikud.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">'+esc(d.game.name)+' ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='sylg'){if(window.renderSylg){renderSylg(d,shell);return}loadScriptOnce('sylgames.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">'+esc(d.game.name)+' ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='pzone'){if(d.pz)pzGame(d,shell);else go('syl');return}
   /* ר games on the same themed-game engine: ר at the end, ר at the start, זוהרות ומהירות */
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
@@ -4309,18 +4310,17 @@ function renderAct(){
     return;
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
-       🔊 plays the sentence; "בקצב" lights the circles one by one with a soft beat; the patient records himself and can download it */
-    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
+       No spoken example (the rhythm of the computer voice is not syllable-timed); the patient records himself and can download it */
+    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');
     shell(`<div class="card stage dad syl"><div class="dadtop"><button class="ghost" id="sylprev" type="button" ${d.k?'':'disabled'}>→ הקודם</button><h2 class="dadh">דיבור בצלילים</h2><span class="dadprog">${d.k+1} / ${N}</span></div><div class="row" style="margin:0"><button class="ghost" id="sylmenu" type="button">☰ לתפריט התרגולים</button></div>
       <div class="sylcard"><img class="sylpic" src="${P[c.i]}" alt="" onerror="this.style.display='none'"><div class="sylline">${words}</div><p class="syltip">אמרו את המשפט בצלילים – היעזרו בעיגולים להמחשה: כל עיגול הוא צליל אחד</p></div>
-      <div class="row"><button class="btn ghost" id="sylhear" type="button">🔊 השמעה</button></div>
       <div id="sylrec"></div>${d.said?`<div class="row">${d.blob?'<button class="btn ghost" id="sylsave" type="button">💾 הורדת ההקלטה למחשב</button>':''}<button class="btn sun" id="sylnext" type="button">${d.k+1<N?'הכרטיסייה הבאה ←':'✓ סיום'}</button></div>`:''}</div>`);
     const beat=()=>{const dots=[...app.querySelectorAll('.syld i')];let j=0;dots.forEach(x=>x.classList.remove('on','now'));
       const step=()=>{if(S.data!==d)return;if(j>0)dots[j-1].classList.replace('now','on');if(j>=dots.length)return;dots[j].classList.add('now');SFX.tick();j++;TIMERS.push(setTimeout(step,620))};step()};
-    document.getElementById('sylhear').onclick=()=>saySeq([c.v]);document.getElementById('sylmenu').onclick=()=>{d.mode=null;d.k=0;d.said=false;d.blob=null;render()};
+    document.getElementById('sylmenu').onclick=()=>{d.mode=null;d.k=0;d.said=false;d.blob=null;render()};
     document.getElementById('sylprev').onclick=()=>{if(!d.k)return;d.k--;d.said=false;d.blob=null;render()};
     const sv=document.getElementById('sylsave');if(sv)sv.onclick=()=>{try{const b=d.blob,ext=/mp4|m4a|aac/.test(b.type)?'m4a':/ogg/.test(b.type)?'ogg':'webm',nm=('הקלטה - דיבור בצלילים - '+c.t+' - '+new Date().toLocaleString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.blip()}catch(e){}};
     const nx=document.getElementById('sylnext');if(nx)nx.onclick=()=>{d.said=false;d.blob=null;if(d.k+1<N){d.k++;render()}else{d.k=0;render()}};
@@ -6039,7 +6039,7 @@ function renderTherapist(){
     let updMsg=`הורים יקרים${nick?' של '+nick:''},\nעדכון משמח! 🎉\nבעקבות ההתקדמות בטיפול, הכנתי עבורכם קוד עדכני עם תרגול ברמה מתקדמת יותר באתר התרגול של ${CLINIC}.\n\nהקוד העדכני: ${code}\nהקישור לאתר (ללא שינוי): ${site}\n\nמה מתרגלים מעכשיו:\n${lvl.join('\n')}\n\nחשוב לדעת:\n• מעכשיו נכנסים עם הקוד העדכני. מי שייכנס עם הקוד הקודם יועבר אוטומטית לקוד החדש, וכל הכוכבים והמדבקות נשמרים.\n• כמו תמיד, התרגול נעשה בליווי שלכם: הסבירו את ההוראות ועקבו אחר האמירה וההגייה במהלך התרגול.\n• הקישור לאתר ו/או הקוד האישי מיועדים לשימושכם האישי בלבד ואינם ניתנים להעברה.\n\nממשיכים להתאמן כמה דקות בכל יום.\nבהצלחה!\nדניאלה גוטליב`;
     let fullMsg=`הורים יקרים${nick?' של '+nick:''},\nבשעה טובה! יצרתי עבורכם אתר תרגול אישי של ${CLINIC} 🎉\nהאתר נבנה מתוך מחשבה והשקעה רבה, כדי לאפשר לילדכם להתקדם בצורה הטובה ביותר.\n\nהקישור לאתר: ${site}\nהקוד האישי: ${code}\n\nחשוב לדעת:\n• הפעילויות מיועדות לתרגול בליווי הורה, ולא לעבודה עצמאית של הילד. תפקידכם להסביר לילד את ההוראות ולעקוב אחר אופן האמירה וההגייה שלו במהלך התרגול.\n• מערכת התרגול כוללת הקלטה של הילד, כך שהוא שומע את עצמו ומקבל משוב נוסף המקדם את הרכישה. לכן חשובה נוכחותכם לאורך כל התרגול.\n• הפעילויות באתר מותאמות אישית לילדכם, ובהמשך יתווספו פעילויות נוספות ברמות תרגול מתקדמות, בהתאם להתקדמותו בטיפול הפרונטלי.\n• לצורך מעקב אחר ההתקדמות, האתר מעדכן אותי אילו פעילויות בוצעו ומתי. ההקלטות של הילד נשמרות רק במכשיר שלכם ואינן נשלחות אליי. המידע משמש אותי לצורך הטיפול בלבד.\n• הקישור לאתר ו/או הקוד האישי מיועדים לשימושכם האישי בלבד ואינם ניתנים להעברה.\n\nמומלץ להתאמן כמה דקות בכל יום.\nבהצלחה!\nדניאלה גוטליב`;
     const aUpd=`שלום${nick?' '+nick:''},\nבעקבות ההתקדמות בטיפול, הכנתי עבורך קוד עדכני באתר התרגול של ${CLINIC}.\n\nהקוד העדכני: ${code}\nהקישור לאתר (ללא שינוי): ${site}\n\nמה מתרגלים מעכשיו:\n${lvl.join('\n')}\n\nחשוב לדעת:\n• מעכשיו נכנסים עם הקוד העדכני. כניסה עם הקוד הקודם תעביר אוטומטית לקוד החדש.\n• הקישור לאתר והקוד האישי מיועדים לשימושך האישי בלבד.\n\nבהצלחה!\nדניאלה גוטליב`;
-    const aFull=`שלום${nick?' '+nick:''},\nיצרתי עבורך תוכנית תרגול אישית באתר התרגול של ${CLINIC}.\n\nהקישור לאתר: ${site}\nהקוד האישי: ${code}\n\nחשוב לדעת:\n• בכל תרגיל שומעים דוגמה, מקליטים ומאזינים להקלטה.\n• אפשר להוריד כל הקלטה למחשב ולשלוח לי, כדי שאוכל לתת משוב.\n• ההקלטות נשמרות רק במכשיר שלך ואינן נשלחות אליי. לצורך מעקב, האתר מעדכן אותי רק אילו תרגילים בוצעו ומתי.\n• הקישור לאתר והקוד האישי מיועדים לשימושך האישי בלבד.\n\nניתן לתרגל כפי רצונך.\nבהצלחה!\nדניאלה גוטליב`;
+    const aFull=`שלום${nick?' '+nick:''},\nיצרתי עבורך תוכנית תרגול אישית באתר התרגול של ${CLINIC}.\n\nהקישור לאתר: ${site}\nהקוד האישי: ${code}\n\nחשוב לדעת:\n• בכל תרגיל מקליטים ומאזינים להקלטה.\n• אפשר להוריד כל הקלטה למחשב ולשלוח לי, כדי שאוכל לתת משוב.\n• ההקלטות נשמרות רק במכשיר שלך ואינן נשלחות אליי. לצורך מעקב, האתר מעדכן אותי רק אילו תרגילים בוצעו ומתי.\n• הקישור לאתר והקוד האישי מיועדים לשימושך האישי בלבד.\n\nניתן לתרגל כפי רצונך.\nבהצלחה!\nדניאלה גוטליב`;
     if(adultSel){updMsg=aUpd;fullMsg=aFull}
     let msg=prev.length?updMsg:fullMsg;
     const mgNames=mw.own;

@@ -31,6 +31,8 @@ window.MY_GAMES=[
  {id:'vowel-ae',icon:'✋',name:'תנועות A ו-E',sub:'יד עצור = A · קערה הפוכה = E',kind:'vowelhand',items:[]},
  {id:'sh-practice',sec:'🏆 משחקי ש לאלופים',icon:'🚀',name:'תרגול ש',sub:'משפטים ארוכים ומתארים ומספרים, עם הורדת הקלטות',kind:'shpractice',items:[]},
  {id:'sh-police',sec:'🏆 משחקי ש לאלופים',icon:'🚓',name:'השוטר והגנבים עם ש',sub:'השוטר תפס את הגנב שמחזיק עוגה · מנורה · שעון · גיטרה…',kind:'polsh',items:[]},
+ /* one game of the stage ש עם ס, alone: without the stages before it and without the other games of the stage */
+ {id:'sh-rhymes',sec:'🏆 משחקי ש לאלופים',icon:'🎶',name:'חרוזים של ס ו־ש',sub:'מוצאים זוגות ואומרים את שתי המילים: סיר – שיר',kind:'direct',snd:'sh',stage:'shs',act:'shmin',items:[]},
  {id:'tk-words',icon:'🦜',name:'ט-כּ ו־ד-ג במילה אחת',sub:'תוכי · קטר · כתר · קטן · גדול · דגים · דג – מילה אחת, ואחר כך משפט קצר: תוכי עף למעלה',kind:'tk',items:[]},
  {id:'tk-crown',icon:'👑',name:'מי לקח את הכתר? (ט-כּ)',sub:'ט-כּ ו־ד-ג, רמה גבוהה יותר: סיפור ארוך עם משפטים – תוכי מתחבא מאחורי עץ · קטר נוסע מהר',kind:'tkstory',items:[]},
  {id:'ts-police',sec:'🌟 משחקי צ מיוחדים',icon:'🚓',name:'השוטר והגנבים עם צ',sub:'משפטי חזרה: הגנב מציץ מהצד · הכלב רוצה לרוץ · הגנב לא רוצה להיכנס, אבל הוא צריך!',kind:'polts',items:[]},
@@ -47,6 +49,9 @@ window.MY_GAMES=[
  {id:'yr-words',icon:'🟢',name:'י+ר: ירוק, יורה, ירושלים',sub:'משפטים קצרים וחוזרים במשחקים כיפיים',kind:'yrwords',items:[]},
  {id:'r-special',icon:'🩺',name:'תרגול ספציפי עבור ר',sub:'הרופאה מרפאה · הדובי אוכל רק · האופנוע צריך · זהירות!',kind:'rspecial',items:[]},
  /* the folder "מילים לפי מורכבות הברה" on the home screen (fold:'syl'), not under the personal games. sub2: coda = קודה אמצעית, clu = צרורות. pz = the game in PZ (index.html) */
+ {id:'sg-box',fold:'syl',sub2:'two',icon:'📦',name:'אורזים בקופסה',kind:'sylg',sg:'box',items:[]},
+ {id:'sg-park',fold:'syl',sub2:'coda',icon:'🎠',name:'הדובי בונה גן שעשועים',kind:'sylg',sg:'park',items:[]},
+ {id:'sg-lamp',fold:'syl',sub2:'clu',icon:'🔦',name:'הפנס של השוטר',kind:'sylg',sg:'lamp',items:[]},
  {id:'pz-mush',fold:'syl',sub2:'coda',icon:'🍄',name:'קוטפים פטריות ביער',kind:'pzone',pz:'mush',items:[]},
  {id:'pz-brush',fold:'syl',sub2:'coda',icon:'🪥',name:'מצחצחים שיניים לתנין',kind:'pzone',pz:'brush',items:[]},
  {id:'pz-rain',fold:'syl',sub2:'coda',icon:'☂️',name:'יורד גשם!',kind:'pzone',pz:'rain',items:[]},

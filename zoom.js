@@ -42,7 +42,7 @@ const words=t=>clean(t).trim().split(' ').filter(Boolean).length;
 function react(q,t){for(const r of q.r||[])if(has(t,r[0]))return{t:r[1],ask:!!r[2]};return q.any?{t:q.any}:null}
 window.ZOOM_LAB={meter,judge,react,has,syls};
 
-const VERD={good:['✓','הברה אחר הברה','g'],fast:['»','קצת מהיר','o'],uneven:['≈','הברות לא שוות','o'],drift:['»','הקצב מיהר בסוף','o'],unk:['·','תשובה קצרה','n']};
+const VERD={good:['✓','דיבור ברצף הברות','g'],fast:['·','עוד לא ברצף הברות','o'],uneven:['·','כמעט ברצף הברות','o'],drift:['·','בהתחלה ברצף הברות, בסוף פחות','o'],unk:['·','תשובה קצרה','n']};
 /* the dots of one answer: the distances are the real distances between the syllables */
 const track=T=>{if(!T||T.length<2)return'';const a=T[0],L=Math.max(1,T[T.length-1]-a);return`<div class="zmtr">${T.map(t=>`<i style="right:${((t-a)/L*96+2).toFixed(1)}%"></i>`).join('')}</div>`};
 
@@ -71,23 +71,23 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 @media(prefers-reduced-motion:reduce){.zmface{animation:none}}`;document.head.appendChild(s)}
 
 window.renderZoom=function(d,shell){style();
-  if(!window.ZOOM_TOPICS){loadScriptOnce('zoom-data.js?v=1',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
+  if(!window.ZOOM_TOPICS){loadScriptOnce('zoom-data.js?v=2',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
   const p=d.zm||(d.zm={ph:'set'}),C=ZOOM_COMMON;
-  const o={who:store.get('zm-who')||'a',to:store.get('zm-to')||'m',pace:store.get('zm-pace')||'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
+  const o={who:store.get('zm-who')||'a',to:store.get('zm-to')||'m',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
   if(p.ph==='set')return setup();if(p.ph==='end')return summary();return call();
 
   function setup(){const T=p.t||'day';['a','b'].forEach(w=>[0,1,2].forEach(i=>{const m=new Image();m.src='scn/zm-'+w+i+'.jpg'}));
     const sel=(id,v,L)=>`<select class="txt" id="${id}" style="width:auto">${L.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
     shell(`<div class="card stage dad"><div class="dadtop"><button class="ghost" id="zmbk" type="button">→ לתפריט</button><h2 class="dadh">שיחת וידאו</h2><span></span></div>
-      <p class="muted" style="text-align:center;margin:0">עונים בצלילים: כל ההברות באותו אורך, ברצף ובקצב רגוע</p>
+      <p class="muted" style="text-align:center;margin:0">דיבור ברצף הברות: הברה אחר הברה, כל ההברות באותו אורך</p>
       <div class="zmset"><h3>עם מי מדברים?</h3><div class="zmwho">${Object.keys(WHO).map(w=>`<button type="button" data-w="${w}" class="${w===o.who?'on':''}"><img src="scn/zm-${w}0.jpg" alt="">${WHO[w].n}</button>`).join('')}</div>
       <h3>על מה מדברים?</h3><div class="zmtop">${ZOOM_TOPICS.map(t=>`<button class="dadstep${t.id===T?' on':''}" data-t="${t.id}" type="button"><span class="dn">${t.icon}</span><span class="dt"><b>${t.name}</b><small>${t.sub}</small></span></button>`).join('')}</div>
-      <div class="zmopt"><label>הדמות פונה אל ${sel('zmto',o.to,[['m','גבר'],['f','אישה']])}</label><label>קצב ${sel('zmpa',o.pace,[['slow','איטי מאוד'],['mid','רגוע'],['easy','כמעט רגיל']])}</label><label>פידבק ${sel('zmfb',o.fb,[['all','אחרי כל תשובה'],['need','רק כשצריך תיקון'],['none','בלי פידבק']])}</label></div>
+      <div class="zmopt"><label>הדמות פונה אל ${sel('zmto',o.to,[['m','גבר'],['f','אישה']])}</label><label>פידבק ${sel('zmfb',o.fb,[['all','אחרי כל תשובה'],['need','רק כשצריך תיקון'],['none','בלי פידבק']])}</label></div>
       <div class="row"><button class="btn leaf" id="zmgo" type="button" style="font-size:24px">🎥 מתחילים שיחה</button></div><p class="muted" id="zms" style="text-align:center;min-height:1.4em;margin:0"></p>
-      <p class="muted" style="font-size:15px;text-align:center;margin:0">האתר לא שומר ולא שולח את הצילום ואת הקול. הבנת המילים נעשית בשירות של הדפדפן (בכרום: גוגל).${SR?'':' <b>בדפדפן הזה אין הבנת מילים, רק מדידת קצב. כדאי לפתוח בכרום.</b>'}${MOB&&SR?' <b>בטלפון נמדדת רק מהירות משוערת. מדידה של כל הברה פועלת במחשב.</b>':''}</p></div></div>`);
+      <p class="muted" style="font-size:15px;text-align:center;margin:0">האתר לא שומר ולא שולח את הצילום ואת הקול. הבנת המילים נעשית בשירות של הדפדפן (בכרום: גוגל).${SR?'':' <b>בדפדפן הזה אין הבנת מילים, רק מדידה של רצף ההברות. כדאי לפתוח בכרום.</b>'}${MOB&&SR?' <b>בטלפון המדידה של רצף ההברות היא רק הערכה. מדידה של כל הברה פועלת במחשב.</b>':''}</p></div></div>`);
     $('zmbk').onclick=()=>{d.zm=null;d.mode=null;render()};
     app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{store.set('zm-who',b.dataset.w);render()});app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.t=b.dataset.t;render()});
-    $('zmto').onchange=e=>store.set('zm-to',e.target.value);$('zmpa').onchange=e=>store.set('zm-pace',e.target.value);$('zmfb').onchange=e=>store.set('zm-fb',e.target.value);
+    $('zmto').onchange=e=>store.set('zm-to',e.target.value);$('zmfb').onchange=e=>store.set('zm-fb',e.target.value);
     $('zmgo').onclick=async()=>{$('zmgo').disabled=true;$('zms').textContent='מבקשים רשות למצלמה ולמיקרופון… לוחצים "אפשר"';
       /* the sound element is opened inside the click, so that phones let it speak later */
       const au=new Audio();try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}catch(e){}
@@ -98,7 +98,7 @@ window.renderZoom=function(d,shell){style();
       if(S.data!==d||d.zm!==p||S.view!=='act')return off();
       if(!as&&!(MOB&&SR)){off();$('zmgo').disabled=false;$('zms').textContent='המיקרופון חסום או לא מחובר. לוחצים על המנעול ליד כתובת האתר, בוחרים "אפשר" למיקרופון ומנסים שוב.';return}
       $('zms').textContent='מתחברים…';p.t=p.t||'day';let went=false;const go=()=>{if(went)return;went=true;if(S.data!==d||d.zm!==p||S.view!=='act')return off();Object.assign(p,{ph:'call',vs,as,ac,au,off,i:0,log:[]});render()};
-      loadScriptOnce('zoom-v-common.js?v=1',()=>loadScriptOnce('zoom-v-'+p.t+'.js?v=1',go));setTimeout(go,window._ls&&_ls['zoom-v-'+p.t+'.js?v=1']==='ok'?300:12000)}}
+      loadScriptOnce('zoom-v-common.js?v=2',()=>loadScriptOnce('zoom-v-'+p.t+'.js?v=1',go));setTimeout(go,window._ls&&_ls['zoom-v-'+p.t+'.js?v=1']==='ok'?300:12000)}}
 
   function call(){const TP=ZOOM_TOPICS.find(t=>t.id===p.t)||ZOOM_TOPICS[0],W=WHO[o.who],lim=LIM[o.pace],gen=p.gen=(p.gen||0)+1;
     const alive=()=>S.data===d&&d.zm===p&&p.gen===gen&&p.ph==='call'&&S.view==='act';
@@ -107,7 +107,7 @@ window.renderZoom=function(d,shell){style();
     shell(`<div class="zm"><div class="zmg"><div class="zmt" id="zmc"><div class="zmface">${[0,1,2].map(i=>`<img class="f" src="scn/zm-${o.who}${i}.jpg" alt="">`).join('')}</div><span class="zmn">${W.n}</span></div>
       <div class="zmt" id="zmme"><div class="zmno">👤</div><span class="zmpace" id="zmpc" style="--p:${(.5/(lim*.75)).toFixed(3)}s"></span><div class="zmdots" id="zmd"></div><span class="zmn">אני</span></div></div>
       <div class="zmcap"><span id="zmq"></span><small id="zml"></small></div><div class="zmst" id="zmst"></div>
-      <div class="zmb"><button class="ok" id="zmok" type="button" disabled>✓ סיימתי לענות</button><button id="zmag" type="button">🔁 שוב את השאלה</button><button id="zmsk" type="button">דילוג</button><button id="zmpb" type="button">🔵 קצב מנחה</button><button id="zmcm" type="button">📷 מצלמה</button><button class="end" id="zmend" type="button">📞 סיום</button></div></div>`);
+      <div class="zmb"><button class="ok" id="zmok" type="button" disabled>✓ סיימתי לענות</button><button id="zmag" type="button">🔁 שוב את השאלה</button><button id="zmsk" type="button">דילוג</button><button id="zmpb" type="button">🔵 עיגול מנחה</button><button id="zmcm" type="button">📷 מצלמה</button><button class="end" id="zmend" type="button">📞 סיום</button></div></div>`);
     const st=(t,c)=>{const e=$('zmst');if(e){e.textContent=t;e.className='zmst '+(c||'')}};
     let vid=null;if(p.vs){vid=document.createElement('video');vid.muted=true;vid.autoplay=true;vid.setAttribute('playsinline','');vid.srcObject=p.vs;$('zmme').querySelector('.zmno').replaceWith(vid);vid.play().catch(()=>{})}else $('zmcm').hidden=true;
     /* the microphone: only the band of the vowels, so that ש or ס are not counted as syllables */
@@ -184,9 +184,9 @@ window.renderZoom=function(d,shell){style();
       if(alive()){await speak(C.bye);if(alive()){await wait(500);finish()}}})()}
 
   function summary(){const L=p.log||[],g=L.filter(x=>x.r.v==='good').length,m=L.filter(x=>x.r.v!=='unk').length;
-    shell(`<div class="card stage dad"><h2 class="dadh">סיכום השיחה</h2><p style="text-align:center;font-size:20px;margin:0">${m?`<b>${g} מתוך ${m}</b> תשובות נאמרו הברה אחר הברה`:'השיחה הסתיימה'}</p>
-      ${L.some(x=>x.r.T.length>1)?'<p class="muted" style="text-align:center;margin:0">כל נקודה היא הברה. מרווחים שווים = קצב שווה</p>':''}
-      <div class="zmr">${L.map(x=>{const V=VERD[x.r.v];return`<div><em class="${V[2]}">${V[1]}</em><b>${E(x.q)}</b>${x.again?' <small>(ניסיון שני)</small>':''}<br>${x.t?E(x.t):'<span class="muted">המילים לא זוהו</span>'}${x.r.rate?` <small class="muted">· ${x.r.rate.toFixed(1)} הברות בשנייה</small>`:''}${track(x.r.T)}</div>`}).join('')}</div>
+    shell(`<div class="card stage dad"><h2 class="dadh">סיכום השיחה</h2><p style="text-align:center;font-size:20px;margin:0">${m?`<b>${g} מתוך ${m}</b> תשובות נאמרו ברצף הברות`:'השיחה הסתיימה'}</p>
+      ${L.some(x=>x.r.T.length>1)?'<p class="muted" style="text-align:center;margin:0">כל נקודה היא הברה. מרווחים שווים = דיבור ברצף הברות</p>':''}
+      <div class="zmr">${L.map(x=>{const V=VERD[x.r.v];return`<div><em class="${V[2]}">${V[1]}</em><b>${E(x.q)}</b>${x.again?' <small>(ניסיון שני)</small>':''}<br>${x.t?E(x.t):'<span class="muted">המילים לא זוהו</span>'}${track(x.r.T)}</div>`}).join('')}</div>
       <p class="muted" style="text-align:center;font-size:15px;margin:0">המדידה היא הערכה של המחשב, ולא במקום האוזן של קלינאית התקשורת. הסיכום לא נשמר.</p>
       <div class="row"><button class="btn leaf" id="zmnew" type="button">🎥 שיחה נוספת</button><button class="btn ghost" id="zmmn" type="button">→ לתפריט</button></div></div>`);
     $('zmnew').onclick=()=>{d.zm={ph:'set',t:p.t};render()};$('zmmn').onclick=()=>{d.zm=null;d.mode=null;render()}}
