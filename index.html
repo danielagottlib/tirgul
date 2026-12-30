@@ -1839,7 +1839,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=36"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=37"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -2153,9 +2153,9 @@ function prog(){try{const p=JSON.parse(store.get('prog-'+S.code)||'null');if(p&&
 function saveProg(p){store.set('prog-'+S.code,JSON.stringify(p))}
 function today(p){return (p||prog()).days[dkey()]||{t:0,c:{}}}
 function streak(p){p=p||prog();let n=0;const d=new Date();if(!(p.days[dkey(d)]||{}).t)d.setDate(d.getDate()-1);while((p.days[dkey(d)]||{}).t){n++;d.setDate(d.getDate()-1)}return n}
-function ctxKey(act,from){if(from==='mine')return 'mine';if(from==='pair')return 'pair'+S.pair;if(from==='lang')return 'lang:'+S.lang;
+function ctxKey(act,from){if(from==='mine')return 'mine';if(from==='syl')return 'syl';if(from==='pair')return 'pair'+S.pair;if(from==='lang')return 'lang:'+S.lang;
   if(S.stage==='pair')return 'pair'+S.pair;if(S.stage==='vocab')return 'lang:vocab';return 'snd'+S.sound+':'+S.stage}
-function ctxLabel(k){
+function ctxLabel(k){if(k==='syl')return SYLF.name;
   if(k.startsWith('snd')){const [a,st]=k.slice(3).split(':');const s=SOUNDS[+a];const sg=STAGES.find(x=>x[0]===st);return s?'הגה '+s.name+(sg?', '+sg[2]:st==='disc'?', אבחנה שמיעתית':''):k}
   if(k.startsWith('pair')){const v=VOICING[+k.slice(4)];return v?'קולי ובלתי קולי '+v.name:k}
   if(k.startsWith('lang:')){const g=GOAL_LANG.find(x=>x.id===k.slice(5));return g?g.name:k}return k}
@@ -2442,7 +2442,14 @@ const crit=(e,px)=>{const s=(window.CRIT_IMG||{})[e];return okImg(s)?`<img class
 const FARM_EMO={cow:'🐮',horse:'🐴',tiger:'🐯',elephant:'🐘',camel:'🐫',dog:'🐶'};
 const HOUSE_COL=['#FF6A55','#3C8DDE','#22A86A','#B76CF0','#F6B21E','#FF8FB1'];
 const myGames=()=>window.MY_GAMES||[];
-function myAssigned(code){if(!code)return [];if(isTestCode(code))return myGames();const ids=(window.MY_ASSIGN||{})[fmtCode(code)]||[];return myGames().filter(g=>ids.includes(g.id))}
+function myAssigned(code){if(!code)return [];if(isTestCode(code))return myGames();const ids=assignIds(code);return myGames().filter(g=>ids.includes(g.id))}
+/* the folder "מילים לפי מורכבות הברה" (games with fold:'syl' in mygames.js) has a tile of its own on the home screen, with two sub-folders.
+   Each game is ticked separately for each patient. An old tick on 'prosody' (all of it) opens every game that came from it. */
+const SYLF={name:'מילים לפי מורכבות הברה',icon:'🧩',subs:[['coda','✂️','קודה אמצעית','מילים עם הברה סגורה באמצע – אומרים אותן בחלוקה: <b>פִּטְ · רִיָּה</b>','פִּטְ · רִיָּה'],['clu','🔗','צרורות','מילים שמתחילות בשני עיצורים צמודים: <b>כְּרוּב, בְּרוֹקוֹלִי, פְּרִי</b>','כְּרוּב · פְּרִי']]};
+function assignIds(code){const ids=((window.MY_ASSIGN||{})[fmtCode(code)]||[]).slice();if(ids.includes('prosody'))myGames().forEach(g=>{if(g.fold==='syl'&&!ids.includes(g.id))ids.push(g.id)});return ids}
+const inSyl=g=>g.fold==='syl',mySyl=code=>myAssigned(code).filter(inSyl);
+/* the ticked games in words: the folder's games are gathered under its name */
+function mgWords(gs){const o=gs.filter(g=>!inSyl(g)).map(g=>g.name),y=SYLF.subs.map(b=>{const all=myGames().filter(g=>inSyl(g)&&g.sub2===b[0]),l=gs.filter(g=>inSyl(g)&&g.sub2===b[0]);return l.length?b[2]+(l.length===all.length?' (הכול)':' ('+l.map(g=>g.name).join(', ')+')'):''}).filter(Boolean);return {own:o,syl:y.length?SYLF.name+': '+y.join(' · '):''}}
 async function ghPutFile(path,text,msg){const tok=ghToken();if(!tok)throw new Error('nokey');
   const url='https://api.github.com/repos/danielagottlib/tirgul/contents/'+path,H={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json'};
   let sha;const g=await fetch(url+'?ref=main&t='+Date.now(),{headers:H});if(g.ok)sha=(await g.json()).sha;
@@ -2647,6 +2654,7 @@ function render(){
   if(S.view==='pair')return renderPair();
   if(S.view==='games')return renderGames();
   if(S.view==='mine')return renderMine();
+  if(S.view==='syl')return renderSyl();
   if(S.view==='act'){renderAct();fitStage();fixBlankImgs();cutScenePics();return}
   if(S.view==='album')return renderAlbum();
   if(S.view==='board')return renderBoard();
@@ -2714,11 +2722,12 @@ function renderLogin(){
 }
 
 function renderHome(){
-  if(isAdultCode()){const ad=x=>x.kind==='dadult'||x.kind==='sylspeech',gs=[...myAssigned(S.code).filter(ad),...myAssigned(S.code).filter(x=>!ad(x))];
+  if(isAdultCode()){const ad=x=>x.kind==='dadult'||x.kind==='sylspeech',gs=[...myAssigned(S.code).filter(ad),...myAssigned(S.code).filter(x=>!ad(x)&&!inSyl(x))];
     const st=(ic,t,sub,attr)=>`<button class="dadstep" ${attr} type="button"><span class="dn">${ic}</span><span class="dt"><b>${esc(t)}</b><small>${esc(sub||'')}</small></span></button>`;
-    const rows=[...gs.map(x=>st(x.icon,x.name,x.sub,`data-mg="${esc(x.id)}"`)),...SOUNDS.map((s,i)=>has(S.bits,i)?st(s.name,'הגה '+s.name,'היגוי – מהברות ועד משפטים',`data-sound="${i}"`):''),...VOICING.map((v,i)=>has(S.bits,v.bit)?st(v.a[0]+'/'+v.b[0],v.name,'קולי ובלתי קולי',`data-pair="${i}"`):''),...GOAL_LANG.map(g=>has(S.bits,g.bit)?st(g.icon,g.name,'שפה',`data-lang="${g.id}"`):'')].filter(Boolean);
+    const rows=[...gs.map(x=>st(x.icon,x.name,x.sub,`data-mg="${esc(x.id)}"`)),...SOUNDS.map((s,i)=>has(S.bits,i)?st(s.name,'הגה '+s.name,'היגוי – מהברות ועד משפטים',`data-sound="${i}"`):''),...VOICING.map((v,i)=>has(S.bits,v.bit)?st(v.a[0]+'/'+v.b[0],v.name,'קולי ובלתי קולי',`data-pair="${i}"`):''),...GOAL_LANG.map(g=>has(S.bits,g.bit)?st(g.icon,g.name,'שפה',`data-lang="${g.id}"`):''),mySyl(S.code).length?st(SYLF.icon,SYLF.name,'שפה','data-syl="1"'):''].filter(Boolean);
     app.innerHTML=`<div class="brand small"><img class="logo" src="${LOGO}" alt="דניאלה גוטליב, קלינאית תקשורת M.A."></div>`+header('התרגול שלי')+`<div class="card stage dad"><h2 class="dadh">${kidName()?'שלום '+esc(kidName()):'התרגול שלי'}</h2><p class="dadtxt" style="text-align:center">תרגול אישי. בכל תרגיל שומעים דוגמה, מקליטים, ושומעים את עצמכם. אפשר להוריד כל הקלטה למחשב ולשלוח לדניאלה.</p><div class="dadsteps">${rows.join('')}</div></div>`;bindCommon();
     app.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.mg;startAct('mine','home')});
+    app.querySelectorAll('[data-syl]').forEach(b=>b.onclick=()=>go('syl',{sylsub:null}));
     app.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>go('sound',{sound:+b.dataset.sound}));
     app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>go('lang',{lang:b.dataset.lang}));
     app.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>go('pair',{pair:+b.dataset.pair}));return}
@@ -2729,9 +2738,10 @@ function renderHome(){
   SOUNDS.forEach((s,i)=>{if(has(S.bits,i))tiles.push(`<button class="tile" data-sound="${i}">${badge(sum('snd'+i+':'))}<span class="letter">${s.name}</span>הגה ${s.name}<span class="sub">היגוי</span></button>`)});
   VOICING.forEach((v,i)=>{if(has(S.bits,v.bit))tiles.push(`<button class="tile" data-pair="${i}">${badge(p.ctx['pair'+i]||0)}<span class="letter" style="font-size:38px">${v.a[0]}&nbsp;/&nbsp;${v.b[0]}</span>${v.name}<span class="sub">קולי ובלתי קולי</span></button>`)});
   GOAL_LANG.forEach(g=>{if(has(S.bits,g.bit))tiles.push(`<button class="tile" data-lang="${g.id}">${badge(p.ctx['lang:'+g.id]||0)}<span class="big">${g.icon}</span>${g.name}<span class="sub">שפה</span></button>`)});
+  if(mySyl(S.code).length)tiles.push(`<button class="tile" data-syl="1">${badge(p.ctx['syl']||0)}<span class="big">${SYLF.icon}</span>${SYLF.name}<span class="sub">שפה</span></button>`);
   /* a daily programme has a big button of its own; the other personal games stay under the star */
   const plans=isTestCode(S.code)?[]:myAssigned(S.code).filter(g=>g.kind==='plan');
-  if(myAssigned(S.code).length>plans.length)tiles.unshift(`<button class="tile" data-mine="1" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${badge(p.ctx['mine']||0)}<span class="big">⭐</span>${kidName()?'המשחקים של '+esc(kidName()):'המשחקים שלי'}<span class="sub">משחקים אישיים</span></button>`);
+  if(myAssigned(S.code).filter(g=>!inSyl(g)).length>plans.length)tiles.unshift(`<button class="tile" data-mine="1" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${badge(p.ctx['mine']||0)}<span class="big">⭐</span>${kidName()?'המשחקים של '+esc(kidName()):'המשחקים שלי'}<span class="sub">משחקים אישיים</span></button>`);
   plans.slice().reverse().forEach(g=>tiles.unshift(`<button class="tile" data-plan="${esc(g.id)}" style="--tc:#2E9E5B;--tl:#E6F9EC;--td:#1D7A43"><span class="big">${g.icon}</span>${esc(g.name)}<span class="sub">${esc(g.sub)}</span></button>`));
   const pct=Math.min(1,td.t/DAY_GOAL),C=2*Math.PI*42;
   const goalLine=pct>=1?'עשית את היעד של היום! 🎉':td.t?(DAY_GOAL-td.t===1?'עוד כוכב אחד ליעד של היום':'עוד '+(DAY_GOAL-td.t)+' כוכבים ליעד של היום'):'היעד של היום: '+DAY_GOAL+' כוכבים';
@@ -2745,6 +2755,7 @@ function renderHome(){
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>go('lang',{lang:b.dataset.lang}));
   app.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>go('pair',{pair:+b.dataset.pair}));
   app.querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>go('mine'));
+  app.querySelectorAll('[data-syl]').forEach(b=>b.onclick=()=>go('syl',{sylsub:null}));
   app.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.plan;startAct('mine','home')});
 }
 /* personal games: only the games Daniela ticked for this child, no levels */
@@ -2752,8 +2763,17 @@ function renderHome(){
 /* sec '@CODE' = the games of one child. The heading is the name that is saved on Daniela's own device next to the code (the name itself is never in the site) */
 const secName=s=>{if(s[0]!=='@')return s;const c=s.slice(1),e=savedList().find(r=>r&&fmtCode(r.c)===c);return '🧩 '+(e&&e.n?e.n:fmtCode(S.code||'')===c&&kidName()?'האימון של '+kidName():'האימון האישי')};
 const bySec=gs=>{const m=new Map();gs.filter(g=>g.sec).sort((a,b)=>(b.sec[0]==='@')-(a.sec[0]==='@')).forEach(g=>m.set(g.sec,[...(m.get(g.sec)||[]),g]));const rest=gs.filter(g=>!g.sec);return [...[...m.entries()].map(([k,v])=>[secName(k),v]),...(rest.length?[[m.size?'⭐ עוד משחקים אישיים':'',rest]]:[])]};
-const mgBoxes=(cls,off)=>bySec(myGames()).map(([h,l])=>(h?`<b style="flex-basis:100%;grid-column:1/-1;margin-top:6px">${esc(h)}</b>`:'')+l.map(g=>`<label><input type="checkbox" class="${cls}" value="${esc(g.id)}"${off?' disabled':''}> ${g.icon} ${esc(g.name)}</label>`).join('')).join('');
-function renderMine(){const gs=myAssigned(S.code),p=prog();
+const sylBoxes=(cls,off)=>SYLF.subs.map(b=>`<b style="flex-basis:100%;grid-column:1/-1;margin-top:6px">${b[1]} ${b[2]} <button class="ghost sylall" type="button" data-for="${cls}" data-sub="${b[0]}" style="font-size:14px;padding:2px 12px;margin-inline-start:8px"${off?' disabled':''}>הכול / כלום</button></b>`+myGames().filter(g=>inSyl(g)&&g.sub2===b[0]).map(g=>`<label><input type="checkbox" class="${cls}" data-sub="${b[0]}" value="${esc(g.id)}"${off?' disabled':''}> ${g.icon} ${esc(g.name)}</label>`).join('')).join('');
+const mgBoxes=(cls,off)=>bySec(myGames().filter(g=>!inSyl(g))).map(([h,l])=>(h?`<b style="flex-basis:100%;grid-column:1/-1;margin-top:6px">${esc(h)}</b>`:'')+l.map(g=>`<label><input type="checkbox" class="${cls}" value="${esc(g.id)}"${off?' disabled':''}> ${g.icon} ${esc(g.name)}</label>`).join('')).join('');
+/* the folder: first the sub-folders that have something open, then the games of the chosen one (with one open sub-folder, straight to it) */
+function renderSyl(){const gs=mySyl(S.code),p=prog(),subs=SYLF.subs.filter(b=>gs.some(g=>g.sub2===b[0]));if(!subs.length){S.view='home';render();return}
+  const cur=subs.length===1?subs[0]:subs.find(b=>b[0]===S.sylsub),st=g=>(p.games['mine|'+g.id]||{}).s||0,bd=n=>n?`<span class="tbadge">⭐ ${n}</span>`:'';
+  if(!cur){app.innerHTML=header(SYLF.name,'home')+`<div class="grid">${subs.map(b=>`<button class="tile" data-sub2="${b[0]}">${bd(gs.filter(g=>g.sub2===b[0]).reduce((a,g)=>a+st(g),0))}<span class="big">${b[1]}</span>${b[2]}<span class="sub">${b[4]}</span></button>`).join('')}</div>`;
+    bindCommon();app.querySelectorAll('[data-sub2]').forEach(b=>b.onclick=()=>go('syl',{sylsub:b.dataset.sub2}));return}
+  app.innerHTML=header(cur[1]+' '+cur[2],subs.length===1?'home':'syl')+`<p class="muted" style="text-align:center">${cur[3]}</p><div class="grid">${gs.filter(g=>g.sub2===cur[0]).map(g=>`<button class="tile" data-mg="${esc(g.id)}">${bd(st(g))}<span class="big">${g.icon}</span>${esc(g.name)}</button>`).join('')}</div>`;
+  bindCommon();if(subs.length>1)app.querySelectorAll('[data-go="syl"]').forEach(b=>b.onclick=()=>go('syl',{sylsub:null}));
+  app.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.mg;startAct('mine','syl')})}
+function renderMine(){const gs=myAssigned(S.code).filter(g=>!inSyl(g)),p=prog();
   app.innerHTML=header('המשחקים שלי','home')+(gs.length?bySec(gs).map(([h,l])=>`${h?`<div style="text-align:center;margin:18px 0 12px"><h2 style="display:inline-block;margin:0;padding:8px 26px;border-radius:30px;background:#FFF7E0;border:3px solid #E5A93A;color:#8A4B08;box-shadow:0 4px 12px rgba(0,0,0,.2)">${esc(h)}</h2></div>`:''}<div class="grid">${l.map(g=>{const n=(p.games['mine|'+g.id]||{}).s||0;return `<button class="tile" data-mg="${esc(g.id)}" style="--tc:#F08A24;--tl:#FFF0DC;--td:#C0660E">${n?`<span class="tbadge">⭐ ${n}</span>`:''}<span class="big">${g.icon}</span>${esc(g.name)}${g.sub?`<span class="sub">${esc(g.sub)}</span>`:''}</button>`}).join('')}</div>`).join(''):'<div class="card stage"><p class="muted">עוד אין כאן משחקים.</p></div>');
   bindCommon();app.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{S.mg=b.dataset.mg;startAct('mine','mine')})}
 /* voicing pairs: a = voiced (ב ד ג ז V), b = voiceless (פ ת ק ס F) */
@@ -3453,9 +3473,6 @@ function pzAnim(g,d,b,i,done){
     setTimeout(()=>{f.remove();done()},800);return}
   if(g.mode==='move'){d.cpos=[p.x,p.y-12];const c=document.getElementById('pzchar');if(c){c.style.left=d.cpos[0]+'%';c.style.top=d.cpos[1]+'%'}setTimeout(done,900);return}
   b.classList.add('pop');if(g.music)pzTune();setTimeout(done,350)}
-function renderProsody(d,shell){
-  if(d.pz){pzGame(d,shell);return}
-  pzMenu(d,shell,[['✂️ קודה אמצעית','מילים עם הברה סגורה באמצע – אומרים אותן בחלוקה: <b>פִּטְ · רִיָּה</b>','coda'],['🔗 צרורות','מילים שמתחילות בשני עיצורים צמודים: <b>כְּרוּב, בְּרוֹקוֹלִי, פְּרִי</b>','clu']])}
 function pzGame(d,shell){
   if(!d.pz){
     const tile=g=>`<button class="tile" data-pz="${g.id}" type="button"><span class="big">${pzEm(g.icon)}</span>${g.name}</button>`;
@@ -4016,7 +4033,7 @@ function startAct(act,from){
     let pz=pick(best.length>=3?best:okP.length?okP:pool,1)[0]||pool[0];S.lastPuzzle=pz[1];d.puzzle=pz}
   if(act==='story'){d.round=0;d.trio=null;d.count=0}
   if(S.stage==='aeword'&&act!=='mine')loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d&&!S.overlay)render()});
-  if(act==='mine'){d.game=myGames().find(g=>g.id===S.mg)||myGames()[0];d.items=shuffle(d.game.items.slice()).slice(0,d.game.rounds||99);d.k=0;d.n=0;d.done=[];d.phase='play';S.gkey='mine|'+d.game.id;
+  if(act==='mine'){d.game=myGames().find(g=>g.id===S.mg)||myGames()[0];d.items=shuffle(d.game.items.slice()).slice(0,d.game.rounds||99);d.k=0;d.n=0;d.done=[];d.phase='play';S.gkey='mine|'+d.game.id;if(d.game.kind==='pzone')pzStart(d,d.game.pz);
     if(d.game.kind==='come'){d.items=d.game.items.slice();d.done=[];d.cur=null}
     if(d.game.kind==='photoseq'){d.placed=d.game.items.map(()=>null);d.tray=shuffle(d.game.items.map((x,i)=>i));d.blobs=[];d.texts=[];d.sel=null;d.phase='order';d.partied=0;d.game.items.forEach(x=>goodPic('scn/'+x[0]+'.jpg'))}
     if(d.game.kind==='vowelhand'){loadScriptOnce('vowel-img.js?v=1',()=>{if(S.data===d)render()})}
@@ -4269,7 +4286,7 @@ function renderAct(){
   }
   if(S.act==='mine'&&d.game.kind==='tss'){renderTss(d,shell);return}
   if(S.act==='mine'&&d.game.kind==='nikud'){if(window.renderNikud){renderNikud(d,shell);return}if((window._ls||{})['nikud.js?v=3']!=='ok')loadScriptOnce('nikud.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">'+esc(d.game.name)+' ⏳</p></div>');return}
-  if(S.act==='mine'&&d.game.kind==='prosody'){renderProsody(d,shell);return}
+  if(S.act==='mine'&&d.game.kind==='pzone'){if(d.pz)pzGame(d,shell);else go('syl');return}
   /* ר games on the same themed-game engine: ר at the end, ר at the start, זוהרות ומהירות */
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
@@ -5869,8 +5886,8 @@ function describe(bits,code){
   else if(parts.length){const p=POS.filter((x,i)=>has(bits,POSBIT[i])).map(x=>x[1]);t+=' ('+(p.length?p.join(', '):'תחילה, אמצע וסוף')+'; '+(((bits>>>18)&7)===7?'עד השלב הנוסף: ר עם א (אחרי משפטים קצרים) / ש עם ס (אחרי משפטים ארוכים)':'עד שלב '+maxStage(bits)+': '+STAGES[maxStage(bits)-1][2])+')'}
   const l=GOAL_LANG.filter(g=>has(bits,g.bit)).map(g=>g.name);
   const v=VOICING.filter(x=>has(bits,x.bit)).map(x=>x.name),vv=(bits>>>23)&7,vs=vv===7?6:vv&&vv<6?vv:(parts.length?maxStage(bits):6);
-  const mg=code?myAssigned(code).map(g=>g.name):[];
-  return [bits&ADULTBIT?'🧑 טיפול מבוגרים':'',t,v.length?'קולי/בלתי קולי: '+v.join(', ')+' ('+(vs>=6?'הכל פתוח':'עד '+VSTEPS[vs-1])+')':'',l.length?'שפה: '+l.join(', '):'',mg.length?'משחקים אישיים: '+mg.join(', '):''].filter(Boolean).join(' · ');
+  const mw=mgWords(code?myAssigned(code):[]),mg=mw.own;
+  return [bits&ADULTBIT?'🧑 טיפול מבוגרים':'',t,v.length?'קולי/בלתי קולי: '+v.join(', ')+' ('+(vs>=6?'הכל פתוח':'עד '+VSTEPS[vs-1])+')':'',l.length?'שפה: '+l.join(', '):'',mw.syl,mg.length?'משחקים אישיים: '+mg.join(', '):''].filter(Boolean).join(' · ');
 }const SITE_URL='https://danielagottlib.github.io/tirgul/';
 /* ---------- "מי תרגל ומתי" (therapist screen) ----------
    The site reads a names-free copy of the practice log (codes, times, games) that Daniela published from her sheet.
@@ -5924,6 +5941,7 @@ function renderTherapist(){
     <fieldset class="vonly" hidden><legend>עד איזה שלב פתוח (קולי ובלתי קולי)</legend><select class="txt" id="vstageSel">${['הגרון המזמזם','רועש או שקט?','ממיינים מילים 1','ממיינים מילים 2','זוגות מילים','משחקי אמירה (הכל פתוח)'].map((t,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${i+1}. ${t}</option>`).join('')}</select>
       </fieldset>
     <fieldset><legend>שפה</legend><div class="checks">${GOAL_LANG.map(g=>`<label><input type="checkbox" id="l${g.bit}" data-bit="${g.bit}"> ${g.name}</label>`).join('')}</div></fieldset>
+    <fieldset class="mgset"><legend>${SYLF.icon} ${SYLF.name}</legend><p class="muted" style="font-size:14px;margin:0 0 6px">מסמנים רק מה שפתוח השבוע. בשבוע הבא משנים בכרטיס "מה פתוח למטופל השבוע", והקוד נשאר אותו קוד.</p><div class="checks">${sylBoxes('mgc')}</div></fieldset>
     <fieldset class="mgset"><legend>⭐ משחקים אישיים</legend><p class="muted" style="font-size:14px;margin:0 0 6px">בלי שלבים: המטופל יראה רק את המשחקים שסימנת.</p>${myGames().length?`<div class="checks">${mgBoxes('mgc')}</div>`:'<p class="muted">עדיין אין משחקים אישיים.</p>'}</fieldset>
     <div class="err" id="terr" role="alert"></div>
     <button class="btn leaf" type="submit">יצירת קוד</button>
@@ -5936,11 +5954,12 @@ function renderTherapist(){
     <div class="row" style="justify-content:flex-start"><button class="ghost" id="testReset" type="button">🔄 איפוס הכוכבים של קוד הבדיקה</button></div>
   </div>
   <div class="card form" id="mgCard">
-    <h2>⭐ הוספת משחקים אישיים למטופל שכבר יש לו קוד</h2>
-    <p class="muted">לא צריך את זה כשיוצרים קוד חדש (שם מסמנים את המשחקים בטופס למעלה). כאן משנים משחקים למטופל קיים: בוחרים אותו, מסמנים וי ליד כל משחק שהוא יראה, ושומרים. הקוד שלו נשאר אותו קוד.</p>
+    <h2>📅 מה פתוח למטופל השבוע (למי שכבר יש לו קוד)</h2>
+    <p class="muted">לא צריך את זה כשיוצרים קוד חדש (שם מסמנים את המשחקים בטופס למעלה). כאן משנים למטופל קיים את הפעילויות של "מילים לפי מורכבות הברה" ואת המשחקים האישיים: בוחרים אותו, מסמנים וי ליד כל מה שהוא יראה, ושומרים. הקוד שלו נשאר אותו קוד.</p>
     ${(()=>{const seen=new Set(),pats=savedList().filter(r=>!isBlocked(r.c)&&!replacedBy(r.c)).filter(r=>{const k=(r.n||'')+'|'+fmtCode(r.c);if(seen.has(k))return false;seen.add(k);return true});
       return pats.length?`<select class="txt" id="mgPat"><option value="">בוחרים מטופל...</option>${pats.map(r=>`<option value="${esc(fmtCode(r.c))}">${esc(r.n||'ללא שם')} · ${esc(fmtCode(r.c))}${myAssigned(r.c).length?' · ⭐'+myAssigned(r.c).length:''}</option>`).join('')}</select>
-        <div class="checks" id="mgChecks" style="margin-top:8px">${mgBoxes('mge',true)}</div>
+        <h3 style="margin:12px 0 0">${SYLF.icon} ${SYLF.name}</h3><div class="checks" id="sylChecks" style="margin-top:4px">${sylBoxes('mge',true)}</div>
+        <h3 style="margin:16px 0 0">⭐ משחקים אישיים</h3><div class="checks" id="mgChecks" style="margin-top:8px">${mgBoxes('mge',true)}</div>
         <div class="row" style="justify-content:flex-start"><button class="btn leaf" id="mgSaveBtn" type="button" disabled>שמירה</button></div><p class="muted" id="mgStat"></p>`
         :'<p class="muted">עדיין אין מטופלים שמורים במכשיר הזה. יוצרים קוד למעלה.</p>'})()}
   </div>
@@ -6016,15 +6035,15 @@ function renderTherapist(){
     VOICING.forEach(v=>{if(!has(nb,v.bit))return;const st=x=>{const vv=(x>>>23)&7;return vv===7?6:vv&&vv<6?vv:(SOUNDS.some((s,i)=>has(x,i))?maxStage(x):6)},ns=st(nb),os=has(ob,v.bit)?st(ob):0;
       lvl.push(`• הבחנה בין הגאים קוליים ובלתי קוליים (${v.name}): ${ns>=6?'כל השלבים פתוחים':'עד שלב "'+VSTEPS[ns-1]+'"'}${!has(ob,v.bit)?' (חדש!)':ns>os?' (שלב חדש!)':''}`)});
     GOAL_LANG.forEach(g=>{if(has(nb,g.bit))lvl.push(`• ${g.name}${has(ob,g.bit)?'':' (חדש!)'}`)});
-    myGames().filter(g=>mg.includes(g.id)).forEach(g=>lvl.push(`• משחק אישי: ${g.name}`));
+    const mw=mgWords(myGames().filter(g=>mg.includes(g.id)));if(mw.syl)lvl.push('• '+mw.syl);mw.own.forEach(n=>lvl.push(`• משחק אישי: ${n}`));
     let updMsg=`הורים יקרים${nick?' של '+nick:''},\nעדכון משמח! 🎉\nבעקבות ההתקדמות בטיפול, הכנתי עבורכם קוד עדכני עם תרגול ברמה מתקדמת יותר באתר התרגול של ${CLINIC}.\n\nהקוד העדכני: ${code}\nהקישור לאתר (ללא שינוי): ${site}\n\nמה מתרגלים מעכשיו:\n${lvl.join('\n')}\n\nחשוב לדעת:\n• מעכשיו נכנסים עם הקוד העדכני. מי שייכנס עם הקוד הקודם יועבר אוטומטית לקוד החדש, וכל הכוכבים והמדבקות נשמרים.\n• כמו תמיד, התרגול נעשה בליווי שלכם: הסבירו את ההוראות ועקבו אחר האמירה וההגייה במהלך התרגול.\n• הקישור לאתר ו/או הקוד האישי מיועדים לשימושכם האישי בלבד ואינם ניתנים להעברה.\n\nממשיכים להתאמן כמה דקות בכל יום.\nבהצלחה!\nדניאלה גוטליב`;
     let fullMsg=`הורים יקרים${nick?' של '+nick:''},\nבשעה טובה! יצרתי עבורכם אתר תרגול אישי של ${CLINIC} 🎉\nהאתר נבנה מתוך מחשבה והשקעה רבה, כדי לאפשר לילדכם להתקדם בצורה הטובה ביותר.\n\nהקישור לאתר: ${site}\nהקוד האישי: ${code}\n\nחשוב לדעת:\n• הפעילויות מיועדות לתרגול בליווי הורה, ולא לעבודה עצמאית של הילד. תפקידכם להסביר לילד את ההוראות ולעקוב אחר אופן האמירה וההגייה שלו במהלך התרגול.\n• מערכת התרגול כוללת הקלטה של הילד, כך שהוא שומע את עצמו ומקבל משוב נוסף המקדם את הרכישה. לכן חשובה נוכחותכם לאורך כל התרגול.\n• הפעילויות באתר מותאמות אישית לילדכם, ובהמשך יתווספו פעילויות נוספות ברמות תרגול מתקדמות, בהתאם להתקדמותו בטיפול הפרונטלי.\n• לצורך מעקב אחר ההתקדמות, האתר מעדכן אותי אילו פעילויות בוצעו ומתי. ההקלטות של הילד נשמרות רק במכשיר שלכם ואינן נשלחות אליי. המידע משמש אותי לצורך הטיפול בלבד.\n• הקישור לאתר ו/או הקוד האישי מיועדים לשימושכם האישי בלבד ואינם ניתנים להעברה.\n\nמומלץ להתאמן כמה דקות בכל יום.\nבהצלחה!\nדניאלה גוטליב`;
     const aUpd=`שלום${nick?' '+nick:''},\nבעקבות ההתקדמות בטיפול, הכנתי עבורך קוד עדכני באתר התרגול של ${CLINIC}.\n\nהקוד העדכני: ${code}\nהקישור לאתר (ללא שינוי): ${site}\n\nמה מתרגלים מעכשיו:\n${lvl.join('\n')}\n\nחשוב לדעת:\n• מעכשיו נכנסים עם הקוד העדכני. כניסה עם הקוד הקודם תעביר אוטומטית לקוד החדש.\n• הקישור לאתר והקוד האישי מיועדים לשימושך האישי בלבד.\n\nבהצלחה!\nדניאלה גוטליב`;
     const aFull=`שלום${nick?' '+nick:''},\nיצרתי עבורך תוכנית תרגול אישית באתר התרגול של ${CLINIC}.\n\nהקישור לאתר: ${site}\nהקוד האישי: ${code}\n\nחשוב לדעת:\n• בכל תרגיל שומעים דוגמה, מקליטים ומאזינים להקלטה.\n• אפשר להוריד כל הקלטה למחשב ולשלוח לי, כדי שאוכל לתת משוב.\n• ההקלטות נשמרות רק במכשיר שלך ואינן נשלחות אליי. לצורך מעקב, האתר מעדכן אותי רק אילו תרגילים בוצעו ומתי.\n• הקישור לאתר והקוד האישי מיועדים לשימושך האישי בלבד.\n\nניתן לתרגל כפי רצונך.\nבהצלחה!\nדניאלה גוטליב`;
     if(adultSel){updMsg=aUpd;fullMsg=aFull}
     let msg=prev.length?updMsg:fullMsg;
-    const mgNames=myGames().filter(g=>mg.includes(g.id)).map(g=>g.name);
-    document.getElementById('result').innerHTML=`<div class="card stage"><p class="muted">הקוד${nick?' של '+esc(nick):''}:</p><div class="codebig">${code}</div><p>${esc([(bits&GOALMASK)?describe(decode(code)||bits,code):'',mgNames.length?'משחקים אישיים: '+mgNames.join(', '):''].filter(Boolean).join(' · '))}</p>${mg.length||toks.length?'<p class="muted" id="mgSave">שומר...</p>':''}
+    const mgNames=mw.own;
+    document.getElementById('result').innerHTML=`<div class="card stage"><p class="muted">הקוד${nick?' של '+esc(nick):''}:</p><div class="codebig">${code}</div><p>${esc([(bits&GOALMASK)?describe(decode(code)||bits,code):'',mw.syl,mgNames.length?'משחקים אישיים: '+mgNames.join(', '):''].filter(Boolean).join(' · '))}</p>${mg.length||toks.length?'<p class="muted" id="mgSave">שומר...</p>':''}
       ${prev.length?`<p style="font-weight:700">📨 ${adultSel?'הודעת עדכון למטופל':'הודעת עדכון להורים'} – קוד עדכני עם תרגול מתקדם (${esc(nick)} כבר קיבל/ה קוד בעבר):</p>`:''}
       <textarea class="txt" id="msg" rows="14" readonly>${esc(msg)}</textarea>
       <div class="row"><button class="btn sun" id="copy" type="button">העתקת ההודעה</button>${prev.length?'<button class="btn ghost" id="msgSwap" type="button">להודעת הפתיחה המלאה</button>':''}</div><p class="muted" id="copied"></p>
@@ -6060,9 +6079,10 @@ function renderTherapist(){
   const sndUpd=()=>{const any=SOUNDS.some((s,i)=>{const c=document.getElementById('g'+i);return c&&c.checked});app.querySelectorAll('#tf .sndonly').forEach(f=>f.hidden=!any);const anyV=VOICING.some(v=>{const c=document.getElementById('v'+v.bit);return c&&c.checked});app.querySelectorAll('#tf .vonly').forEach(f=>f.hidden=!anyV)};
   SOUNDS.forEach((s,i)=>{const c=document.getElementById('g'+i);if(c)c.addEventListener('change',sndUpd)});VOICING.forEach(v=>{const c=document.getElementById('v'+v.bit);if(c)c.addEventListener('change',sndUpd)});sndUpd();
   setupVrec();
+  app.querySelectorAll('.sylall').forEach(b=>b.onclick=()=>{const l=[...app.querySelectorAll('.'+b.dataset.for+'[data-sub='+b.dataset.sub+']')],on=l.some(c=>!c.checked);l.forEach(c=>c.checked=on)});
   const mp=document.getElementById('mgPat');
   if(mp){const boxes=[...app.querySelectorAll('.mge')],sv=document.getElementById('mgSaveBtn'),st=document.getElementById('mgStat');
-    mp.onchange=()=>{const ids=((window.MY_ASSIGN||{})[mp.value])||[];boxes.forEach(b=>{b.disabled=!mp.value;b.checked=ids.includes(b.value)});sv.disabled=!mp.value;st.textContent=''};
+    mp.onchange=()=>{const ids=mp.value?assignIds(mp.value):[];app.querySelectorAll('.sylall[data-for=mge]').forEach(b=>b.disabled=!mp.value);boxes.forEach(b=>{b.disabled=!mp.value;b.checked=ids.includes(b.value)});sv.disabled=!mp.value;st.textContent=''};
     sv.onclick=async()=>{if(!mp.value)return;sv.disabled=true;st.textContent='שומר...';
       try{await saveAssignRetry(mp.value,[...boxes.filter(b=>b.checked).map(b=>b.value),...(((window.MY_ASSIGN||{})[mp.value])||[]).filter(x=>typeof x==='string'&&x[0]==='#')]);st.textContent='✓ נשמר. המטופל יראה את השינוי תוך דקה-שתיים.'}
       catch(e){st.textContent=e.message==='nokey'?'צריך קודם לחבר את המכשיר ל-GitHub (בכרטיס "חיבור ל-GitHub").':'השמירה לא הצליחה ('+e.message+'). נסי שוב.'}
