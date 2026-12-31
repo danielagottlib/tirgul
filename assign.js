@@ -107,5 +107,12 @@ window.MY_ASSIGN={
   "r-kpt",
   "r-police",
   "chr-words"
+ ],
+ "XQRU-V4SQ": [
+  "sh-practice",
+  "sh-police",
+  "sh-rhymes",
+  "#l:2:m",
+  "#sh:6:smec"
  ]
 };
