@@ -23,11 +23,11 @@ const OBJ=(i,c)=>BAD['w'+i+'.png']?`<span class="${c||''} escemo">${WORDS[i][1]}
 const STREET=[{bg:'night',at:[[13,95,27],[36,97,29],[61,97,28],[86,96,25]]},{bg:'park',at:[[14,96,27],[38,97,27],[62,97,22],[86,97,24]]}];
 /* the hiding places of the forest, two rounds of four */
 const WOOD=[[{x:9.500,y:50,h:18},{x:38.3,y:58,h:18},{x:61.3,y:50,h:18},{x:90,y:61,h:17}],[{x:20.200,y:50,h:34,side:1},{x:38.3,y:58,h:18},{x:73,y:49,h:34,side:1},{x:90,y:61,h:17}]];
-/* every thief has his own funny voice for the question (scn/pe-v0..7.mp3): played through the page's sound engine, so it also works on phones */
+/* every thief has his own funny voice for the question (scn/pe-q0..7.mp3): played through the page's sound engine, so it also works on phones */
 const VO={};let voOff=null;
 const voice=async i=>{if(voOff)voOff();if(SFX.muted)return;let stop=false,src=null;const off=voOff=()=>{stop=true;try{src&&(src.stop?src.stop():src.pause())}catch(e){}};
-  try{const a=SFX.engine&&SFX.engine();if(!a)throw 0;const b=VO[i]||(VO[i]=await a.decodeAudioData(await (await fetch('scn/pe-v'+i+'.mp3')).arrayBuffer()));if(stop)return;const g=a.createGain();g.gain.value=1.5;src=a.createBufferSource();src.buffer=b;src.connect(g).connect(a.destination);src.start()}
-  catch(e){if(stop)return;try{src=new Audio('scn/pe-v'+i+'.mp3');src.play().catch(()=>{})}catch(x){}}};
+  try{const a=SFX.engine&&SFX.engine();if(!a)throw 0;const b=VO[i]||(VO[i]=await a.decodeAudioData(await (await fetch('scn/pe-q'+i+'.mp3')).arrayBuffer()));if(stop)return;const g=a.createGain();g.gain.value=1.5;src=a.createBufferSource();src.buffer=b;src.connect(g).connect(a.destination);src.start()}
+  catch(e){if(stop)return;try{src=new Audio('scn/pe-q'+i+'.mp3');src.play().catch(()=>{})}catch(x){}}};
 const vow=()=>shuffle(['a','a','e','e']);
 {const s=document.createElement('style');s.textContent=`
 .escnight{position:absolute;inset:0;background:linear-gradient(rgba(8,16,70,.62),rgba(8,16,70,.3));z-index:1;pointer-events:none;transition:opacity 1.2s}
