@@ -95,5 +95,8 @@ window.MY_ASSIGN={
  "ZLU5-HGJR": [
   "plan-1",
   "sfr-1"
+ ],
+ "P9RM-XLY7": [
+  "sh-rhymes"
  ]
 };
