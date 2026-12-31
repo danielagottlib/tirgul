@@ -121,12 +121,12 @@ const MUS=(()=>{let ac=null,g=null,src=null,buf=null,busy=false,iv=0,onNow=false
   const label=()=>off()?'🔇 מוזיקה כבויה':'🎵 מוזיקה פועלת';
   document.addEventListener('visibilitychange',()=>{if(iv)tick()});document.addEventListener('pointerdown',()=>{if(iv&&onNow&&ac&&ac.state!=='running')ac.resume()});
   return{tick,label,start(){if(!iv)iv=setInterval(tick,150);tick()},flip(){store.set('polmus',off()?'1':'0');tick()},get info(){return{on:onNow,state:ac&&ac.state,buf,gain:g&&g.gain.value,iv}}}})();
-window.polMusic=MUS;
+window.polMusic=MUS;window.polPic=PIC;
 window.polTile=sh=>`<button class="poltile" id="poltile" type="button" style="background-image:url(${PIC('night.jpg')})"><span>🚓 השוטר והגנבים<small>${sh?'משפטים עם ש: השוטר תפס את הגנב שמחזיק עוגה…':'תופסים גנבים בעיר הגדולה עם E ו־A'}</small></span><img src="${PIC('c1.png')}" alt=""><img src="${PIC('d1.png')}" alt=""></button>`;
 window.polStart=(d,mode)=>{const sh=mode==='sh'||mode==='r'||mode==='ts';if(!sh)S.stage='vowel';S.recDl=false;if(sh)loadScriptOnce(mode==='ts'?'tts-ts.js?v=1':'tts-pol.js?v=2',()=>{});d.pol={ph:'city',n:0,j:0,mode:mode||'ae',sg:signs(),js:signs(),vo:[],busy:false};
   };
 
-window.renderPolice=function(d,shell){
+window.renderPolice=function(d,shell){if(d.pol.mode==='esc'){if(window.renderEscape)renderEscape(d,shell);return}
   if(!READY){shell(`<div class="card stage" style="text-align:center"><p style="font-size:54px;margin:20px 0 6px">🚓</p><p style="font-size:22px;margin:0 0 14px">השוטרים מתכוננים… עוד רגע מתחילים!</p><div style="width:min(320px,80%);height:16px;margin:0 auto 24px;border-radius:9px;background:rgba(0,0,0,.12);overflow:hidden"><div id="polload" style="height:100%;width:${got/ALL.length*100}%;background:#2f9df0;transition:width .3s"></div></div></div>`);ready.then(()=>{if(S.data===d&&d.pol)render()});return}
   const p=d.pol,H=window.VOWEL_IMG||{};p.quiet=p.sing=false;const rr=p.mode==='r',tt=p.mode==='ts',sh=rr||tt||p.mode==='sh',out=()=>{const own=d.game&&['polsh','polr','polts'].includes(d.game.kind);d.pol=null;if(own)go(d.from||'mine');else render()};
   /* the little bubble above a thief / his cell: the hand sign with its letter, or the letter ש */
@@ -248,8 +248,8 @@ window.renderPolice=function(d,shell){
       help('העיר הגדולה בטוחה! 🏙️');await wait(3200);
       mv(cop,{left:5.5,height:40},600);mv(dog,{left:94,height:24},600);all('.pollock').forEach(e=>e.remove());
       inmates.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='polbtn';b.setAttribute('aria-label','שומעים את הקול');b.style.cssText=`left:${CELLS[i].x-6.6}%;top:${CELLS[i].y-33}%;width:13.2%;height:33%;z-index:6`;W.appendChild(b);b.onclick=async()=>{if(p.sing)return;p.sing=true;p.quiet=false;MUS.tick();t.className='pols jump';SFX.boing();const mine=p.vo.filter(o=>o.i===order[i]);for(const o of mine){if(!live())break;const u=document.createElement('div');u.className='polbub';u.style.cssText=`left:${CELLS[i].x}%;bottom:auto;top:${CELLS[i].y-44}%`;u.innerHTML=mark(o.v);W.appendChild(u);await REC.play(o.b);u.remove()}if(!mine.length)await sleep(900);p.sing=false;t.className='pols'}});
-      p.busy=false;$('polfoot').innerHTML=`<div class="pzfmsg polwow">תפסתם את כל הגנבים והכנסתם אותם לכלא! איזה שוטרים אלופים! 🏅</div>${p.vo.length?'<p class="muted" style="margin:0">לוחצים על גנב בתא – ושומעים את הקול שלך 🎤</p>':''}<div class="row"><button class="btn sun" id="polagain" type="button">🔄 עוד פעם</button><button class="btn leaf" id="polmenu" type="button">משחק אחר</button></div>`;
-      $('polagain').onclick=()=>{polStart(d,p.mode);render()};$('polmenu').onclick=out;try{logEv('סיום משחק',titleFor()+(d.game&&!['polsh','polr','polts'].includes(d.game.kind)?' – השוטר והגנבים':''),'')}catch(e){}}};
+      p.busy=false;$('polfoot').innerHTML=`<div class="pzfmsg polwow">תפסתם את כל הגנבים והכנסתם אותם לכלא! איזה שוטרים אלופים! 🏅</div>${p.vo.length?'<p class="muted" style="margin:0">לוחצים על גנב בתא – ושומעים את הקול שלך 🎤</p>':''}<div class="row">${!sh&&window.escStart?'<button class="btn coral polbig" id="polnext" type="button">🐯 ההמשך: הגנבים בורחים!</button>':''}<button class="btn sun" id="polagain" type="button">🔄 עוד פעם</button><button class="btn leaf" id="polmenu" type="button">משחק אחר</button></div>`;
+      $('polagain').onclick=()=>{polStart(d,p.mode);render()};{const x=$('polnext');if(x)x.onclick=()=>{escStart(d);render()}}$('polmenu').onclick=out;try{logEv('סיום משחק',titleFor()+(d.game&&!['polsh','polr','polts'].includes(d.game.kind)?' – השוטר והגנבים':''),'')}catch(e){}}};
   const all=q=>[...W.querySelectorAll(q)];
   look(50,false);step()};
 })();
