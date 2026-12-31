@@ -98,5 +98,8 @@ window.MY_ASSIGN={
  ],
  "P9RM-XLY7": [
   "sh-rhymes"
+ ],
+ "M9WZ-LVWU": [
+  "sg-box"
  ]
 };
