@@ -93,14 +93,14 @@ window.renderCam=function(d,shell){
 
   /* learn how this child's closed mouth looks, so that the check fits every face */
   function calib(){shell(`<div class="card stage" style="text-align:center"><h2 id="cmh">סוגרים את הפה בנעימות ונושמים מהאף ${LIPS}</h2><div class="cmcal" id="cmcal"></div><div class="cmbar"><i id="cmb"></i></div><p class="muted" id="cmst" style="min-height:1.5em">מסתכלים למצלמה ומחכים רגע</p><div class="row"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
-    $('cmbk').onclick=back;$('cmcal').appendChild(vid);vid.play().catch(()=>{});fresh();let s=[],t0=performance.now(),step=1,O3=[],o0=0,sw=0,n0=0;
+    $('cmbk').onclick=back;$('cmcal').appendChild(vid);vid.play().catch(()=>{});fresh();let s=[],t0=performance.now(),step=1,O3=[],o0=0,sw=0,n0=0;const NEED=Math.min(.06,Math.max(.02,SENS[sensOf()][0]));
     /* some phones lose the whole face when the mouth is wide open. That is an opening too: first the other way of looking is tried, and if the face still disappears the game starts and a lost face stops it like an open mouth.
-       step 2: the camera has to see one big opening before the game starts; if it does not, the phone changes to the other way of looking */
-    const opened=g=>{const st=$('cmst'),pass=()=>{p.ph='play';SFX.good();render()},toCPU=()=>{sw=1;st.textContent='רגע, בודקים שוב…';useCPU().catch(()=>{}).then(()=>{sw=2;kind='CPU';O3=[];n0=0;o0=performance.now()})},now=performance.now();if(sw===1)return;if(g===null){n0=n0||now;const was=O3.length&&O3[O3.length-1]>.03;if(now-n0>(was?500:2500)){if(!was&&kind==='GPU')return toCPU();p.lost=1;return pass()}if(sw!==3)st.textContent=was?'פותחים פה גדול, כמו פיהוק':'לא רואה את הפנים. מסתכלים למצלמה';return}n0=0;if(g===-1){if(now-o0<9000){st.textContent='קצת רחוק – מתקרבים';return}}else O3.push(g-p.base);if(O3.length>3)O3.shift();const v=O3.length?med(O3):0;$('cmb').style.width=Math.max(4,Math.min(100,v/.06*100))+'%';
-      if(O3.length===3&&v>.06)return pass();
+       step 2: the camera has to see one small opening (lips about 2 mm apart) before the game starts, because this is what the game looks for; if it does not, the phone changes to the other way of looking */
+    const opened=g=>{const st=$('cmst'),pass=()=>{p.ph='play';SFX.good();render()},toCPU=()=>{sw=1;st.textContent='רגע, בודקים שוב…';useCPU().catch(()=>{}).then(()=>{sw=2;kind='CPU';O3=[];n0=0;o0=performance.now()})},now=performance.now();if(sw===1)return;if(g===null){n0=n0||now;const was=O3.length&&O3[O3.length-1]>NEED*.6;if(now-n0>(was?500:2500)){if(!was&&kind==='GPU')return toCPU();p.lost=1;return pass()}if(sw!==3)st.textContent=was?'פותחים קצת את הפה ומחכים רגע':'לא רואה את הפנים. מסתכלים למצלמה';return}n0=0;if(g===-1){if(now-o0<9000){st.textContent='קצת רחוק – מתקרבים';return}}else O3.push(g-p.base);if(O3.length>3)O3.shift();const v=O3.length?med(O3):0;$('cmb').style.width=Math.max(4,Math.min(100,v/NEED*100))+'%';
+      if(O3.length===3&&Math.min(...O3)>NEED)return pass();
       if(now-o0>9000){if(kind==='GPU')toCPU();
-        else{st.innerHTML='המצלמה עוד לא רואה את הפה נפתח. מחזיקים את הטלפון מול הפנים, מול האור, ופותחים פה גדול.<br>';if(!$('cmpar')){const b=document.createElement('button');b.id='cmpar';b.type='button';b.className='ghost';b.textContent='בלי מצלמה: ההורה עוצר בכפתור';b.onclick=()=>{stopCam();p.man=true;p.ph='play';render()};$('cmbk').after(b)}o0=now;sw=3}}
-      else if(sw!==3)st.textContent='פותחים פה גדול, כמו פיהוק'};
+        else{st.innerHTML='המצלמה עוד לא רואה את הפה נפתח. מחזיקים את הטלפון מול הפנים, מול האור, ופותחים את הפה קצת יותר.<br>';if(!$('cmpar')){const b=document.createElement('button');b.id='cmpar';b.type='button';b.className='ghost';b.textContent='בלי מצלמה: ההורה עוצר בכפתור';b.onclick=()=>{stopCam();p.man=true;p.ph='play';render()};$('cmbk').after(b)}o0=now;sw=3}}
+      else if(sw!==3)st.textContent='פותחים קצת את הפה ומחכים רגע'};
     const tick=()=>{if(!alive()||p.ph!=='cal')return;let g;try{g=gap()}catch(e){g=null}
       if(g===undefined){if(stuck(()=>$('cmcal'),()=>alive()&&(p.ph==='cal'||p.ph==='play'))>1500)$('cmst').textContent='המצלמה נתקעה. מפעילים אותה שוב…'}
       else fresh();
@@ -108,7 +108,7 @@ window.renderCam=function(d,shell){
       else if(g!==undefined){const st=$('cmst');if(g===null||g===-1){s=[];st.textContent=g===null?'לא רואה את הפנים. מתקרבים ומסתכלים למצלמה':'קצת רחוק – מתקרבים';$('cmcal').className='cmcal'}
         else if(g>(performance.now()-t0>15000?.035:.02)){/* measured: closed lips .002, lips 2 mm apart .028 - so parted lips are never learned as 'closed' */s=[];st.textContent='הפה עוד קצת פתוח. סוגרים בנעימות 😊';$('cmcal').className='cmcal'}
         else{s.push(g);if(s.length>1&&Math.max(...s)-Math.min(...s)>.02)s=s.slice(-3);st.textContent='מצוין! ממשיכים ככה…';$('cmcal').className='cmcal ok'}
-        $('cmb').style.width=Math.min(100,s.length/18*100)+'%';if(s.length>=18){const o=[...s].sort((a,b)=>a-b);p.base=Math.min(.03,med(s));p.noise=o[14]-o[3];SFX.good();step=2;o0=performance.now();$('cmh').textContent='ועכשיו בודקים: פותחים פה גדול 😮';$('cmcal').className='cmcal';$('cmb').style.width='0';st.textContent='פותחים פה גדול, כמו פיהוק'}}
+        $('cmb').style.width=Math.min(100,s.length/18*100)+'%';if(s.length>=18){const o=[...s].sort((a,b)=>a-b);p.base=Math.min(.03,med(s));p.noise=o[14]-o[3];SFX.good();step=2;o0=performance.now();$('cmh').textContent='ועכשיו פותחים קצת את הפה 😮';$('cmcal').className='cmcal';$('cmb').style.width='0';st.textContent='פותחים קצת את הפה ומחכים רגע'}}
       setTimeout(tick,90)};tick()}
 
   function play(){
