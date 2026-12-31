@@ -114,5 +114,12 @@ window.MY_ASSIGN={
   "sh-rhymes",
   "#l:2:m",
   "#sh:6:smec"
+ ],
+ "SNL8-4ECV": [
+  "sfr-2",
+  "rk-tiger",
+  "#r:2:m",
+  "#k:2:e",
+  "#g:2:e"
  ]
 };
