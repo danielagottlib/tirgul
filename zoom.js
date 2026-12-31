@@ -10,7 +10,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* on phones the microphone cannot serve the recognition and the rhythm meter together */
 const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
 const CONSENT_V='1';
-const LIM={slow:2.7,mid:3.4,easy:4.2},AIT={aiopen:'open',ai:'day',aime:'me'},WHO={a:{n:'מיכל',w:1},b:{n:'אבנר',w:0}},PIC='scn/zn-',FACE={a:{mouth:[.5,.52,.38,.22],eyes:[.5,.352,.44,.13]},b:{mouth:[.51,.555,.4,.23],eyes:[.51,.367,.44,.13]}};
+const LIM={slow:2.7,mid:3.4,easy:4.2},AIT={aiopen:'open',ai:'day',aime:'me'},WHO={a:{n:'מיכל',w:1},b:{n:'אבנר',w:0}},PIC='scn/zn-';
 const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
 
 /* ---------- rhythm ---------- */
@@ -72,7 +72,7 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 @media(max-width:640px){.zmg{height:min(66dvh,600px);grid-template-columns:1fr;grid-template-rows:1.15fr 1fr}.zmb button{padding:9px 13px;font-size:15px}}`;document.head.appendChild(s)}
 
 window.renderZoom=function(d,shell){style();
-  if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=3',()=>loadScriptOnce('zface.js?v=1',()=>{if(S.data===d)render()}));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
+  if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=3',()=>loadScriptOnce('zlip.js?v=1',()=>loadScriptOnce('zlip-m.js?v=1',()=>loadScriptOnce('zmesh.js?v=1',()=>loadScriptOnce('zface.js?v=2',()=>{if(S.data===d)render()})))));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
   const p=d.zm||(d.zm={ph:'set'}),C=ZOOM_COMMON;
   const o={who:store.get('zm-who')||'a',to:store.get('zm-to')||'m',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
   if(p.ph==='set')return setup();if(p.ph==='end')return summary();if(p.ph==='ok')return consent();return call();
@@ -90,7 +90,7 @@ window.renderZoom=function(d,shell){style();
     $('zmnoo').onclick=()=>{p.ph='set';p.t='day';render()};
     $('zmyes').onclick=()=>{if($('zmyes').disabled)return;window._zmOK=S.code+CONSENT_V;try{logSend({code:fmtCode(S.code),ev:'הסכמה לשיחה אמיתית',game:'שיחת וידאו',target:'נוסח '+CONSENT_V})}catch(e){}p.ph='set';render();$('zmgo')&&$('zmgo').click()}}
 
-  function setup(){const AI=window.ZOOM_AI&&S.code===TEST_CODE;if(AIT[p.t]&&!AI)p.t=AIT[p.t];const T=p.t||'day';['a','b'].forEach(w=>[0,1,2,'o','b','l','r'].forEach(i=>{const m=new Image();m.src=PIC+w+i+'.jpg'}));
+  function setup(){const AI=window.ZOOM_AI&&S.code===TEST_CODE;if(AIT[p.t]&&!AI)p.t=AIT[p.t];const T=p.t||'day';['a','b'].forEach(w=>[0,1,2,'o','b'].forEach(i=>{const m=new Image();m.src=PIC+w+i+'.jpg'}));
     const sel=(id,v,L)=>`<select class="txt" id="${id}" style="width:auto">${L.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
     shell(`<div class="card stage dad"><div class="dadtop"><button class="ghost" id="zmbk" type="button">→ לתפריט</button><h2 class="dadh">שיחת וידאו</h2><span></span></div>
       <p class="muted" style="text-align:center;margin:0">דיבור ברצף הברות: הברה אחר הברה, כל ההברות באותו אורך</p>
@@ -122,30 +122,32 @@ window.renderZoom=function(d,shell){style();
       <div class="zmt" id="zmme"><div class="zmno">👤</div><span class="zmpace" id="zmpc" style="--p:${(.5/(lim*.75)).toFixed(3)}s"></span><div class="zmdots" id="zmd"></div><span class="zmn">אני</span></div></div>
       <div class="zmcap"><span id="zmq"></span><small id="zml"></small></div><div class="zmst" id="zmst"></div>
       <div class="zmb"><button class="ok" id="zmok" type="button" disabled>✓ סיימתי לענות</button><button id="zmag" type="button">🔁 שוב את השאלה</button><button id="zmsk" type="button">דילוג</button><button id="zmpb" type="button">🔵 עיגול מנחה</button><button id="zmcm" type="button">📷 מצלמה</button><button class="end" id="zmend" type="button">📞 סיום</button></div></div>`);
+    /* the face has to be in view from the first moment, also on a phone */
+    {const z=document.querySelector('.zm'),b=document.querySelector('.top');scrollTo({top:Math.max(0,z.getBoundingClientRect().top+scrollY-(b?b.offsetHeight:0)-6)})}
     const st=(t,c)=>{const e=$('zmst');if(e){e.textContent=t;e.className='zmst '+(c||'')}};
     let vid=null;if(p.vs){vid=document.createElement('video');vid.muted=true;vid.autoplay=true;vid.setAttribute('playsinline','');vid.srcObject=p.vs;$('zmme').querySelector('.zmno').replaceWith(vid);vid.play().catch(()=>{})}else $('zmcm').hidden=true;
     /* the microphone: only the band of the vowels, so that ש or ס are not counted as syllables */
     let an=null,buf=null;if(p.as&&p.ac)try{const s=p.ac.createMediaStreamSource(p.as),h=p.ac.createBiquadFilter(),l=p.ac.createBiquadFilter();h.type='highpass';h.frequency.value=250;l.type='lowpass';l.frequency.value=2300;an=p.ac.createAnalyser();an.fftSize=1024;s.connect(h).connect(l).connect(an);buf=new Float32Array(1024)}catch(e){an=null}
     const db=()=>{an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;return 10*Math.log10(q/buf.length+1e-9)};
     let skip=null;/* a button that cuts what is happening now */
-    const face=ZFACE($('zmcv'),{pic:PIC+o.who,...FACE[o.who]},alive);
+    const face=ZFACE($('zmcv'),{pic:PIC+o.who,who:o.who},alive);
     const T=setInterval(()=>{if(!alive()){clearInterval(T);stopAll()}},400);
     const stopAll=()=>{try{p.au.pause()}catch(e){}try{p.rec&&p.rec()}catch(e){}if(p.ph!=='call'||S.data!==d||d.zm!==p||S.view!=='act'){p.off&&p.off();p.off=null}};
     const finish=()=>{p.ph='end';stopAll();render()};
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     async function speak(raw,keep){if(!alive()||!raw)return;const t=say1(raw);$('zmq').textContent=plain(t);$('zml').textContent='';$('zmc').classList.add('talk');if(!keep)st('');
       const len=Math.max(1400,plain(t).length*95);let end=false;
-      face.mode('talk');if(SFX.muted)face.speak(t,null,len);
+      const url=ttsUrl(t);if(!SFX.muted)await Promise.race([face.ready(t,url),wait(700)]);if(!alive())return;face.mode('talk');if(SFX.muted)face.speak(t,null,len);
       await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};skip=fin;const cap=setTimeout(fin,SFX.muted?len:len*2.2+4000);
-        if(!SFX.muted){const a=p.au;a.onended=fin;a.onerror=()=>{femaleSay(t);face.speak(t,null,len);setTimeout(fin,len)};a.src=ttsUrl(t);face.speak(t,a,len,p.ac);
+        if(!SFX.muted){const a=p.au;a.onended=fin;a.onerror=()=>{femaleSay(t);face.speak(t,null,len);setTimeout(fin,len)};a.src=url;face.speak(t,a,len);
           /* one recorded voice: for the man it is played deeper and slower */
           const rt=W.w?.95:.84;a.preservesPitch=a.webkitPreservesPitch=!!W.w;a.defaultPlaybackRate=rt;a.playbackRate=rt;a.play().then(()=>{a.playbackRate=rt}).catch(e=>{if(e&&e.name==='AbortError')return;setTimeout(fin,len)})}
         });
       face.hush();try{p.au.pause()}catch(e){}skip=null;if(!alive())return;face.mode('idle');$('zmc').classList.remove('talk');await wait(180)}
 
     /* listens to one answer: resolves {t: the words, r: rhythm} or {cmd} */
-    function listen(){return new Promise(res=>{if(!alive())return res({cmd:'dead'});
-      const M=meter(),t0=performance.now();let acc='',live='',last=0,first=0,over=false,rec=null,cmd=null,nudge=0,dead=!SR,tl=0;
+    function listen(early){return new Promise(res=>{if(!alive())return res({cmd:'dead'});
+      const M=meter(),t0=performance.now();let acc='',live='',last=0,first=0,over=false,rec=null,cmd=null,nudge=0,dead=!SR,tl=0,asked='';
       $('zmd').innerHTML='';face.mode('listen');$('zmme').classList.add('talk');$('zmok').disabled=false;st('🎙️ עכשיו אפשר לענות');if(p.pace!==false)$('zmpc').classList.add('on');
       const start=()=>{const r=rec=new SR();r.lang='he-IL';r.continuous=true;r.interimResults=true;
         r.onresult=e=>{let s='';for(const x of e.results){const w=x[0].transcript.trim();/* some phones send the whole sentence again in every result */s=s&&w.startsWith(s)?w:(s+' '+w).trim()}live=s;last=performance.now();if(!first)first=last;const l=$('zml');if(l&&!over)l.textContent=(acc+' '+live).trim()};
@@ -154,13 +156,15 @@ window.renderZoom=function(d,shell){style();
         r.start()};
       if(SR)try{start()}catch(e){dead=true}
       const done=c=>{if(over)return;over=true;cmd=c||null;clearInterval(tk);$('zmok')&&($('zmok').disabled=true);skip=null;p.rec=null;
-        const me=$('zmme');me&&me.classList.remove('talk');$('zmpc')&&$('zmpc').classList.remove('on');if(!cmd)st('…');try{rec&&rec.stop()}catch(e){}
-        setTimeout(()=>{try{rec&&rec.abort()}catch(e){}if(cmd)return res({cmd});const t=(acc+' '+live).replace(/\s+/g,' ').trim();res({t,deaf:dead,r:judge(M.N,t,lim,an?0:Math.max(0,last-first)+350)})},cmd?0:750)};
+        const me=$('zmme');me&&me.classList.remove('talk');$('zmpc')&&$('zmpc').classList.remove('on');if(!cmd){st('…');face.nod(.9)}try{rec&&rec.stop()}catch(e){}
+        setTimeout(()=>{try{rec&&rec.abort()}catch(e){}if(cmd)return res({cmd});const t=(acc+' '+live).replace(/\s+/g,' ').trim();res({t,deaf:dead,r:judge(M.N,t,lim,an?0:Math.max(0,last-first)+350)})},cmd?0:last&&performance.now()-last>1200?250:700)};
       p.rec=()=>done('dead');skip=done;let lastN=0;
       const tk=setInterval(()=>{if(!alive())return done('dead');const n=performance.now();
         if(an&&M.feed(n,db())){const D=$('zmd'),x=document.createElement('i'),t=M.N[M.N.length-1][0];if(lastN)x.style.marginRight=Math.round(Math.max(3,Math.min(60,(t-lastN)*.09)))+'px';lastN=t;D.appendChild(x);while(D.scrollWidth>D.clientWidth+2&&D.children.length>3)D.firstChild.remove();if(M.N.length>2)tl=n}
         const act=Math.max(last,tl);
-        if(act&&n-act>2700&&(last||M.N.length>3))return done();
+        /* a short silence: the answer is prepared already now, in case this was the end */
+        if(early&&last&&n-act>600){const x=(acc+' '+live).replace(/\s+/g,' ').trim();if(x&&x!==asked){asked=x;early(x)}}
+        if(act&&n-act>(early?2000:2500)&&(last||M.N.length>3))return done();
         if(!last&&M.N.length<3&&n-t0>13000&&!nudge){nudge=1;done('quiet')}
         if(n-t0>120000)done()},20)})}
 
@@ -194,15 +198,16 @@ window.renderZoom=function(d,shell){style();
         if(!follow&&Q.me&&has(tx,'_ואת_|_ואתה_|_ומה איתך_|_ואיתך_|_ואצלך_|_ומה איתכם_|_ומה שלומך_|_ומה את_|_ומה אתה_'))await speak(Q.me);
         return}}
     /* ----- the real conversation ----- */
-    const ask=async end=>{for(let k=0;k<2;k++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),14000);
-        try{const r=await fetch(window.ZOOM_AI,{method:'POST',body:JSON.stringify({who:o.who,to:o.to,top:AIT[p.t],end,h:p.h.slice(-24)}),signal:c.signal}),j=await r.json();if(j&&j.t)return j;p.err=j&&j.e;if(/setup|key|limit|bad/.test(p.err||''))return null}catch(e){p.err='net'}finally{clearTimeout(tm)}
+    const ask=async(end,h)=>{for(let k=0;k<2;k++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),14000);
+        try{const r=await fetch(window.ZOOM_AI,{method:'POST',body:JSON.stringify({who:o.who,to:o.to,top:AIT[p.t],end,v:1,h:h.slice(-24)}),signal:c.signal}),j=await r.json();if(j&&j.t){/* the recording comes together with the words: the lips can be read from it */
+          if(Array.isArray(j.p)&&j.p.length&&j.p.every(x=>x&&x.t&&x.a)){j.said=j.p.map(x=>x.t);for(const x of j.p){const u='data:audio/mpeg;base64,'+x.a;TTS_DATA[ttsHash(x.t)]=u;face.ready(x.t,u)}}return j}p.err=j&&j.e;if(/setup|key|limit|bad/.test(p.err||''))return null}catch(e){p.err='net'}finally{clearTimeout(tm)}
         if(!alive())return null}return null};
     /* long answers are read in parts (the voice reads up to about 200 letters at once) */
     const parts=t=>{const A=[];for(const x of t.match(/[^.!?]+[.!?]*/g)||[t]){const w=x.trim();if(!w)continue;if(A.length&&(A[A.length-1]+' '+w).length<150)A[A.length-1]+=' '+w;else A.push(w)}return A.flatMap(x=>{const B=[];while(x.length>180){let c=x.lastIndexOf(' ',170);if(c<40)c=170;B.push(x.slice(0,c));x=x.slice(c).trim()}B.push(x);return B})};
     const MAXN=12;
-    async function talk(){const say=async t=>{for(const x of parts(t)){if(!alive()||p.want)break;await speak(x)}};
-      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0;await(p.n?say(q):speak(TP.qs[0].q));
-      while(alive()){let a=p.want?{cmd:p.want}:await listen();if(p.want){a={cmd:p.want};p.want=null}if(!alive()||a.cmd==='dead')return;
+    async function talk(){const say=async t=>{for(const x of(p.said&&p.said.of===t?p.said.L:parts(t))){if(!alive()||p.want)break;await speak(x)}};
+      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;pre={t:x,n,end,r:ask(end,p.h.concat({r:'u',t:x}))}};fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
+      while(alive()){pre=null;let a=p.want?{cmd:p.want}:await listen(soon);if(p.want){a={cmd:p.want};p.want=null}if(!alive()||a.cmd==='dead')return;
         if(a.cmd==='again'){await say(q);continue}
         let t='',V=null;
         if(a.cmd==='skip'){t='(מבקש לעבור לשאלה אחרת)';tried=''}
@@ -215,9 +220,9 @@ window.renderZoom=function(d,shell){style();
           if(tried&&words(tried)>words(t)+2)t=tried}
         tried='';quiet=0;p.h.push({r:'u',t});p.n++;
         /* Claude already thinks while the feedback is said */
-        const re=ask(p.n>=MAXN);if(V)await speak(V,1);if(!alive())return;if(!V)st('');face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
+        const re=pre&&pre.t===t&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);if(V)await speak(V,1);if(!alive())return;if(!V)st('');face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
         const j=await re;clearTimeout(dots);if(!alive())return;if(!j)return false;
-        q=j.t;p.h.push({r:'a',t:q});p.want=null;await say(q);if(j.end)return true}}
+        q=j.t;p.said=j.said?{of:q,L:j.said}:null;p.h.push({r:'a',t:q});p.want=null;await say(q);if(j.end)return true}}
     (async()=>{await wait(500);if(!p.hi){p.hi=true;await speak(C.hello);p.want=null;await speak(C.calm);p.want=null}
       if(p.ai){const ok=await talk();if(!alive())return;if(ok){await wait(700);return finish()}p.ai=false;p.i=Math.min(p.n,TP.qs.length-1);if(p.n)p.i=Math.max(1,p.i);st('הקשר לשיחה האמיתית נקטע. ממשיכים בשאלות מוכנות.','o');await wait(2500)}
       while(alive()&&p.i<TP.qs.length){const Q=TP.qs[p.i];await turn(Q,Q.q,false);if(!alive())return;p.i++}
