@@ -101,5 +101,11 @@ window.MY_ASSIGN={
  ],
  "M9WZ-LVWU": [
   "sg-box"
+ ],
+ "W8A9-L9PW-S8": [
+  "r-gur",
+  "r-kpt",
+  "r-police",
+  "chr-words"
  ]
 };
