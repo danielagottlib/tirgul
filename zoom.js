@@ -37,12 +37,47 @@ function judge(N,text,lim,span){
   else R.v='good';
   return R}
 
+/* ---------- a man's voice for אבנר ----------
+   The recordings are a woman's voice. Here the vocal cords are made slower without changing the length (pitch-synchronous overlap-add),
+   and the player then plays it a little slower and deeper (the size of the throat). Together: a man's pitch, about 110 Hz.
+   The timing stays the same, so the lips stay right. If anything fails, the recording itself is played. */
+function f0track(x,sr){const H=Math.round(sr*.01),W=Math.round(sr*.03),lo=Math.floor(sr/420),hi=Math.ceil(sr/110),F=[];
+  for(let s=0;s+W+hi<x.length;s+=H){let e0=0;for(let i=0;i<W;i+=2)e0+=x[s+i]*x[s+i];if(e0/W<2e-5){F.push(0);continue}
+    const R=new Float32Array(hi+1);let b=0,bv=0;for(let L=lo;L<=hi;L++){let c=0,e1=0;for(let i=0;i<W;i+=2){const y=x[s+i+L];c+=x[s+i]*y;e1+=y*y}const v=R[L]=c/Math.sqrt(e0*e1+1e-12);if(v>bv){bv=v;b=L}}
+    if(bv<.6){F.push(0);continue}/* the shortest period that is nearly as good: not an octave too low */
+    for(let L=lo+1;L<b*.8;L++)if(R[L]>bv*.92&&R[L]>=R[L-1]&&R[L]>=R[L+1]){b=L;break}F.push(b)}
+  return{H,P:F.map((v,i)=>{if(!v)return F[i-1]&&F[i+1]?Math.round((F[i-1]+F[i+1])/2):0;const n=[F[i-2],F[i-1],v,F[i+1],F[i+2]].filter(Boolean).sort((a,b)=>a-b);return n[n.length>>1]})}}
+function deepen(x,sr,k){const{H,P}=f0track(x,sr),N=x.length,per=t=>P[Math.min(P.length-1,Math.max(0,Math.round(t/H)))]||0,un=Math.round(sr*.006),M=[];
+  /* one mark for every beat of the vocal cords */
+  let t=0,was=false;while(t<N){const p=per(t);if(!p){M.push([t,un,0]);t+=un;was=false;continue}
+    const r=was?Math.round(p*.2):Math.round(p*.5);let b=t,bv=-9;for(let i=Math.max(0,t-r);i<=Math.min(N-1,t+r);i++)if(x[i]>bv){bv=x[i];b=i}
+    if(M.length&&b<=M[M.length-1][0])b=M[M.length-1][0]+Math.round(p*.6);M.push([b,p,1]);t=b+p;was=true}
+  const o=new Float32Array(N),w=new Float32Array(N);let s=0,j=0;
+  while(s<N){while(j<M.length-1&&Math.abs(M[j+1][0]-s)<=Math.abs(M[j][0]-s))j++;const[c,p,v]=M[j],h=v?Math.round(p*1.15):p;
+    for(let i=-h;i<=h;i++){const a=c+i,q=s+i;if(a<0||a>=N||q<0||q>=N)continue;const g=.5+.5*Math.cos(Math.PI*i/h);o[q]+=x[a]*g;w[q]+=g}
+    s+=v?Math.max(20,Math.round(p/k)):p}
+  let m0=0,m1=0;for(let i=0;i<N;i++){if(w[i]>1)o[i]/=w[i];m0+=x[i]*x[i];m1+=o[i]*o[i]}const G=Math.min(1.8,Math.sqrt(m0/(m1+1e-9)));let pk=0;for(let i=0;i<N;i++){o[i]*=G;pk=Math.max(pk,Math.abs(o[i]))}if(pk>.98)for(let i=0;i<N;i++)o[i]*=.98/pk;
+  return o}
+function wavUrl(x,sr){const b=new DataView(new ArrayBuffer(44+x.length*2)),S=(p,s)=>{for(let i=0;i<4;i++)b.setUint8(p+i,s.charCodeAt(i))};S(0,'RIFF');b.setUint32(4,36+x.length*2,true);S(8,'WAVE');S(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);S(36,'data');b.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))}
+const MAN={};function manUrl(url){if(!/^data:/.test(url))return Promise.resolve(url);const k=url.length+url.slice(-60);return MAN[k]||(MAN[k]=(async()=>{try{const s=atob(url.slice(url.indexOf(',')+1)),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,sr=24000,c=new OC(1,1,sr),a=await new Promise((y,n)=>{const r=c.decodeAudioData(b.buffer,y,n);r&&r.catch&&r.catch(n)});return wavUrl(deepen(a.getChannelData(0),a.sampleRate,.66),a.sampleRate)}catch(e){return url}})())}
+window.ZOOM_MAN={f0track,deepen,manUrl};
+
 /* ---------- understanding ---------- */
 const clean=t=>' '+String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/[^א-תa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim()+' ';
 const has=(t,ks)=>{const c=clean(t),j=c.replace(/ /g,'');return ks.split('|').some(k=>{const w=k.replace(/_/g,' ');if(c.includes(w))return true;const q=k.replace(/[_ ]/g,'');return q.length>3&&j.includes(q)})};
 const words=t=>clean(t).trim().split(' ').filter(Boolean).length;
 function react(q,t){for(const r of q.r||[])if(has(t,r[0]))return{t:r[1],ask:!!r[2]};return q.any?{t:q.any}:null}
-window.ZOOM_LAB={meter,judge,react,has,syls};
+/* is the person a man or a woman? "f" / "m" / "" - from words that say it clearly ("אני אישה", "דבר אליי בנקבה", "אתה פונה אליי בזכר") */
+function sexSaid(t){const c=clean(t),j=c.replace(/ /g,'').replace(/אליי/g,'אלי').replace(/אשה/g,'אישה');let m;
+  if(m=j.match(/(?:מדברת?|פונה|פנית|דיברת|אומרת?)(?:אלי|לי|איתי)(?:כלהזמן|שוב|עדיין)?ב(?:לשון)?(זכר|נקבה)/))return m[1]==='זכר'?'f':'m';
+  if(/אנילא(גבר|זכר)|לאבזכר|לאבלשוןזכר/.test(j))return'f';if(/אנילא(אישה|נקבה)|לאבנקבה|לאבלשוןנקבה/.test(j))return'm';
+  if(/אניאישה|אנינקבה|בלשוןנקבה|אליבנקבה|איתיבנקבה|כמולאישה|כמואלאישה/.test(j)||/ אני בת /.test(c))return'f';
+  if(/אניגבר|אניזכר|בלשוןזכר|אליבזכר|איתיבזכר|כמולגבר|כמואלגבר/.test(j)||/ אני בן /.test(c))return'm';return''}
+/* hints: how the person talks about himself / herself ("אני גרה", "אני עובד") */
+const FW='גרה|עובדת|אוהבת|הולכת|לומדת|חושבת|יודעת|נשואה|גרושה|רווקה|קמה|עייפה|שמחה|נוסעת|מתחילה|יכולה|צריכה|מבשלת|מטיילת|אוכלת|יוצאת|מתכוננת|מתרגלת|מדברת|נהנית|זוכרת|מרגישה|מבינה|חוזרת|מגיעה|יושבת|קוראת|כותבת|מתעוררת|ישנה|פנסיונרית|סטודנטית|אמא|סבתא'.split('|'),MW='גר|עובד|אוהב|הולך|לומד|חושב|יודע|נשוי|גרוש|רווק|קם|עייף|שמח|נוסע|מתחיל|יכול|צריך|מבשל|מטייל|אוכל|יוצא|מתכונן|מתרגל|מדבר|נהנה|זוכר|מרגיש|מבין|חוזר|מגיע|יושב|קורא|כותב|מתעורר|ישן|פנסיונר|סטודנט|אבא|סבא'.split('|');
+function sexHint(t){let n=0;const w=clean(t).trim().split(' ');w.forEach((x,i)=>{if(x!=='אני'&&x!=='ואני')return;const y=/^(לא|מאוד|גם|תמיד|כבר|עדיין|ממש)$/.test(w[i+1]||'')?w[i+2]:w[i+1];if(FW.includes(y))n++;else if(MW.includes(y))n--});return n}
+window.ZOOM_LAB={meter,judge,react,has,syls,sexSaid,sexHint};
 
 const VERD={good:['✓','דיבור ברצף הברות','g'],fast:['·','עוד לא ברצף הברות','o'],uneven:['·','כמעט ברצף הברות','o'],drift:['·','בהתחלה ברצף הברות, בסוף פחות','o'],unk:['·','תשובה קצרה','n']};
 /* the dots of one answer: the distances are the real distances between the syllables */
@@ -52,6 +87,7 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 .zmset{display:grid;gap:14px;width:100%;max-width:760px;margin:0 auto}.zmset h3{margin:4px 0 0;font-size:18px;color:#1F3A5F}
 .zmwho{display:flex;gap:12px;justify-content:center}.zmwho button{border:3px solid #C9D6E5;border-radius:18px;background:#fff;padding:6px;cursor:pointer;font:inherit;font-weight:800;color:#1F3A5F;width:min(42%,170px)}
 .zmwho img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 14%;border-radius:12px;display:block}.zmset .on{border-color:#2F7FC1!important;box-shadow:0 0 0 3px #cfe5f8}
+.zmto{display:flex;gap:12px;justify-content:center}.zmto button{border:3px solid #C9D6E5;border-radius:18px;background:#fff;padding:12px 10px;cursor:pointer;font:inherit;font-weight:800;font-size:19px;color:#1F3A5F;width:min(42%,170px)}.zmto.ask button{border-color:#e08a1e;box-shadow:0 0 0 3px #fdeccb}
 .zmgh{font-weight:700;margin:10px 0 0;text-align:center;font-size:18px}
 .zmtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .zmopt{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;font-size:17px}.zmopt select{font-size:17px}
@@ -73,9 +109,9 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 @media(max-width:640px){.zmg{height:min(66dvh,600px);grid-template-columns:1fr;grid-template-rows:1.15fr 1fr}.zmb button{padding:9px 13px;font-size:15px}}`;document.head.appendChild(s)}
 
 window.renderZoom=function(d,shell){style();
-  if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=4',()=>loadScriptOnce('zlip.js?v=1',()=>loadScriptOnce('zlip-m.js?v=1',()=>loadScriptOnce('zmesh.js?v=1',()=>loadScriptOnce('zface.js?v=2',()=>{if(S.data===d)render()})))));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
+  if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=4',()=>loadScriptOnce('zlip.js?v=1',()=>loadScriptOnce('zlip-m.js?v=1',()=>loadScriptOnce('zmesh.js?v=1',()=>loadScriptOnce('zface.js?v=3',()=>{if(S.data===d)render()})))));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
   const p=d.zm||(d.zm={ph:'set'}),C=ZOOM_COMMON;
-  const o={who:store.get('zm-who')||'a',to:store.get('zm-to')||'m',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
+  const o={who:store.get('zm-who')||'a',to:p.to||store.get('zm-to')||'',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
   if(p.ph==='set')return setup();if(p.ph==='end')return summary();if(p.ph==='ok')return consent();return call();
 
   /* consent before the real conversation: asked again whenever the site is opened (a device can be shared). A line without a
@@ -96,14 +132,15 @@ window.renderZoom=function(d,shell){style();
     shell(`<div class="card stage dad"><div class="dadtop"><button class="ghost" id="zmbk" type="button">→ לתפריט</button><h2 class="dadh">שיחת וידאו</h2><span></span></div>
       <p class="muted" style="text-align:center;margin:0">דיבור ברצף הברות: הברה אחר הברה, כל ההברות באותו אורך</p>
       <div class="zmset"><h3>עם מי מדברים?</h3><div class="zmwho">${Object.keys(WHO).map(w=>`<button type="button" data-w="${w}" class="${w===o.who?'on':''}"><img src="${PIC}${w}0.jpg" alt="">${WHO[w].n}</button>`).join('')}</div>
+      <h3>איך הדמות תפנה אליכם?</h3><div class="zmto" id="zmto">${[['f','כמו לאישה'],['m','כמו לגבר']].map(x=>`<button type="button" data-to="${x[0]}" class="${o.to===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
       <h3>על מה מדברים?</h3>${[[AI?'💬 שיחה אמיתית: הדמות מבינה ועונה (ניסיון)':'',(AI?[{id:'aiopen',icon:'💬',name:'שיחה פתוחה',sub:'מדברים על כל נושא שרוצים'},{id:'ai',icon:'💬',name:'היום שלי',sub:'מספרים איך עבר היום'},{id:'aime',icon:'💬',name:'היכרות',sub:'שואלים ועונים על פרטים אישיים'}]:[])],[AI?'📋 שיחה עם שאלות מוכנות':'',ZOOM_TOPICS.filter(t=>!t.hide)]].filter(g=>g[1].length).map(g=>(g[0]?'<p class="zmgh">'+g[0]+'</p>':'')+'<div class="zmtop">'+g[1].map(t=>`<button class="dadstep${t.id===T?' on':''}" data-t="${t.id}" type="button"><span class="dn">${t.icon}</span><span class="dt"><b>${t.name}</b><small>${t.sub}</small></span></button>`).join('')+'</div>').join('')}
-      <div class="zmopt"><label>הדמות פונה אל ${sel('zmto',o.to,[['m','גבר'],['f','אישה']])}</label><label>פידבק ${sel('zmfb',o.fb,[['all','אחרי כל תשובה'],['need','רק כשצריך תיקון'],['none','בלי פידבק']])}</label></div>
+      <div class="zmopt"><label>פידבק ${sel('zmfb',o.fb,[['all','אחרי כל תשובה'],['need','רק כשצריך תיקון'],['none','בלי פידבק']])}</label></div>
       <div class="row"><button class="btn leaf" id="zmgo" type="button" style="font-size:24px">🎥 מתחילים שיחה</button></div><p class="muted" id="zms" style="text-align:center;min-height:1.4em;margin:0"></p>
       <p class="muted" style="font-size:15px;text-align:center;margin:0">${AIT[T]?'<b>בשיחה האמיתית מה שאומרים נשלח כטקסט לבינה מלאכותית (Claude של חברת Anthropic), כדי שהדמות תענה. לא אומרים שם מלא, כתובת או פרטים רפואיים'+(T==='aime'?'. מספיק שם פרטי ועיר, ואפשר גם להמציא תשובות':'')+'.</b> הצילום והקול לא נשמרים באתר ולא נשלחים לבינה המלאכותית.':'האתר לא שומר ולא שולח את הצילום ואת הקול.'} הבנת המילים נעשית בשירות של הדפדפן (בכרום: גוגל).${SR?'':' <b>בדפדפן הזה אין הבנת מילים, רק מדידה של רצף ההברות. כדאי לפתוח בכרום.</b>'}${MOB&&SR?' <b>בטלפון המדידה של רצף ההברות היא רק הערכה. מדידה של כל הברה פועלת במחשב.</b>':''}</p></div></div>`);
     $('zmbk').onclick=()=>{d.zm=null;d.mode=null;render()};
     app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{store.set('zm-who',b.dataset.w);render()});app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.t=b.dataset.t;render()});
-    $('zmto').onchange=e=>store.set('zm-to',e.target.value);$('zmfb').onchange=e=>store.set('zm-fb',e.target.value);
-    $('zmgo').onclick=async()=>{if(AIT[p.t]&&!agreed()){p.ph='ok';return render()}$('zmgo').disabled=true;$('zms').textContent='מבקשים רשות למצלמה ולמיקרופון… לוחצים "אפשר"';
+    app.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{p.to=null;store.set('zm-to',b.dataset.to);render()});$('zmfb').onchange=e=>store.set('zm-fb',e.target.value);
+    $('zmgo').onclick=async()=>{if(!o.to){$('zmto').classList.add('ask');$('zmto').scrollIntoView({block:'center',behavior:'smooth'});$('zms').textContent='קודם בוחרים איך הדמות תפנה אליכם: כמו לאישה או כמו לגבר';return}if(AIT[p.t]&&!agreed()){p.ph='ok';return render()}$('zmgo').disabled=true;$('zms').textContent='מבקשים רשות למצלמה ולמיקרופון… לוחצים "אפשר"';
       /* the sound element is opened inside the click, so that phones let it speak later */
       const au=new Audio();try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}catch(e){}
       let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch(e){}
@@ -133,16 +170,20 @@ window.renderZoom=function(d,shell){style();
     let skip=null;/* a button that cuts what is happening now */
     const face=ZFACE($('zmcv'),{pic:PIC+o.who,who:o.who},alive);
     const T=setInterval(()=>{if(!alive()){clearInterval(T);stopAll()}},400);
+    /* the person corrects the character (or clearly talks about himself in the other gender): from now on it is right */
+    const setSex=x=>{if(!x||x===o.to)return false;o.to=p.to=x;p.hint=0;store.set('zm-to',x);return true};
+    const hearSex=t=>{const x=sexSaid(t);if(x){p.sure=true;return setSex(x)}if(p.sure)return false;p.hint=(p.hint||0)+sexHint(t);return p.hint>=2?setSex('f'):p.hint<=-2?setSex('m'):false};
+    const SORRY='סליחה, טעות שלי.';
     const stopAll=()=>{try{p.au.pause()}catch(e){}try{p.rec&&p.rec()}catch(e){}if(p.ph!=='call'||S.data!==d||d.zm!==p||S.view!=='act'){p.off&&p.off();p.off=null}};
     const finish=()=>{p.ph='end';stopAll();render()};
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     async function speak(raw,keep){if(!alive()||!raw)return;const t=say1(raw);$('zmq').textContent=plain(t);$('zml').textContent='';$('zmc').classList.add('talk');if(!keep)st('');
       const len=Math.max(1400,plain(t).length*95);let end=false;
-      const url=ttsUrl(t);if(!SFX.muted)await Promise.race([face.ready(t,url),wait(700)]);if(!alive())return;face.mode('talk');if(SFX.muted)face.speak(t,null,len);
+      const url=ttsUrl(t);if(!SFX.muted)await Promise.race([face.ready(t,url),wait(700)]);const src=W.w||SFX.muted?url:await Promise.race([manUrl(url),wait(1500).then(()=>url)]);if(!alive())return;face.mode('talk');if(SFX.muted)face.speak(t,null,len);
       await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};skip=fin;const cap=setTimeout(fin,SFX.muted?len:len*2.2+4000);
-        if(!SFX.muted){const a=p.au;a.onended=fin;a.onerror=()=>{femaleSay(t);face.speak(t,null,len);setTimeout(fin,len)};a.src=url;face.speak(t,a,len);
-          /* one recorded voice: for the man it is played deeper and slower */
-          const rt=W.w?.95:.84;a.preservesPitch=a.webkitPreservesPitch=!!W.w;a.defaultPlaybackRate=rt;a.playbackRate=rt;a.play().then(()=>{a.playbackRate=rt}).catch(e=>{if(e&&e.name==='AbortError')return;setTimeout(fin,len)})}
+        if(!SFX.muted){const a=p.au;a.onended=fin;a.onerror=()=>{femaleSay(t);face.speak(t,null,len);setTimeout(fin,len)};a._lip=url;a.src=src;face.speak(t,a,len);
+          /* one recorded voice: for the man it was made deeper (manUrl) and it is played slower */
+          const rt=W.w?.95:.86;a.preservesPitch=a.webkitPreservesPitch=!!W.w;a.defaultPlaybackRate=rt;a.playbackRate=rt;a.play().then(()=>{a.playbackRate=rt}).catch(e=>{if(e&&e.name==='AbortError')return;setTimeout(fin,len)})}
         });
       face.hush();try{p.au.pause()}catch(e){}skip=null;if(!alive())return;face.mode('idle');$('zmc').classList.remove('talk');await wait(180)}
 
@@ -179,7 +220,7 @@ window.renderZoom=function(d,shell){style();
         if(!alive()||a.cmd==='dead')return;
         if(a.cmd==='again'){await speak(raw);continue}if(a.cmd==='skip'){return}
         if(a.cmd==='quiet'){if(quiet++<1){await speak(C.wait);continue}if(quiet<4){st('כשמוכנים – עונים, או לוחצים "דילוג"');continue}await speak(C.skip);return}
-        const t=a.t,r=a.r,n=words(t);
+        const t=a.t,r=a.r,n=words(t);if(t&&hearSex(t)&&sexSaid(t)){await speak(SORRY);if(n<9){await speak(raw);continue}}
         if(!t&&r.v==='unk'){if(quiet++<2){await speak(C.nohear);continue}await speak(C.skip);return}
         if(n<5&&has(t,'_שוב_|_מה_|לא שמעתי|לא הבנתי|עוד פעם|תחזור|תחזרי')&&!react(Q,t)?.ask&&/^\s*(אפשר |תגיד |תגידי )?(שוב|מה|לא שמעתי|לא הבנתי|עוד פעם|תחזור|תחזרי)\s*$/.test(clean(t))){await speak(C.again);await speak(raw);continue}
         if(n<6&&has(t,'לא רוצה לענות|נדלג|לדלג|שאלה אחרת|שאלה הבאה')){await speak(C.skip);return}
@@ -201,27 +242,27 @@ window.renderZoom=function(d,shell){style();
     /* ----- the real conversation ----- */
     const ask=async(end,h)=>{for(let k=0;k<2;k++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),14000);
         try{const r=await fetch(window.ZOOM_AI,{method:'POST',body:JSON.stringify({who:o.who,to:o.to,top:AIT[p.t],end,v:1,h:h.slice(-24)}),signal:c.signal}),j=await r.json();if(j&&j.t){/* the recording comes together with the words: the lips can be read from it */
-          if(Array.isArray(j.p)&&j.p.length&&j.p.every(x=>x&&x.t&&x.a)){j.said=j.p.map(x=>x.t);for(const x of j.p){const u='data:audio/mpeg;base64,'+x.a;TTS_DATA[ttsHash(x.t)]=u;face.ready(x.t,u)}}return j}p.err=j&&j.e;if(/setup|key|limit|bad/.test(p.err||''))return null}catch(e){p.err='net'}finally{clearTimeout(tm)}
+          if(Array.isArray(j.p)&&j.p.length&&j.p.every(x=>x&&x.t&&x.a)){j.said=j.p.map(x=>x.t);for(const x of j.p){const u='data:audio/mpeg;base64,'+x.a;TTS_DATA[ttsHash(x.t)]=u;face.ready(x.t,u);if(!W.w)manUrl(u)}}return j}p.err=j&&j.e;if(/setup|key|limit|bad/.test(p.err||''))return null}catch(e){p.err='net'}finally{clearTimeout(tm)}
         if(!alive())return null}return null};
     /* long answers are read in parts (the voice reads up to about 200 letters at once) */
     const parts=t=>{const A=[];for(const x of t.match(/[^.!?]+[.!?]*/g)||[t]){const w=x.trim();if(!w)continue;if(A.length&&(A[A.length-1]+' '+w).length<150)A[A.length-1]+=' '+w;else A.push(w)}return A.flatMap(x=>{const B=[];while(x.length>180){let c=x.lastIndexOf(' ',170);if(c<40)c=170;B.push(x.slice(0,c));x=x.slice(c).trim()}B.push(x);return B})};
     const MAXN=12;
     async function talk(){const say=async t=>{for(const x of(p.said&&p.said.of===t?p.said.L:parts(t))){if(!alive()||p.want)break;await speak(x)}};
-      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;pre={t:x,n,end,r:ask(end,p.h.concat({r:'u',t:x}))}};fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
+      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;if(sexSaid(x))hearSex(x);pre={t:x,n,end,to:o.to,r:ask(end,p.h.concat({r:'u',t:x}))}};fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
       while(alive()){pre=null;let a=p.want?{cmd:p.want}:await listen(soon);if(p.want){a={cmd:p.want};p.want=null}if(!alive()||a.cmd==='dead')return;
         if(a.cmd==='again'){await say(q);continue}
         let t='',V=null;
         if(a.cmd==='skip'){t='(מבקש לעבור לשאלה אחרת)';tried=''}
         else{
           if(a.cmd==='quiet'||!a.t){if(a.deaf){p.err='deaf';return false}if(quiet++<2)await speak(a.cmd==='quiet'?C.wait:C.nohear);else st('כשמוכנים – עונים, או לוחצים "דילוג"');continue}
-          const r=a.r,bad=/fast|uneven|drift/.test(r.v);t=a.t;V=VERD[r.v];st(r.v==='unk'?'':V[0]+' '+V[1],V[2]);p.log.push({q,t,r,again:!!tried});
+          const r=a.r,bad=/fast|uneven|drift/.test(r.v);t=a.t;hearSex(t);V=VERD[r.v];st(r.v==='unk'?'':V[0]+' '+V[1],V[2]);p.log.push({q:plain(q),t,r,again:!!tried});
           if(o.fb!=='none'&&bad&&!tried){tried=t;await speak(pick(C[r.v],'k'+r.v),1);continue}
           V=o.fb==='none'?null:tried?(bad?C.still:r.v==='good'?C.better:null):r.v==='good'&&o.fb==='all'?pick(C.good,'kg'):null;
           /* after a second try: the longer of the two is the clearer one */
           if(tried&&words(tried)>words(t)+2)t=tried}
         tried='';quiet=0;p.h.push({r:'u',t});p.n++;
         /* Claude already thinks while the feedback is said */
-        const re=pre&&pre.t===t&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);if(V)await speak(V,1);if(!alive())return;if(!V)st('');face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
+        const re=pre&&pre.t===t&&pre.to===o.to&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);if(V)await speak(V,1);if(!alive())return;if(!V)st('');face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
         const j=await re;clearTimeout(dots);if(!alive())return;if(!j)return false;
         q=j.t;p.said=j.said?{of:q,L:j.said}:null;p.h.push({r:'a',t:q});p.want=null;await say(q);if(j.end)return true}}
     (async()=>{await wait(500);if(!p.hi){p.hi=true;await speak(C.hello);p.want=null;await speak(C.calm);p.want=null}
@@ -235,6 +276,6 @@ window.renderZoom=function(d,shell){style();
       <div class="zmr">${L.map(x=>{const V=VERD[x.r.v];return`<div><em class="${V[2]}">${V[1]}</em><b>${E(x.q)}</b>${x.again?' <small>(ניסיון שני)</small>':''}<br>${x.t?E(x.t):'<span class="muted">המילים לא זוהו</span>'}${track(x.r.T)}</div>`}).join('')}</div>
       <p class="muted" style="text-align:center;font-size:15px;margin:0">המדידה היא הערכה של המחשב, ולא במקום האוזן של קלינאית התקשורת. הסיכום לא נשמר.</p>
       <div class="row"><button class="btn leaf" id="zmnew" type="button">🎥 שיחה נוספת</button><button class="btn ghost" id="zmmn" type="button">→ לתפריט</button></div></div>`);
-    $('zmnew').onclick=()=>{d.zm={ph:'set',t:p.t};render()};$('zmmn').onclick=()=>{d.zm=null;d.mode=null;render()}}
+    $('zmnew').onclick=()=>{d.zm={ph:'set',t:p.t,to:p.to};render()};$('zmmn').onclick=()=>{d.zm=null;d.mode=null;render()}}
 };
 })();

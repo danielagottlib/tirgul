@@ -88,7 +88,7 @@ window.ZFACE=function(cv,F,alive){const Z=window.ZMESH&&ZMESH[F.who],still=match
     ready:(text,url)=>seg(text,url),
     async speak(text,a,ms){const t1=performance.now();let S=null,D0=0;const me=talk=()=>{if(!a){const q=(performance.now()-t1)/1000;return q>ms/1000?null:pose(S||(S=guess(text,ms/1000)),q)}
         if(a.paused||!a.currentTime)return null;if(!S||S.g){const D=a.duration;if(isFinite(D)&&D&&D!==D0){D0=D;S=guess(text,Math.max(.3,D-.5)).map(x=>[x[0],x[1]+.12,x[2]+.12]);S.g=1}if(!S)return null}return pose(S,a.currentTime-.02)};
-      if(a){const r=await seg(text,a.src);if(r&&talk===me)S=r}},
+      if(a){const r=await seg(text,a._lip||a.src);if(r&&talk===me)S=r}},
     hush(){talk=null},
     /* for tests */_:{step,cur,H,set:f=>talk=f,ok:()=>ok,force:(R,lid)=>{for(const k of KEYS)cur[k]=R[k]||0;cur.X=R.X}}};
   requestAnimationFrame(frame);return api};

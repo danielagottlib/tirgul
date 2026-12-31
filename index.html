@@ -701,6 +701,7 @@ body{background:#BFE6FF}
 .door.gone{display:none}
 .recbox{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .recbtn{font-size:26px;padding:18px 32px;border-radius:999px;animation:pulse 1.4s ease-in-out infinite}
+.recafter{gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}.btn.recsm{font-size:clamp(14px,3.9vw,17px);padding:9px clamp(11px,3.2vw,18px);border-radius:999px;white-space:nowrap;min-width:0}.ears.rest{animation:none}
 .recdot{font-family:var(--display);font-size:22px;color:var(--coral)}
 .meter{width:80%;height:14px;border-radius:8px;background:#EEF3F7;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--sun),var(--coral));transition:width .08s}
@@ -3225,10 +3226,10 @@ const REC={state:(navigator.mediaDevices&&window.MediaRecorder&&window.isSecureC
      close the microphone after each recording and switch back to normal playback before playing it */
   release(){try{this.stream&&this.stream.getTracks().forEach(t=>t.stop())}catch(e){}this.stream=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{SFX.wake()}catch(e){}},
   /* plays the recording through the page's sound engine (works on phones too), louder than normal */
-  play(blob){return new Promise(res=>{let fin=false;const end=()=>{if(fin)return;fin=true;res()};
-    const viaEl=()=>{const url=URL.createObjectURL(blob);const au=new Audio(url);au.onended=()=>{URL.revokeObjectURL(url);end()};au.onerror=end;au.play().catch(end);setTimeout(end,35000)};
+  play(blob){return new Promise(res=>{let fin=false,off=null;const end=()=>{if(fin)return;fin=true;if(REC.halt===halt)REC.halt=null;res()},halt=()=>{const f=off;end();try{f&&f()}catch(e){}};REC.halt=halt;
+    const viaEl=()=>{const url=URL.createObjectURL(blob);const au=new Audio(url);if(fin)return;off=()=>au.pause();au.onended=()=>{URL.revokeObjectURL(url);end()};au.onerror=end;au.play().catch(end);setTimeout(end,35000)};
     const a=SFX.engine();if(!a||!blob.arrayBuffer){viaEl();return}
-    blob.arrayBuffer().then(b=>a.decodeAudioData(b)).then(buf=>{const s=a.createBufferSource();s.buffer=buf;const g=a.createGain();g.gain.value=1.8;s.connect(g).connect(a.destination);s.onended=end;s.start();setTimeout(end,buf.duration*1000+600)}).catch(viaEl)})}
+    blob.arrayBuffer().then(b=>a.decodeAudioData(b)).then(buf=>{if(fin)return;const s=a.createBufferSource();off=()=>s.stop();s.buffer=buf;const g=a.createGain();g.gain.value=1.8;s.connect(g).connect(a.destination);s.onended=end;s.start();setTimeout(end,buf.duration*1000+600)}).catch(viaEl)})}
 };
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* recording step shown inside an overlay card; calls done() when finished (or right away if no microphone) */
@@ -3264,14 +3265,16 @@ function srListen(onLive,onDone){const SR=window.SpeechRecognition||window.webki
     const blob=await REC.record(Math.max(opts.max||0,30000),v=>{const l=host.querySelector('#lvl');if(l)l.style.width=Math.round(v*100)+'%'});
     REC.release();try{opts.onBlob&&opts.onBlob(blob)}catch(e){}if(!alive())return;
     if(opts.noPlay){done();return}
-    host.innerHTML=`<div class="recbox"><div class="recdot">🔊 שומעים את עצמנו...</div><div class="ears">👂</div></div>`;
-    await sleep(250);if(!alive())return;
-    await REC.play(blob);if(!alive())return;
-    /* "תרגול ש" (personal game): after hearing themselves the child can save the recording to the computer */
-    if(S.recDl&&blob){host.innerHTML=`<div class="recbox"><div class="row" style="justify-content:center"><button class="btn ghost" id="recDl" type="button">💾 הורדת ההקלטה</button><button class="btn sun" id="recNext" type="button">ממשיכים ←</button></div></div>`;
-      host.querySelector('#recDl').onclick=()=>{try{const ext=/mp4|m4a|aac/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm',nm=('הקלטה - תרגול ש - '+new Date().toLocaleString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.blip()}catch(e){}};
-      host.querySelector('#recNext').onclick=()=>done();return}
-    done()};
+    /* the recording is played once by itself; two small buttons below it: listen again / go on */
+    host.innerHTML=`<div class="recbox"><div class="recdot" id="recHear">🔊 שומעים את עצמנו...</div><div class="ears" id="recEars">👂</div><div class="row recafter"><button class="btn coral recsm" id="recAgain" type="button">🔊 השמעה חוזרת</button><button class="btn coral recsm" id="recNext" type="button">המשך ←</button>${S.recDl&&blob?'<button class="btn ghost recsm" id="recDl" type="button">💾 הורדת ההקלטה</button>':''}</div></div>`;
+    const q=s=>host.querySelector(s);let turn=0,over=false;
+    const hear=async first=>{const me=++turn;REC.halt&&REC.halt();q('#recHear').textContent='🔊 שומעים את עצמנו...';q('#recEars').classList.remove('rest');if(first)await sleep(250);if(over||me!==turn||!alive())return;
+      await REC.play(blob);if(over||me!==turn||!alive()||!q('#recHear'))return;q('#recHear').textContent='⭐ יופי!';q('#recEars').classList.add('rest')};
+    q('#recAgain').onclick=()=>{if(!over)hear(false)};
+    q('#recNext').onclick=()=>{if(over)return;over=true;REC.halt&&REC.halt();if(alive())done()};
+    /* "תרגול ש" (personal game): the child can also save the recording to the computer */
+    if(q('#recDl'))q('#recDl').onclick=()=>{try{const ext=/mp4|m4a|aac/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm',nm=('הקלטה - תרגול ש - '+new Date().toLocaleString('he-IL')).replace(/[\\/:*?"<>|.,]/g,'-');const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();SFX.blip()}catch(e){}};
+    hear(true)};
   /* the child starts the recording; stopping, playback and returning to the game are automatic */
   REC.granted().then(g=>{if(!alive())return;
     const first=!(g||REC.state==='ok');
@@ -3930,7 +3933,7 @@ function dragTo(el,getTarget,onDrop,noTap){
 }
 /* ---------- activities ---------- */
 let TIMERS=[];
-function clearTimers(){try{speechSynthesis.cancel()}catch(e){}REC.gen++;try{REC.stopNow&&REC.stopNow()}catch(e){}TIMERS.forEach(t=>{clearInterval(t);clearTimeout(t)});TIMERS=[];document.querySelectorAll('.overlay').forEach(o=>o.remove());S.overlay=false}
+function clearTimers(){try{speechSynthesis.cancel()}catch(e){}try{REC.halt&&REC.halt()}catch(e){}REC.gen++;try{REC.stopNow&&REC.stopNow()}catch(e){}TIMERS.forEach(t=>{clearInterval(t);clearTimeout(t)});TIMERS=[];document.querySelectorAll('.overlay').forEach(o=>o.remove());S.overlay=false}
 /* word positions (start/middle/end) apply only to the words stage; later stages use all positions.
    Clusters and substitution-sound words are practiced only when the therapist ticked them, and are kept out of everything else. */
 const EXTRA_CLUSTERS=new Set('ברוקולי כרוב כרובית טרקטור דרקון קרואסון ברז כריש בלון גלידה דלי קלפים פלמינגו פלסטר שתיים שתי שלושה שמונה שמיכה שקדים סנאי ספוג ספינה סקייטבורד פסנתר ספגטי קציצות קלמנטינה גבינה גדי זבוב זרוע זרעים צפרדע צריף צבעים צדף'.split(' '));
@@ -4293,7 +4296,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else if(!window.escTile)loadScriptOnce('police2.js?v=1',()=>{if(S.data===d&&!d.pol)render()});
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else if(!window.escTile)loadScriptOnce('police2.js?v=2',()=>{if(S.data===d&&!d.pol)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
@@ -4312,7 +4315,7 @@ function renderAct(){
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
        No spoken example (the rhythm of the computer voice is not syllable-timed); the patient records himself and can download it */
-    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=7',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
+    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=8',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');
