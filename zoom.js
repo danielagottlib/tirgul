@@ -59,8 +59,10 @@ function deepen(x,sr,k){const{H,P}=f0track(x,sr),N=x.length,per=t=>P[Math.min(P.
   let m0=0,m1=0;for(let i=0;i<N;i++){if(w[i]>1)o[i]/=w[i];m0+=x[i]*x[i];m1+=o[i]*o[i]}const G=Math.min(1.8,Math.sqrt(m0/(m1+1e-9)));let pk=0;for(let i=0;i<N;i++){o[i]*=G;pk=Math.max(pk,Math.abs(o[i]))}if(pk>.98)for(let i=0;i<N;i++)o[i]*=.98/pk;
   return o}
 function wavUrl(x,sr){const b=new DataView(new ArrayBuffer(44+x.length*2)),S=(p,s)=>{for(let i=0;i<4;i++)b.setUint8(p+i,s.charCodeAt(i))};S(0,'RIFF');b.setUint32(4,36+x.length*2,true);S(8,'WAVE');S(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);S(36,'data');b.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))}
-const MAN={};function manUrl(url){if(!/^data:/.test(url))return Promise.resolve(url);const k=url.length+url.slice(-60);return MAN[k]||(MAN[k]=(async()=>{try{const s=atob(url.slice(url.indexOf(',')+1)),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
-  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,sr=24000,c=new OC(1,1,sr),a=await new Promise((y,n)=>{const r=c.decodeAudioData(b.buffer,y,n);r&&r.catch&&r.catch(n)});return wavUrl(deepen(a.getChannelData(0),a.sampleRate,.66),a.sampleRate)}catch(e){return url}})())}
+/* the recordings end with a long silence: it is cut, so that the next sentence (or the turn of the person) comes at once */
+function tail(x,sr){const H=Math.round(sr*.01);let e=x.length;while(e>H){let q=0;for(let i=e-H;i<e;i++)q+=x[i]*x[i];if(q/H>3e-5)break;e-=H}return x.subarray(0,Math.min(x.length,e+Math.round(sr*.09)))}
+const MAN={};function manUrl(url,w){if(!/^data:/.test(url))return Promise.resolve(url);const k=(w?'w':'')+url.length+url.slice(-60);return MAN[k]||(MAN[k]=(async()=>{try{const s=atob(url.slice(url.indexOf(',')+1)),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,sr=24000,c=new OC(1,1,sr),a=await new Promise((y,n)=>{const r=c.decodeAudioData(b.buffer,y,n);r&&r.catch&&r.catch(n)});const x=tail(a.getChannelData(0),a.sampleRate);return wavUrl(w?x:deepen(x,a.sampleRate,.66),a.sampleRate)}catch(e){return url}})())}
 window.ZOOM_MAN={f0track,deepen,manUrl};
 
 /* ---------- understanding ---------- */
@@ -109,7 +111,7 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 @media(max-width:640px){.zmg{height:min(66dvh,600px);grid-template-columns:1fr;grid-template-rows:1.15fr 1fr}.zmb button{padding:9px 13px;font-size:15px}}`;document.head.appendChild(s)}
 
 window.renderZoom=function(d,shell){style();
-  if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=4',()=>loadScriptOnce('zlip.js?v=1',()=>loadScriptOnce('zlip-m.js?v=1',()=>loadScriptOnce('zmesh.js?v=1',()=>loadScriptOnce('zface.js?v=3',()=>{if(S.data===d)render()})))));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
+  if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=5',()=>loadScriptOnce('zlip.js?v=1',()=>loadScriptOnce('zlip-m.js?v=1',()=>loadScriptOnce('zmesh.js?v=1',()=>loadScriptOnce('zface.js?v=3',()=>{if(S.data===d)render()})))));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
   const p=d.zm||(d.zm={ph:'set'}),C=ZOOM_COMMON;
   const o={who:store.get('zm-who')||'a',to:p.to||store.get('zm-to')||'',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
   if(p.ph==='set')return setup();if(p.ph==='end')return summary();if(p.ph==='ok')return consent();return call();
@@ -150,7 +152,7 @@ window.renderZoom=function(d,shell){style();
       if(S.data!==d||d.zm!==p||S.view!=='act')return off();
       if(!as&&!(MOB&&SR)){off();$('zmgo').disabled=false;$('zms').textContent='המיקרופון חסום או לא מחובר. לוחצים על המנעול ליד כתובת האתר, בוחרים "אפשר" למיקרופון ומנסים שוב.';return}
       $('zms').textContent='מתחברים…';p.t=p.t||'day';const vf=AIT[p.t]||p.t;p.ai=!!AIT[p.t];p.h=[];p.n=0;let went=false;const go=()=>{if(went)return;went=true;if(S.data!==d||d.zm!==p||S.view!=='act')return off();Object.assign(p,{ph:'call',vs,as,ac,au,off,i:0,log:[]});render()};
-      loadScriptOnce('zoom-v-common.js?v=2',()=>loadScriptOnce('zoom-v-'+vf+'.js?v=1',go));setTimeout(go,window._ls&&_ls['zoom-v-'+vf+'.js?v=1']==='ok'?300:12000)}}
+      loadScriptOnce('zoom-v-common.js?v=3',()=>loadScriptOnce('zoom-v-'+vf+'.js?v=1',go));setTimeout(go,window._ls&&_ls['zoom-v-'+vf+'.js?v=1']==='ok'?300:12000)}}
 
   function call(){const TP=ZOOM_TOPICS.find(t=>t.id===(AIT[p.t]||p.t))||ZOOM_TOPICS[0],W=WHO[o.who],lim=LIM[o.pace],gen=p.gen=(p.gen||0)+1;
     const alive=()=>S.data===d&&d.zm===p&&p.gen===gen&&p.ph==='call'&&S.view==='act';
@@ -179,34 +181,34 @@ window.renderZoom=function(d,shell){style();
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     async function speak(raw,keep){if(!alive()||!raw)return;const t=say1(raw);$('zmq').textContent=plain(t);$('zml').textContent='';$('zmc').classList.add('talk');if(!keep)st('');
       const len=Math.max(1400,plain(t).length*95);let end=false;
-      const url=ttsUrl(t);if(!SFX.muted)await Promise.race([face.ready(t,url),wait(700)]);const src=W.w||SFX.muted?url:await Promise.race([manUrl(url),wait(1500).then(()=>url)]);if(!alive())return;face.mode('talk');if(SFX.muted)face.speak(t,null,len);
+      const url=ttsUrl(t);if(!SFX.muted)await Promise.race([face.ready(t,url),wait(700)]);const src=SFX.muted?url:await Promise.race([manUrl(url,W.w),wait(1500).then(()=>url)]);if(!alive())return;face.mode('talk');if(SFX.muted)face.speak(t,null,len);
       await new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};skip=fin;const cap=setTimeout(fin,SFX.muted?len:len*2.2+4000);
         if(!SFX.muted){const a=p.au;a.onended=fin;a.onerror=()=>{femaleSay(t);face.speak(t,null,len);setTimeout(fin,len)};a._lip=url;a.src=src;face.speak(t,a,len);
           /* one recorded voice: for the man it was made deeper (manUrl) and it is played slower */
           const rt=W.w?.95:.86;a.preservesPitch=a.webkitPreservesPitch=!!W.w;a.defaultPlaybackRate=rt;a.playbackRate=rt;a.play().then(()=>{a.playbackRate=rt}).catch(e=>{if(e&&e.name==='AbortError')return;setTimeout(fin,len)})}
         });
-      face.hush();try{p.au.pause()}catch(e){}skip=null;if(!alive())return;face.mode('idle');$('zmc').classList.remove('talk');await wait(180)}
+      face.hush();try{p.au.pause()}catch(e){}skip=null;if(!alive())return;face.mode('idle');$('zmc').classList.remove('talk');await wait(60)}
 
     /* listens to one answer: resolves {t: the words, r: rhythm} or {cmd} */
     function listen(early){return new Promise(res=>{if(!alive())return res({cmd:'dead'});
-      const M=meter(),t0=performance.now();let acc='',live='',last=0,first=0,over=false,rec=null,cmd=null,nudge=0,dead=!SR,tl=0,asked='';
+      const M=meter(),t0=performance.now();let acc='',live='',last=0,first=0,over=false,fin=false,rec=null,cmd=null,nudge=0,dead=!SR,tl=0,asked='';
       $('zmd').innerHTML='';face.mode('listen');$('zmme').classList.add('talk');$('zmok').disabled=false;st('🎙️ עכשיו אפשר לענות');if(p.pace!==false)$('zmpc').classList.add('on');
       const start=()=>{const r=rec=new SR();r.lang='he-IL';r.continuous=true;r.interimResults=true;
-        r.onresult=e=>{let s='';for(const x of e.results){const w=x[0].transcript.trim();/* some phones send the whole sentence again in every result */s=s&&w.startsWith(s)?w:(s+' '+w).trim()}live=s;last=performance.now();if(!first)first=last;const l=$('zml');if(l&&!over)l.textContent=(acc+' '+live).trim()};
+        r.onresult=e=>{let s='';for(const x of e.results){const w=x[0].transcript.trim();/* some phones send the whole sentence again in every result */s=s&&w.startsWith(s)?w:(s+' '+w).trim()}fin=!!(e.results.length&&e.results[e.results.length-1].isFinal);/* only new words are speech: the late confirmation of the same words does not start the waiting again */if(!last||clean(s)!==clean(live))last=performance.now();live=s;if(!first)first=last;const l=$('zml');if(l&&!over)l.textContent=(acc+' '+live).trim()};
         r.onerror=e=>{if(/not-allowed|service|language|network/.test(e.error||''))dead=true};
         r.onend=()=>{acc=(acc+' '+live).trim();live='';if(!over&&!dead&&performance.now()-t0<120000)setTimeout(()=>{if(!over)try{start()}catch(e){dead=true}},120)};
         r.start()};
       if(SR)try{start()}catch(e){dead=true}
       const done=c=>{if(over)return;over=true;cmd=c||null;clearInterval(tk);$('zmok')&&($('zmok').disabled=true);skip=null;p.rec=null;
         const me=$('zmme');me&&me.classList.remove('talk');$('zmpc')&&$('zmpc').classList.remove('on');if(!cmd){st('…');face.nod(.9)}try{rec&&rec.stop()}catch(e){}
-        setTimeout(()=>{try{rec&&rec.abort()}catch(e){}if(cmd)return res({cmd});const t=(acc+' '+live).replace(/\s+/g,' ').trim();res({t,deaf:dead,r:judge(M.N,t,lim,an?0:Math.max(0,last-first)+350)})},cmd?0:last&&performance.now()-last>1200?250:700)};
+        setTimeout(()=>{try{rec&&rec.abort()}catch(e){}if(cmd)return res({cmd});const t=(acc+' '+live).replace(/\s+/g,' ').trim();res({t,deaf:dead,r:judge(M.N,t,lim,an?0:Math.max(0,last-first)+350)})},cmd?0:last&&performance.now()-last>800?(fin?30:150):600)};
       p.rec=()=>done('dead');skip=done;let lastN=0;
       const tk=setInterval(()=>{if(!alive())return done('dead');const n=performance.now();
-        if(an&&M.feed(n,db())){const D=$('zmd'),x=document.createElement('i'),t=M.N[M.N.length-1][0];if(lastN)x.style.marginRight=Math.round(Math.max(3,Math.min(60,(t-lastN)*.09)))+'px';lastN=t;D.appendChild(x);while(D.scrollWidth>D.clientWidth+2&&D.children.length>3)D.firstChild.remove();if(M.N.length>2)tl=n}
+        if(an&&M.feed(n,db())){const D=$('zmd'),x=document.createElement('i'),t=M.N[M.N.length-1][0];const run=lastN&&t-lastN<900;if(lastN)x.style.marginRight=Math.round(Math.max(3,Math.min(60,(t-lastN)*.09)))+'px';lastN=t;D.appendChild(x);while(D.scrollWidth>D.clientWidth+2&&D.children.length>3)D.firstChild.remove();if(M.N.length>2&&run)tl=n}/* one single noise is not speech */
         const act=Math.max(last,tl);
         /* a short silence: the answer is prepared already now, in case this was the end */
-        if(early&&last&&n-act>600){const x=(acc+' '+live).replace(/\s+/g,' ').trim();if(x&&x!==asked){asked=x;early(x)}}
-        if(act&&n-act>(early?2000:2500)&&(last||M.N.length>3))return done();
+        if(early&&last&&n-act>300){const x=(acc+' '+live).replace(/\s+/g,' ').trim();if(x&&x!==asked){asked=x;early(x)}}
+        const few=words((acc+' '+live).trim())<3;if(act&&(last||M.N.length>3)&&(n-act>(last?(fin?900:1300)+(few?300:0):2500)||last&&n-last>2600))return done();
         if(!last&&M.N.length<3&&n-t0>13000&&!nudge){nudge=1;done('quiet')}
         if(n-t0>120000)done()},20)})}
 
@@ -242,14 +244,17 @@ window.renderZoom=function(d,shell){style();
     /* ----- the real conversation ----- */
     const ask=async(end,h)=>{for(let k=0;k<2;k++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),14000);
         try{const r=await fetch(window.ZOOM_AI,{method:'POST',body:JSON.stringify({who:o.who,to:o.to,top:AIT[p.t],end,v:1,h:h.slice(-24)}),signal:c.signal}),j=await r.json();if(j&&j.t){/* the recording comes together with the words: the lips can be read from it */
-          if(Array.isArray(j.p)&&j.p.length&&j.p.every(x=>x&&x.t&&x.a)){j.said=j.p.map(x=>x.t);for(const x of j.p){const u='data:audio/mpeg;base64,'+x.a;TTS_DATA[ttsHash(x.t)]=u;face.ready(x.t,u);if(!W.w)manUrl(u)}}return j}p.err=j&&j.e;if(/setup|key|limit|bad/.test(p.err||''))return null}catch(e){p.err='net'}finally{clearTimeout(tm)}
+          if(Array.isArray(j.p)&&j.p.length&&j.p.every(x=>x&&x.t&&x.a)){j.said=j.p.map(x=>x.t);for(const x of j.p){const u='data:audio/mpeg;base64,'+x.a;TTS_DATA[ttsHash(x.t)]=u;face.ready(x.t,u);manUrl(u,W.w)}}return j}p.err=j&&j.e;if(/setup|key|limit|bad/.test(p.err||''))return null}catch(e){p.err='net'}finally{clearTimeout(tm)}
         if(!alive())return null}return null};
     /* long answers are read in parts (the voice reads up to about 200 letters at once) */
     const parts=t=>{const A=[];for(const x of t.match(/[^.!?]+[.!?]*/g)||[t]){const w=x.trim();if(!w)continue;if(A.length&&(A[A.length-1]+' '+w).length<150)A[A.length-1]+=' '+w;else A.push(w)}return A.flatMap(x=>{const B=[];while(x.length>180){let c=x.lastIndexOf(' ',170);if(c<40)c=170;B.push(x.slice(0,c));x=x.slice(c).trim()}B.push(x);return B})};
-    const MAXN=12;
+    const MAXN=12,same=(a,b)=>clean(a).replace(/ /g,'')===clean(b).replace(/ /g,'');
+    const asks=t=>/^ (מה|איפה|איך|למה|כמה|מי|מתי|האם|איזה|איזו) /.test(clean(t))||has(t,'_ואת_|_ואתה_|_ומה איתך_|_ואיתך_|_ואצלך_|_ומה שלומך_|_ומה את_|_ומה אתה_');
+    /* the short words are prepared before they are needed */
+    const warm=()=>[...C.hm,...C.hq,C.th,...C.good,...C.fast,...C.uneven,...C.drift,C.better,C.still].forEach(x=>{const y=say1(x),w=ttsUrl(y);face.ready(y,w);manUrl(w,W.w)});
     async function talk(){const say=async t=>{for(const x of(p.said&&p.said.of===t?p.said.L:parts(t))){if(!alive()||p.want)break;await speak(x)}};
-      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;if(sexSaid(x))hearSex(x);pre={t:x,n,end,to:o.to,r:ask(end,p.h.concat({r:'u',t:x}))}};fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
-      while(alive()){pre=null;let a=p.want?{cmd:p.want}:await listen(soon);if(p.want){a={cmd:p.want};p.want=null}if(!alive()||a.cmd==='dead')return;
+      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;if(sexSaid(x))hearSex(x);pre={t:x,n,end,to:o.to,r:ask(end,p.h.concat({r:'u',t:x}))}};setTimeout(warm,300);fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
+      while(alive()){pre=null;if(p.n)fetch(window.ZOOM_AI).catch(()=>{});let a=p.want?{cmd:p.want}:await listen(soon);if(p.want){a={cmd:p.want};p.want=null}if(!alive()||a.cmd==='dead')return;
         if(a.cmd==='again'){await say(q);continue}
         let t='',V=null;
         if(a.cmd==='skip'){t='(מבקש לעבור לשאלה אחרת)';tried=''}
@@ -262,7 +267,8 @@ window.renderZoom=function(d,shell){style();
           if(tried&&words(tried)>words(t)+2)t=tried}
         tried='';quiet=0;p.h.push({r:'u',t});p.n++;
         /* Claude already thinks while the feedback is said */
-        const re=pre&&pre.t===t&&pre.to===o.to&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);if(V)await speak(V,1);if(!alive())return;if(!V)st('');face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
+        const re=pre&&same(pre.t,t)&&pre.to===o.to&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);const got=ms=>Promise.race([re.then(()=>true),wait(ms).then(()=>false)]);if(!V)st('');
+        if(V)await speak(V,1);else if(a.cmd!=='skip'&&!await got(40))await speak(pick(asks(t)?C.hq:C.hm,'hm'),1);if(!alive())return;if(!await got(2200)&&alive())await speak(C.th,1);if(!alive())return;face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
         const j=await re;clearTimeout(dots);if(!alive())return;if(!j)return false;
         q=j.t;p.said=j.said?{of:q,L:j.said}:null;p.h.push({r:'a',t:q});p.want=null;await say(q);if(j.end)return true}}
     (async()=>{await wait(500);if(!p.hi){p.hi=true;await speak(C.hello);p.want=null;await speak(C.calm);p.want=null}
