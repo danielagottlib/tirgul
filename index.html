@@ -1295,6 +1295,7 @@ body{background:#5E8F55}
 .pzhole{display:block}.pzup{position:absolute;left:50%;top:-.45em;transform:translateX(-50%);animation:pzin .35s ease-out}
 .pzcen.huge{top:52%;font-size:clamp(160px,34vw,340px);opacity:.9;z-index:0}
 .pzc{color:#d1495b;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.poltile0{width:100%;display:flex;align-items:center;border:4px solid #ffc933;border-radius:26px;padding:0 18px;height:clamp(110px,20vw,170px);background:#20407c center 62%/cover;color:#fff;font:inherit;font-weight:800;cursor:pointer;margin:8px 0 6px;box-shadow:0 6px 0 #c99a1b}.poltile0 span{font-size:clamp(21px,4vw,34px);text-align:right;line-height:1.2;max-width:75%}.poltile0 small{display:block;font-size:clamp(14px,2.2vw,18px);font-weight:600}
 .vwfix{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:4px solid var(--sun);border-radius:20px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}.vwfix img{width:120px;height:120px;object-fit:contain}.vwfix span{font-size:80px;line-height:1}.vwfix b{font-size:30px;line-height:1}
 .vwhand{width:150px;height:150px;object-fit:contain;border-radius:14px;background:#fff;border:3px solid var(--sun);padding:4px}span.vwhand{font-size:52px;display:flex;align-items:center;justify-content:center}
 .stray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;padding:10px;border-radius:16px;background:rgba(255,248,232,.9);border:2px dashed #E39A2D;min-height:70px}
@@ -1907,7 +1908,9 @@ function withPics(pics,js,cb){loadScriptOnce(pics,()=>loadScriptOnce(js,cb))}
 /* an internet filter can put an empty white picture instead of the hand of A or E: then the hand sign of the device is shown, never a white square */
 async function vowelCheck(){const V=window.VOWEL_IMG||{};for(const k of Object.keys(V)){const w=await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src=V[k];setTimeout(()=>r(99),3000)});if(w>=20)continue;
   try{const c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');x.font='270px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k==='a'?'✋':'🫳',180,195);V[k]=c.toDataURL('image/png')}catch(e){delete V[k]}}}
-function loadScriptOnce(src,cb){window._ls=window._ls||{};if(window._ls[src]==='ok'){cb&&cb();return}if(window._ls[src]){return}window._ls[src]='loading';const s=document.createElement('script');s.src=src;s.onload=()=>{const go=()=>{window._ls[src]='ok';cb&&cb()};if(/^vowel-img/.test(src))vowelCheck().then(go,go);else go()};s.onerror=()=>{window._ls[src]='fail'};document.head.appendChild(s)}
+/* the tiles of the policeman games are always there; until their file arrives (a slow internet) they look like this, and a touch opens the game as soon as it is here */
+function polStub(id,bg,t,sub,want){return `<button class="poltile0" id="${id}" type="button" style="background-image:linear-gradient(270deg,rgba(15,28,70,.92) 35%,rgba(15,28,70,.25)),url(scn/${bg})"><span>${t}<small>${want?'⏳ רגע, המשחק נטען ומיד נפתח…':sub}</small></span></button>`}
+function loadScriptOnce(src,cb){window._ls=window._ls||{};if(window._ls[src]==='ok'){cb&&cb();return}if(window._ls[src]){return}window._ls[src]='loading';const s=document.createElement('script');s.src=src;s.onload=()=>{const go=()=>{window._ls[src]='ok';cb&&cb()};if(/^vowel-img/.test(src))vowelCheck().then(go,go);else go()};s.onerror=()=>{s.remove();delete window._ls[src];const T=window._lt=window._lt||{};if((T[src]=(T[src]||0)+1)<=3)setTimeout(()=>loadScriptOnce(src,cb),1500*T[src])};if(/^police/.test(src))s.fetchPriority='high';document.head.appendChild(s)}
 const DFILL={plate:[0,0,0,0],pot:[22,25,56,22],bowl:[16,27,68,17],pan:[13,37,50,30],cake:[0,0,0,0],pizza:[0,0,0,0]};
 function dishArt(R,p){const k=R.kind,c=R.color||({pot:'#E9A23B',bowl:'#BFE3A5',cake:'#F7C6D9',pizza:'#E2563B',pan:'#D9472B'})[k];
   const IMG=window.DISH_IMG||{};if(IMG[k]){const f=DFILL[k]||[0,0,0,0];return `<img class="dishimg" src="${IMG[k]}" alt="">${f[2]?`<span class="dishfill" style="left:${f[0]}%;top:${f[1]}%;width:${f[2]}%;height:${f[3]}%;background:${c};opacity:${p?.25+.6*p:0}"></span>`:''}`}
@@ -4299,7 +4302,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(!window.polTile)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else if(!window.escTile)loadScriptOnce('police2.js?v=4',()=>{if(S.data===d&&!d.pol)render()});
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(d.want==='pol'&&window.polStart){d.want='';polStart(d);render();return}if(d.want==='esc'&&window.escStart){d.want='';escStart(d);render();return}if(!window.polTile)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else if(!window.escTile)loadScriptOnce('police2.js?v=4',()=>{if(S.data===d&&!d.pol)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
@@ -4307,11 +4310,11 @@ function renderAct(){
     const FUNW=[['train','🚂','רכבת שנוסעת'],['eggs','🥚','ביצים מפתיעות'],['monster','😋','המפלצון הרעב'],['frog','🐸','הצפרדע הרעבה'],['memory','🃏','זיכרון'],['line','✏️','מותחים קו']];
     shell(`<div class="card stage vh"><h2>${esc(d.game.name)}</h2>
       <div class="vhpair"><div class="vhcard">${hand('a')}<b>A</b><small>היד מורמת כמו תמרור עצור</small></div><div class="vhcard">${hand('e')}<b>E</b><small>היד כמו קערה קטנה הפוכה</small></div></div>
-      ${window.polTile?polTile():''}${window.escTile?escTile():''}<h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
+      ${window.polTile?polTile():polStub('poltile','pol-night.jpg','🚓 השוטר והגנבים','תופסים גנבים בעיר הגדולה עם E ו־A',d.want==='pol')}${window.escTile?escTile():polStub('esctile','pe-forest.jpg','🐯 הבריחה הגדולה','ההמשך: הגנבים בורחים ליער, ונמי הנמר תופס אותם! עם E ו־A ומילים עם E',d.want==='esc')}<h3 style="margin:14px 0 6px">✋ אומרים A או E</h3><p class="muted" style="text-align:center">בוחרים משחק: בכל תור רואים סימן של יד ואומרים A או E 🎉</p>
       <div class="grid">${FUN.map(f=>`<button class="tile" data-fun="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div>
       <h3 style="margin:18px 0 6px">🌳 מילים עם E: עץ · עז · אין · איך · אש · ער · עט</h3><p class="muted" style="text-align:center">ליד כל מילה יש סימן של קערה הפוכה – הרמז לאמירת E</p>
       <div class="grid">${FUNW.map(f=>`<button class="tile" data-funw="${f[0]}" type="button"><span class="big">${f[1]}</span>${f[2]}</button>`).join('')}</div></div>`);
-    {const b=document.getElementById('poltile');if(b)b.onclick=()=>{polStart(d);render()}}{const b=document.getElementById('esctile');if(b)b.onclick=()=>{escStart(d);render()}}
+    {const b=document.getElementById('poltile');if(b)b.onclick=()=>{if(window.polStart)polStart(d);else d.want='pol';render()}}{const b=document.getElementById('esctile');if(b)b.onclick=()=>{if(window.escStart)escStart(d);else d.want='esc';render()}}
     app.querySelectorAll('[data-fun]').forEach(b=>b.onclick=()=>{S.stage='vowel';S.recDl=false;startAct(b.dataset.fun,'mine')});
     app.querySelectorAll('[data-funw]').forEach(b=>b.onclick=()=>{S.stage='aeword';S.recDl=false;startAct(b.dataset.funw,'mine')});
     return;
