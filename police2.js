@@ -11,11 +11,14 @@ const WORDS=[['עֵץ','🌳'],['עֵט','🖊️'],['אֵשׁ','🔥'],['עֵז
 const WHY=['העץ בעציץ','העט הענק','הלפיד עם האש','העז הלבנה','הקומקום – יוצא ממנו אד','הינשוף – הוא ער כל הלילה!','הקופסה – אין בה כלום!','הכספת – איך פותחים אותה?'];
 const N=8,CELLS=[0,1,2,3,4,5,6,7].map(i=>({x:[15.9,38.7,61.1,83.9][i%4],y:i<4?46:89.5}));
 /* a picture that the internet filter turned into a white dot is replaced: a thief by his older picture, Nimi by another pose, a thing by its emoji */
+/* a new picture can be held for a moment by an internet filter: it is asked for again before giving up (URLS = the address that worked) */
+const URLS={},U=n=>URLS[n]||'scn/pe-'+n;
+const grab=(n,tries,gap)=>new Promise(r=>{let k=0;const go=()=>{const i=new Image(),u='scn/pe-'+n+(k?'?r='+Date.now():'');const no=()=>{if(++k>=tries)r(false);else setTimeout(go,gap*k)};i.onload=()=>{if(i.naturalWidth<20)return no();KEEP.push(i);URLS[n]=u;r(true)};i.onerror=no;i.src=u};go()});
 const BAD={},KEEP=[],ALL=[...[0,1,2,3,4,5,6,7].flatMap(i=>['t'+i+'.png','w'+i+'.png']),...[0,1,2,3,4,5].map(i=>'n'+i+'.png'),'forest.jpg','cs.png','ds.png'];let READY=false,got=0;
-const ready=Promise.race([Promise.all(ALL.map(n=>new Promise(r=>{const i=new Image();KEEP.push(i);const f=ok=>{if(!ok)BAD[n]=1;got++;const b=document.getElementById('escload');if(b)b.style.width=got/ALL.length*100+'%';r()};i.onload=()=>f(i.naturalWidth>=20);i.onerror=()=>f(false);i.src='scn/pe-'+n}))),new Promise(r=>setTimeout(r,30000))]).then(()=>{READY=true});
-const TH=i=>BAD['t'+i+'.png']?polPic('t'+i+'.png'):'scn/pe-t'+i+'.png';
-const NI=k=>{let n='n'+k+'.png';if(BAD[n])n=[5,4,0,1,2,3].map(x=>'n'+x+'.png').find(x=>!BAD[x])||n;return 'scn/pe-'+n};
-const OBJ=(i,c)=>BAD['w'+i+'.png']?`<span class="${c||''} escemo">${WORDS[i][1]}</span>`:`<img class="${c||''}" src="scn/pe-w${i}.png" alt="">`;
+const ready=Promise.race([Promise.all(ALL.map(n=>grab(n,4,1200).then(ok=>{if(!ok)BAD[n]=1;got++;const b=document.getElementById('escload');if(b)b.style.width=got/ALL.length*100+'%'}))),new Promise(r=>setTimeout(r,30000))]).then(()=>{READY=true});
+const TH=i=>BAD['t'+i+'.png']?polPic('t'+i+'.png'):U('t'+i+'.png');
+const NI=k=>{let n='n'+k+'.png';if(BAD[n])n=[5,4,0,1,2,3].map(x=>'n'+x+'.png').find(x=>!BAD[x])||n;return U(n)};
+const OBJ=(i,c)=>BAD['w'+i+'.png']?`<span class="${c||''} escemo">${WORDS[i][1]}</span>`:`<img class="${c||''}" src="${U('w'+i+'.png')}" alt="">`;
 /* where the things stand in the street and in the park (x = middle, y = feet, h = height, in % of the picture) */
 const STREET=[{bg:'night',at:[[13,95,27],[36,97,29],[61,97,28],[86,96,25]]},{bg:'park',at:[[14,96,27],[38,97,27],[62,97,22],[86,97,24]]}];
 /* the hiding places of the forest, two rounds of four */
@@ -87,7 +90,8 @@ window.renderEscape=function(d,shell){
   if(p.ph==='esc'){
     bg(polPic('jail.jpg'));W.insertAdjacentHTML('beforeend','<div class="escnight"></div>');
     const out=i=>p.cols.indexOf(i%4)<p.k,bars=cells(i=>!out(i)),men=CELLS.map((c,i)=>{if(out(i))return null;const t=fig(polPic('t'+i+'.png'),c.x,c.y-1.5,27);t.style.zIndex=3;return t});
-    const cop=fig(BAD['cs.png']?polPic('c0.png'):'scn/pe-cs.png',7,100,36,'escslp'),dog=fig(BAD['ds.png']?polPic('d0.png'):'scn/pe-ds.png',92,100,15,'escslp');cop.style.zIndex=dog.style.zIndex=7;
+    const cop=fig(BAD['cs.png']?polPic('c0.png'):U('cs.png'),7,100,36,'escslp'),dog=fig(BAD['ds.png']?polPic('d0.png'):U('ds.png'),92,100,15,'escslp');cop.style.zIndex=dog.style.zIndex=7;
+    [['cs.png',cop],['ds.png',dog]].forEach(([n,el])=>{if(BAD[n])grab(n,8,2000).then(ok=>{if(!ok)return;delete BAD[n];if(el.isConnected&&el.classList.contains('escslp'))pic(el,U(n))})});
     [[9,62],[90,82]].forEach(a=>{const z=document.createElement('span');z.className='escz';z.textContent='💤';z.style.left=a[0]+'%';z.style.top=a[1]+'%';W.appendChild(z)});
     look(50,false);
     const step=()=>{if(p.k>=4){later(async()=>{help('אוי לא! כולם ברחו!!! 😱');SFX.siren();pic(cop,polPic('c1.png'));cop.style.height='40%';cop.className='pols scare';pic(dog,polPic('d1.png'));dog.style.height='24%';dog.className='pols jump';all('.escz').forEach(z=>z.remove());await wait(2000);next('loot')},300);return}
