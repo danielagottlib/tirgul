@@ -1904,7 +1904,10 @@ const SPOS={plate:[[38,50],[62,50],[50,60],[30,58],[70,58],[50,42]],pan:[[36,40]
 /* real dish pictures (Gemini) load on demand from dishes.js; until then the drawn versions are used */
 /* a game whose pictures sit inside a script (an internet filter turns some picture files into white squares): first the pictures, then the game */
 function withPics(pics,js,cb){loadScriptOnce(pics,()=>loadScriptOnce(js,cb))}
-function loadScriptOnce(src,cb){window._ls=window._ls||{};if(window._ls[src]==='ok'){cb&&cb();return}if(window._ls[src]){return}window._ls[src]='loading';const s=document.createElement('script');s.src=src;s.onload=()=>{window._ls[src]='ok';cb&&cb()};s.onerror=()=>{window._ls[src]='fail'};document.head.appendChild(s)}
+/* an internet filter can put an empty white picture instead of the hand of A or E: then the hand sign of the device is shown, never a white square */
+async function vowelCheck(){const V=window.VOWEL_IMG||{};for(const k of Object.keys(V)){const w=await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src=V[k];setTimeout(()=>r(99),3000)});if(w>=20)continue;
+  try{const c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');x.font='270px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k==='a'?'✋':'🫳',180,195);V[k]=c.toDataURL('image/png')}catch(e){delete V[k]}}}
+function loadScriptOnce(src,cb){window._ls=window._ls||{};if(window._ls[src]==='ok'){cb&&cb();return}if(window._ls[src]){return}window._ls[src]='loading';const s=document.createElement('script');s.src=src;s.onload=()=>{const go=()=>{window._ls[src]='ok';cb&&cb()};if(/^vowel-img/.test(src))vowelCheck().then(go,go);else go()};s.onerror=()=>{window._ls[src]='fail'};document.head.appendChild(s)}
 const DFILL={plate:[0,0,0,0],pot:[22,25,56,22],bowl:[16,27,68,17],pan:[13,37,50,30],cake:[0,0,0,0],pizza:[0,0,0,0]};
 function dishArt(R,p){const k=R.kind,c=R.color||({pot:'#E9A23B',bowl:'#BFE3A5',cake:'#F7C6D9',pizza:'#E2563B',pan:'#D9472B'})[k];
   const IMG=window.DISH_IMG||{};if(IMG[k]){const f=DFILL[k]||[0,0,0,0];return `<img class="dishimg" src="${IMG[k]}" alt="">${f[2]?`<span class="dishfill" style="left:${f[0]}%;top:${f[1]}%;width:${f[2]}%;height:${f[3]}%;background:${c};opacity:${p?.25+.6*p:0}"></span>`:''}`}
