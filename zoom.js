@@ -1,5 +1,5 @@
-/* "שיחת וידאו" (דיבור בצלילים, adults): a video call with a character who asks, listens, gives feedback about the
-   syllable-timed speech (STS) and answers. The words are in zoom-data.js, the voices in zoom-v-<topic>.js.
+/* "שיחת וידאו" (דיבור בצלילים, adults): a video call with a character who asks, listens and answers. The character
+   gives no feedback about the speech and never asks to say it again (Daniela, 2026-12-31): only the dots show the syllables. The words are in zoom-data.js, the voices in zoom-v-<topic>.js.
    What was said: the browser's speech recognition. How it was said: the loudness of the microphone - every vowel is a small
    hill, so the hills give the number of syllables, the pace and how equal the distances between them are.
    Nothing is saved or uploaded by the site - except in the real conversation (topic 'ai'): there the words, as text, are sent
@@ -113,7 +113,7 @@ let css=false;function style(){if(css)return;css=true;const s=document.createEle
 window.renderZoom=function(d,shell){style();
   if(!window.ZOOM_TOPICS||!window.ZFACE){loadScriptOnce('zoom-data.js?v=5',()=>loadScriptOnce('zlip.js?v=1',()=>loadScriptOnce('zlip-m.js?v=1',()=>loadScriptOnce('zmesh.js?v=1',()=>loadScriptOnce('zface.js?v=3',()=>{if(S.data===d)render()})))));shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>');return}
   const p=d.zm||(d.zm={ph:'set'}),C=ZOOM_COMMON;
-  const o={who:store.get('zm-who')||'a',to:p.to||store.get('zm-to')||'',pace:'mid',fb:store.get('zm-fb')||'all'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
+  const o={who:store.get('zm-who')||'a',to:p.to||store.get('zm-to')||'',pace:'mid'};if(!WHO[o.who])o.who='a';if(!LIM[o.pace])o.pace='mid';
   if(p.ph==='set')return setup();if(p.ph==='end')return summary();if(p.ph==='ok')return consent();return call();
 
   /* consent before the real conversation: asked again whenever the site is opened (a device can be shared). A line without a
@@ -130,18 +130,16 @@ window.renderZoom=function(d,shell){style();
     $('zmyes').onclick=()=>{if($('zmyes').disabled)return;window._zmOK=S.code+CONSENT_V;try{logSend({code:fmtCode(S.code),ev:'הסכמה לשיחה אמיתית',game:'שיחת וידאו',target:'נוסח '+CONSENT_V})}catch(e){}p.ph='set';render();$('zmgo')&&$('zmgo').click()}}
 
   function setup(){const AI=window.ZOOM_AI&&S.code===TEST_CODE;if(AIT[p.t]&&!AI)p.t=AIT[p.t];const T=p.t||'day';['a','b'].forEach(w=>[0,1,2,'o','b'].forEach(i=>{const m=new Image();m.src=PIC+w+i+'.jpg'}));
-    const sel=(id,v,L)=>`<select class="txt" id="${id}" style="width:auto">${L.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
     shell(`<div class="card stage dad"><div class="dadtop"><button class="ghost" id="zmbk" type="button">→ לתפריט</button><h2 class="dadh">שיחת וידאו</h2><span></span></div>
       <p class="muted" style="text-align:center;margin:0">דיבור ברצף הברות: הברה אחר הברה, כל ההברות באותו אורך</p>
       <div class="zmset"><h3>עם מי מדברים?</h3><div class="zmwho">${Object.keys(WHO).map(w=>`<button type="button" data-w="${w}" class="${w===o.who?'on':''}"><img src="${PIC}${w}0.jpg" alt="">${WHO[w].n}</button>`).join('')}</div>
       <h3>איך הדמות תפנה אליכם?</h3><div class="zmto" id="zmto">${[['f','כמו לאישה'],['m','כמו לגבר']].map(x=>`<button type="button" data-to="${x[0]}" class="${o.to===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
       <h3>על מה מדברים?</h3>${[[AI?'💬 שיחה אמיתית: הדמות מבינה ועונה (ניסיון)':'',(AI?[{id:'aiopen',icon:'💬',name:'שיחה פתוחה',sub:'מדברים על כל נושא שרוצים'},{id:'ai',icon:'💬',name:'היום שלי',sub:'מספרים איך עבר היום'},{id:'aime',icon:'💬',name:'היכרות',sub:'שואלים ועונים על פרטים אישיים'}]:[])],[AI?'📋 שיחה עם שאלות מוכנות':'',ZOOM_TOPICS.filter(t=>!t.hide)]].filter(g=>g[1].length).map(g=>(g[0]?'<p class="zmgh">'+g[0]+'</p>':'')+'<div class="zmtop">'+g[1].map(t=>`<button class="dadstep${t.id===T?' on':''}" data-t="${t.id}" type="button"><span class="dn">${t.icon}</span><span class="dt"><b>${t.name}</b><small>${t.sub}</small></span></button>`).join('')+'</div>').join('')}
-      <div class="zmopt"><label>פידבק ${sel('zmfb',o.fb,[['all','אחרי כל תשובה'],['need','רק כשצריך תיקון'],['none','בלי פידבק']])}</label></div>
       <div class="row"><button class="btn leaf" id="zmgo" type="button" style="font-size:24px">🎥 מתחילים שיחה</button></div><p class="muted" id="zms" style="text-align:center;min-height:1.4em;margin:0"></p>
       <p class="muted" style="font-size:15px;text-align:center;margin:0">${AIT[T]?'<b>בשיחה האמיתית מה שאומרים נשלח כטקסט לבינה מלאכותית (Claude של חברת Anthropic), כדי שהדמות תענה. לא אומרים שם מלא, כתובת או פרטים רפואיים'+(T==='aime'?'. מספיק שם פרטי ועיר, ואפשר גם להמציא תשובות':'')+'.</b> הצילום והקול לא נשמרים באתר ולא נשלחים לבינה המלאכותית.':'האתר לא שומר ולא שולח את הצילום ואת הקול.'} הבנת המילים נעשית בשירות של הדפדפן (בכרום: גוגל).${SR?'':' <b>בדפדפן הזה אין הבנת מילים, רק מדידה של רצף ההברות. כדאי לפתוח בכרום.</b>'}${MOB&&SR?' <b>בטלפון המדידה של רצף ההברות היא רק הערכה. מדידה של כל הברה פועלת במחשב.</b>':''}</p></div></div>`);
     $('zmbk').onclick=()=>{d.zm=null;d.mode=null;render()};
     app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{store.set('zm-who',b.dataset.w);render()});app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.t=b.dataset.t;render()});
-    app.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{p.to=null;store.set('zm-to',b.dataset.to);render()});$('zmfb').onchange=e=>store.set('zm-fb',e.target.value);
+    app.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{p.to=null;store.set('zm-to',b.dataset.to);render()});
     $('zmgo').onclick=async()=>{if(!o.to){$('zmto').classList.add('ask');$('zmto').scrollIntoView({block:'center',behavior:'smooth'});$('zms').textContent='קודם בוחרים איך הדמות תפנה אליכם: כמו לאישה או כמו לגבר';return}if(AIT[p.t]&&!agreed()){p.ph='ok';return render()}$('zmgo').disabled=true;$('zms').textContent='מבקשים רשות למצלמה ולמיקרופון… לוחצים "אפשר"';
       /* the sound element is opened inside the click, so that phones let it speak later */
       const au=new Audio();try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}catch(e){}
@@ -217,7 +215,7 @@ window.renderZoom=function(d,shell){style();
     $('zmcm').onclick=()=>{const t=p.vs&&p.vs.getVideoTracks()[0];if(t){t.enabled=!t.enabled;$('zmcm').style.opacity=t.enabled?1:.5}};
 
     /* one question until its answer is finished; follow = the character's own question inside an answer */
-    async function turn(Q,raw,follow){let tried=null,quiet=0,more=false;await speak(raw);
+    async function turn(Q,raw,follow){let quiet=0,more=false;await speak(raw);
       for(;;){if(!alive())return;let a=p.want?{cmd:p.want}:await listen();if(p.want){a={cmd:p.want};p.want=null}
         if(!alive()||a.cmd==='dead')return;
         if(a.cmd==='again'){await speak(raw);continue}if(a.cmd==='skip'){return}
@@ -226,15 +224,8 @@ window.renderZoom=function(d,shell){style();
         if(!t&&r.v==='unk'){if(quiet++<2){await speak(C.nohear);continue}await speak(C.skip);return}
         if(n<5&&has(t,'_שוב_|_מה_|לא שמעתי|לא הבנתי|עוד פעם|תחזור|תחזרי')&&!react(Q,t)?.ask&&/^\s*(אפשר |תגיד |תגידי )?(שוב|מה|לא שמעתי|לא הבנתי|עוד פעם|תחזור|תחזרי)\s*$/.test(clean(t))){await speak(C.again);await speak(raw);continue}
         if(n<6&&has(t,'לא רוצה לענות|נדלג|לדלג|שאלה אחרת|שאלה הבאה')){await speak(C.skip);return}
-        const bad=/fast|uneven|drift/.test(r.v),V=VERD[r.v];st(r.v==='unk'?'':V[0]+' '+V[1],V[2]);
-        p.log.push({q:plain(say1(raw)),t,r,again:!!tried});
-        if(o.fb!=='none'){
-          if(bad&&!tried){tried=t||' ';await speak(pick(C[r.v],'k'+r.v),1);continue}
-          if(tried){if(bad)await speak(C.still,1);else if(r.v==='good')await speak(C.better,1)}
-          else if(r.v==='good'&&o.fb==='all')await speak(pick(C.good,'kg'),1)}
-        /* the meaning: from the clearer of the two tries */
-        const tx=[t,tried||''].find(x=>x.trim()&&!follow&&react(Q,x)&&(Q.r||[]).some(k=>has(x,k[0])))||t||tried||'';
-        if(!follow&&!more&&!tried&&n&&n<3&&r.v==='unk'&&p.i%2&&TP.id!=='call'&&!(react(Q,tx)||{}).ask){more=true;await speak(pick(C.more,'km'));continue}
+        st('');p.log.push({q:plain(say1(raw)),t,r});const tx=t;
+        if(!follow&&!more&&n&&n<3&&r.v==='unk'&&p.i%2&&TP.id!=='call'&&!(react(Q,tx)||{}).ask){more=true;await speak(pick(C.more,'km'));continue}
         if(has(tx,'כואב|נפטר|בית חולים|בבית החולים|אשפוז|ניתוח')){await speak(C.pain);return}
         const R=follow?{t:pick(C.ok,'ko')}:react(Q,tx)||{t:pick(C.ok,'ko')};
         if(R.ask){await turn({r:[]},R.t,true);return}
@@ -251,24 +242,19 @@ window.renderZoom=function(d,shell){style();
     const MAXN=12,same=(a,b)=>clean(a).replace(/ /g,'')===clean(b).replace(/ /g,'');
     const asks=t=>/^ (מה|איפה|איך|למה|כמה|מי|מתי|האם|איזה|איזו) /.test(clean(t))||has(t,'_ואת_|_ואתה_|_ומה איתך_|_ואיתך_|_ואצלך_|_ומה שלומך_|_ומה את_|_ומה אתה_');
     /* the short words are prepared before they are needed */
-    const warm=()=>[...C.hm,...C.hq,C.th,...C.good,...C.fast,...C.uneven,...C.drift,C.better,C.still].forEach(x=>{const y=say1(x),w=ttsUrl(y);face.ready(y,w);manUrl(w,W.w)});
+    const warm=()=>[...C.hm,...C.hq,C.th].forEach(x=>{const y=say1(x),w=ttsUrl(y);face.ready(y,w);manUrl(w,W.w)});
     async function talk(){const say=async t=>{for(const x of(p.said&&p.said.of===t?p.said.L:parts(t))){if(!alive()||p.want)break;await speak(x)}};
-      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,tried='',quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;if(sexSaid(x))hearSex(x);pre={t:x,n,end,to:o.to,r:ask(end,p.h.concat({r:'u',t:x}))}};setTimeout(warm,300);fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
+      if(!p.h.length)p.h.push({r:'a',t:plain(say1(TP.qs[0].q))});let q=p.h[p.h.length-1].t,quiet=0,pre=null;const soon=x=>{if(pre&&pre.n>=3)return;const n=(pre?pre.n:0)+1,end=p.n+1>=MAXN;if(sexSaid(x))hearSex(x);pre={t:x,n,end,to:o.to,r:ask(end,p.h.concat({r:'u',t:x}))}};setTimeout(warm,300);fetch(window.ZOOM_AI).catch(()=>{});await(p.n?say(q):speak(TP.qs[0].q));
       while(alive()){pre=null;if(p.n)fetch(window.ZOOM_AI).catch(()=>{});let a=p.want?{cmd:p.want}:await listen(soon);if(p.want){a={cmd:p.want};p.want=null}if(!alive()||a.cmd==='dead')return;
         if(a.cmd==='again'){await say(q);continue}
-        let t='',V=null;
-        if(a.cmd==='skip'){t='(מבקש לעבור לשאלה אחרת)';tried=''}
+        let t='';
+        if(a.cmd==='skip'){t='(מבקש לעבור לשאלה אחרת)'}
         else{
           if(a.cmd==='quiet'||!a.t){if(a.deaf){p.err='deaf';return false}if(quiet++<2)await speak(a.cmd==='quiet'?C.wait:C.nohear);else st('כשמוכנים – עונים, או לוחצים "דילוג"');continue}
-          const r=a.r,bad=/fast|uneven|drift/.test(r.v);t=a.t;hearSex(t);V=VERD[r.v];st(r.v==='unk'?'':V[0]+' '+V[1],V[2]);p.log.push({q:plain(q),t,r,again:!!tried});
-          if(o.fb!=='none'&&bad&&!tried){tried=t;await speak(pick(C[r.v],'k'+r.v),1);continue}
-          V=o.fb==='none'?null:tried?(bad?C.still:r.v==='good'?C.better:null):r.v==='good'&&o.fb==='all'?pick(C.good,'kg'):null;
-          /* after a second try: the longer of the two is the clearer one */
-          if(tried&&words(tried)>words(t)+2)t=tried}
-        tried='';quiet=0;p.h.push({r:'u',t});p.n++;
-        /* Claude already thinks while the feedback is said */
-        const re=pre&&same(pre.t,t)&&pre.to===o.to&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);const got=ms=>Promise.race([re.then(()=>true),wait(ms).then(()=>false)]);if(!V)st('');
-        if(V)await speak(V,1);else if(a.cmd!=='skip'&&!await got(40))await speak(pick(asks(t)?C.hq:C.hm,'hm'),1);if(!alive())return;if(!await got(2200)&&alive())await speak(C.th,1);if(!alive())return;face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
+          t=a.t;hearSex(t);p.log.push({q:plain(q),t,r:a.r})}
+        quiet=0;p.h.push({r:'u',t});p.n++;
+        const re=pre&&same(pre.t,t)&&pre.to===o.to&&pre.end===(p.n>=MAXN)?pre.r.then(j=>j||ask(p.n>=MAXN,p.h)):ask(p.n>=MAXN,p.h);const got=ms=>Promise.race([re.then(()=>true),wait(ms).then(()=>false)]);st('');
+        if(a.cmd!=='skip'&&!await got(40))await speak(pick(asks(t)?C.hq:C.hm,'hm'),1);if(!alive())return;if(!await got(2200)&&alive())await speak(C.th,1);if(!alive())return;face.mode('think');const dots=setTimeout(()=>{if(alive())st(W.w?'מיכל חושבת…':'אבנר חושב…')},600);
         const j=await re;clearTimeout(dots);if(!alive())return;if(!j)return false;
         q=j.t;p.said=j.said?{of:q,L:j.said}:null;p.h.push({r:'a',t:q});p.want=null;await say(q);if(j.end)return true}}
     (async()=>{await wait(500);if(!p.hi){p.hi=true;await speak(C.hello);p.want=null;await speak(C.calm);p.want=null}
@@ -279,7 +265,7 @@ window.renderZoom=function(d,shell){style();
   function summary(){const L=p.log||[],g=L.filter(x=>x.r.v==='good').length,m=L.filter(x=>x.r.v!=='unk').length;
     shell(`<div class="card stage dad"><h2 class="dadh">סיכום השיחה</h2>${p.err&&AIT[p.t]?`<p class="muted" style="text-align:center;margin:0">השיחה האמיתית נקטעה (${E({setup:'חסר מפתח',key:'המפתח לא תקין או שאין יתרה',limit:'נגמרה המכסה להיום',busy:'השירות עמוס',deaf:'הדפדפן לא מזהה דיבור',net:'אין קשר לשירות'}[p.err]||'תקלה בשירות')})</p>`:''}<p style="text-align:center;font-size:20px;margin:0">${m?`<b>${g} מתוך ${m}</b> תשובות נאמרו ברצף הברות`:'השיחה הסתיימה'}</p>
       ${L.some(x=>x.r.T.length>1)?'<p class="muted" style="text-align:center;margin:0">כל נקודה היא הברה. מרווחים שווים = דיבור ברצף הברות</p>':''}
-      <div class="zmr">${L.map(x=>{const V=VERD[x.r.v];return`<div><em class="${V[2]}">${V[1]}</em><b>${E(x.q)}</b>${x.again?' <small>(ניסיון שני)</small>':''}<br>${x.t?E(x.t):'<span class="muted">המילים לא זוהו</span>'}${track(x.r.T)}</div>`}).join('')}</div>
+      <div class="zmr">${L.map(x=>{const V=VERD[x.r.v];return`<div><em class="${V[2]}">${V[1]}</em><b>${E(x.q)}</b><br>${x.t?E(x.t):'<span class="muted">המילים לא זוהו</span>'}${track(x.r.T)}</div>`}).join('')}</div>
       <p class="muted" style="text-align:center;font-size:15px;margin:0">המדידה היא הערכה של המחשב, ולא במקום האוזן של קלינאית התקשורת. הסיכום לא נשמר.</p>
       <div class="row"><button class="btn leaf" id="zmnew" type="button">🎥 שיחה נוספת</button><button class="btn ghost" id="zmmn" type="button">→ לתפריט</button></div></div>`);
     $('zmnew').onclick=()=>{d.zm={ph:'set',t:p.t,to:p.to};render()};$('zmmn').onclick=()=>{d.zm=null;d.mode=null;render()}}

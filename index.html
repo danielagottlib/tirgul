@@ -1842,7 +1842,7 @@ body.adult .top .stars,body.adult .stars,body.adult #album,body.adult .stickerpo
   <div class="w-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="wrap" id="app"></div>
-<script src="avatar.js?v=3"></script><script src="mygames.js?v=39"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
+<script src="avatar.js?v=3"></script><script src="mygames.js?v=40"></script><script>document.write('<script src="assign.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="blocked.js?t='+Date.now()+'"><\/script>')</script><script>document.write('<script src="gifts.js?t='+Date.now()+'"><\/script>')</script><script src="scenes-a.js?v=2"></script><script src="scenes-b.js"></script><script src="scenes-c.js"></script>
 <script>
 /* ---------- data ---------- */
 const SOUNDS=[
@@ -4275,10 +4275,12 @@ function renderAct(){
   /* the policeman game with ש sentences: a tile inside "תרגול ש" and a personal game of its own (kind 'polsh'); tk.js = the games of ט / כ and ד / ג in one word */
   if(S.act==='mine'&&['shpractice','polsh','polr','polts'].includes(d.game.kind)){if(!window.renderPolice)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else{if(['polsh','polr','polts'].includes(d.game.kind)&&!d.pol){const m={polr:'r',polts:'ts'}[d.game.kind]||'sh';S.sound=SOUNDS.findIndex(s=>s.id===m);polStart(d,m)}if(d.pol){renderPolice(d,shell);return}}
     if(['polsh','polr','polts'].includes(d.game.kind)){shell('<div class="card stage"><p class="muted" style="text-align:center">🚓 ⏳</p></div>');return}}
+  /* the tiger game of one child: words and sentences (police2.js, PACK) */
+  if(S.act==='mine'&&d.game.kind==='polrk'){const again=()=>{if(S.data===d)render()};if(window.renderPolice&&window.escStart){if(!d.pol)escStart(d,'rk');renderPolice(d,shell);return}if(!window.renderPolice)loadScriptOnce('police.js?v=11',again);else loadScriptOnce('police2.js?v=5',again);shell('<div class="card stage"><p class="muted" style="text-align:center">🐯 ⏳</p></div>');return}
   /* the daily training programme: exercises one after the other (plan.js) */
   if(S.act==='mine'&&(d.plan||d.game.kind==='plan')){if(window.renderPlan){renderPlan(d,shell);return}loadScriptOnce('plan.js?v=14',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧩 ⏳</p></div>');return}
   /* the camera game: played with a closed mouth, breathing through the nose (cam.js) */
-  if(S.act==='mine'&&d.game.kind==='sfr'){if(window.renderSfr){renderSfr(d,shell);return}loadScriptOnce('sfr.js?v=5',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📒 ⏳</p></div>');return}
+  if(S.act==='mine'&&d.game.kind==='sfr'){if(window.renderSfr){renderSfr(d,shell);return}loadScriptOnce('sfr.js?v=6',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📒 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='kpt'){if(window.renderKpt){renderKpt(d,shell);return}loadScriptOnce('kpt.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🧵 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='gur'){if(window.renderGur){renderGur(d,shell);return}loadScriptOnce('gur.js?v=3',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🐶 ⏳</p></div>');return}
   if(S.act==='mine'&&d.game.kind==='camnose'){if(window.renderCam){renderCam(d,shell);return}loadScriptOnce('cam.js?v=8',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">📷 ⏳</p></div>');return}
@@ -4302,7 +4304,7 @@ function renderAct(){
   if(S.act==='mine'&&['rfinal','rstart','zohar'].includes(d.game.kind)){if(d.pz){pzGame(d,shell);return}
     pzMenu(d,shell,{rfinal:[['🔚 ר בסוף מילה','משפטים עם מילים שנגמרות ב־ר: אוֹר, הַר, בּוֹר, חֲמוֹר, צִפּוֹר…','rfin'],['☝️ רק','','rak']],rstart:[['🔝 ר בתחילת מילה','משפטים עם מילים שמתחילות ב־ר: רוֹנִי, רִימוֹן, רוֹבּוֹט, רָקֵטָה…','rinit']],zohar:[['✨ זוהרות ומהירות','','zohar']]}[d.game.kind]);return}
   if(S.act==='mine'&&d.game.kind==='vowelhand'){
-    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(d.want==='pol'&&window.polStart){d.want='';polStart(d);render();return}if(d.want==='esc'&&window.escStart){d.want='';escStart(d);render();return}if(!window.polTile)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else if(!window.escTile)loadScriptOnce('police2.js?v=4',()=>{if(S.data===d&&!d.pol)render()});
+    if(d.pol&&window.renderPolice){renderPolice(d,shell);return}if(d.want==='pol'&&window.polStart){d.want='';polStart(d);render();return}if(d.want==='esc'&&window.escStart){d.want='';escStart(d);render();return}if(!window.polTile)loadScriptOnce('police.js?v=11',()=>{if(S.data===d)render()});else if(!window.escTile)loadScriptOnce('police2.js?v=5',()=>{if(S.data===d&&!d.pol)render()});
     /* vowels A / E with hand signs (raw vowels only): A = the hand raised flat like a stop sign, E = the hand like a small
        upside-down bowl. The child picks a fun game; in it every turn shows a hand sign and the child says A or E */
     const H=window.VOWEL_IMG||{},hand=v=>H[v]?`<img src="${H[v]}" alt="">`:`<span class="vhe">${v==='a'?'✋':'🫳'}</span>`;
@@ -4321,7 +4323,7 @@ function renderAct(){
   }  if(S.act==='mine'&&d.game.kind==='sylspeech'){
     /* "דיבור בצלילים" (adults): a picture card, the sentence, and under each word one big circle for every syllable.
        No spoken example (the rhythm of the computer voice is not syllable-timed); the patient records himself and can download it */
-    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=9',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
+    if(!d.mode){sylMenu(d,shell);return}if(d.mode==='zoom'){if(window.renderZoom)renderZoom(d,shell);else{loadScriptOnce('zoom.js?v=10',()=>{if(S.data===d)render()});shell('<div class="card stage"><p class="muted" style="text-align:center">🎥 ⏳</p></div>')}return}if(d.mode!=='cards'){sylMore(d,shell);return}
     const P=window.SYL_IMG;if(!P){shell('<div class="card stage dad"><p class="muted">טוען את הכרטיסיות...</p></div>');return}
     const N=SYL_CARDS.length,c=SYL_CARDS[d.k];
     let n=0;const words=c.t.split(' ').map((w,i)=>`<span class="sylw"><b>${esc(w)}</b><span class="syld">${Array.from({length:c.s[i]},()=>`<i data-n="${n++}"></i>`).join('')}</span></span>`).join('');
