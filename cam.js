@@ -35,17 +35,26 @@ const load1=k=>pend[k]||(pend[k]=new Promise(r=>{const i=new Image();i.onload=i.
 const pics=K=>Promise.race([Promise.all((K||BASE).map(load1)),new Promise(r=>setTimeout(r,20000))]).then(()=>{(K||BASE).forEach(k=>{if(!IMG[k]&&ALT[k]){const a=ALT[k].find(x=>IMG[x]);if(a)IMG[k]=IMG[a]}})});
 
 /* ---- the camera and the lips ---- */
-let LM=null,lmP=null,stream=null,vid=null;
+let LM=null,lmP=null,stream=null,vid=null,kind='',mkLM=null;
 const engine=()=>lmP||(lmP=(async()=>{const m=await import(LIB+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(LIB+'/wasm');
-  const mk=g=>m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:g},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.4,minFacePresenceConfidence:.35,minTrackingConfidence:.35});
-  try{LM=await mk('GPU')}catch(e){LM=await mk('CPU')}return LM})().catch(e=>{lmP=null;throw e}));
+  const mk=mkLM=g=>m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:g},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.4,minFacePresenceConfidence:.35,minTrackingConfidence:.35});
+  const cpu=store.get('cam-eng')==='CPU';try{if(cpu)throw 0;LM=await mk('GPU');kind='GPU'}catch(e){LM=await mk('CPU');kind='CPU'}return LM})().catch(e=>{lmP=null;throw e}));
 const stopCam=()=>{try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;if(vid){vid.srcObject=null;vid=null}};
 const startCam=async()=>{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
   vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.autoplay=true;vid.srcObject=stream;await vid.play()};
+/* on some phones the graphics chip gives wrong points of the face: the same work is then done without it, and the phone remembers it */
+const useCPU=async()=>{const old=LM,n=await mkLM('CPU');LM=n;kind='CPU';store.set('cam-eng','CPU');try{old&&old.close()}catch(e){}};
+/* a phone can freeze the camera (a call, a message, the screen going dark): a frozen picture must never count as a closed mouth.
+   fresh() = a new picture came; stuck() = how long there was none, and it also wakes the camera up */
+const LIVE={t:0,try:0,busy:0,n:0};const fresh=()=>{LIVE.t=LIVE.try=performance.now();LIVE.k=0},
+stuck=(host,ok)=>{const now=performance.now(),d=now-LIVE.t;if(d>1200&&!document.hidden&&!LIVE.busy&&now-LIVE.try>1300){LIVE.try=now;LIVE.k=(LIVE.k||0)+1;if(LIVE.k===1){LIVE.n++;try{vid&&vid.play().catch(()=>{})}catch(e){}}
+  else{LIVE.busy=1;startCam().then(()=>{if(!ok())return stopCam();const h=host();if(h)h.replaceChildren(vid);vid.play().catch(()=>{})}).catch(()=>{}).then(()=>{LIVE.busy=0;LIVE.try=performance.now()+2500})}}return d};
 /* how open the mouth is, relative to the distance between the eyes: null = no face, -1 = too far away.
    Measured between the inner edges of the lips at three places; the eyes do not move when the jaw drops */
-let lastT=-1;
-const gap=()=>{if(!LM||!vid||vid.readyState<2)return undefined;if(vid.currentTime===lastT)return undefined;lastT=vid.currentTime;
+let lastT=-1,lastH=0,hx=null;
+/* the clock of a frozen camera can go on, so the picture itself is checked: a living camera never gives exactly the same picture twice */
+const mark=()=>{try{if(!hx){const c=document.createElement('canvas');c.width=64;c.height=48;hx=c.getContext('2d',{willReadFrequently:true});hx.imageSmoothingEnabled=false}hx.drawImage(vid,0,0,64,48);const a=hx.getImageData(0,0,64,48).data;let h=7;for(let i=0;i<a.length;i++)h=(h*31+a[i])|0;return h}catch(e){return Math.random()}};
+const gap=()=>{if(!LM||!vid||vid.readyState<2)return undefined;if(vid.currentTime===lastT)return undefined;lastT=vid.currentTime;const hh=mark();if(hh===lastH)return undefined;lastH=hh;
   const r=LM.detectForVideo(vid,performance.now()),f=r.faceLandmarks&&r.faceLandmarks[0];if(!f)return null;const w=vid.videoWidth,h=vid.videoHeight;
   /* the lips are measured flat (no depth), otherwise a small opening is swallowed */const D=(a,b,z)=>Math.hypot((f[a].x-f[b].x)*w,(f[a].y-f[b].y)*h,z?(f[a].z-f[b].z)*w:0),eye=D(33,263,1);if(eye<w*.07)return -1;
   return (D(13,14)+D(82,87)+D(312,317))/3/eye};
@@ -84,12 +93,21 @@ window.renderCam=function(d,shell){
 
   /* learn how this child's closed mouth looks, so that the check fits every face */
   function calib(){shell(`<div class="card stage" style="text-align:center"><h2 id="cmh">סוגרים את הפה בנעימות ונושמים מהאף ${LIPS}</h2><div class="cmcal" id="cmcal"></div><div class="cmbar"><i id="cmb"></i></div><p class="muted" id="cmst" style="min-height:1.5em">מסתכלים למצלמה ומחכים רגע</p><div class="row"><button class="ghost" id="cmbk" type="button">→ חזרה להתחלה</button></div></div>`);
-    $('cmbk').onclick=back;$('cmcal').appendChild(vid);vid.play().catch(()=>{});let s=[],t0=performance.now(),bad=0;
+    $('cmbk').onclick=back;$('cmcal').appendChild(vid);vid.play().catch(()=>{});fresh();let s=[],t0=performance.now(),step=1,O3=[],o0=0,sw=0;
+    /* step 2: the camera has to see one big opening before the game starts; if it does not, the phone changes to the other way of looking */
+    const opened=g=>{const st=cmst,now=performance.now();if(sw===1)return;if(g===null||g===-1){st.textContent=g===null?'לא רואה את הפנים. מסתכלים למצלמה':'קצת רחוק – מתקרבים';o0+=90;return}O3.push(g-p.base);if(O3.length>3)O3.shift();const v=med(O3);$('cmb').style.width=Math.max(4,Math.min(100,v/.06*100))+'%';
+      if(O3.length===3&&v>.06){p.ph='play';SFX.good();render();return}
+      if(now-o0>9000){if(kind==='GPU'){sw=1;st.textContent='רגע, בודקים שוב…';useCPU().catch(()=>{}).then(()=>{sw=2;kind='CPU';O3=[];o0=performance.now()})}
+        else{st.innerHTML='המצלמה עוד לא רואה את הפה נפתח. מחזיקים את הטלפון מול הפנים, מול האור, ופותחים פה גדול.<br>';if(!$('cmpar')){const b=document.createElement('button');b.id='cmpar';b.type='button';b.className='ghost';b.textContent='בלי מצלמה: ההורה עוצר בכפתור';b.onclick=()=>{stopCam();p.man=true;p.ph='play';render()};$('cmbk').after(b)}o0=now;sw=3}}
+      else if(sw!==3)st.textContent='פותחים פה גדול, כמו פיהוק'};
     const tick=()=>{if(!alive()||p.ph!=='cal')return;let g;try{g=gap()}catch(e){g=null}
-      if(g!==undefined){const st=$('cmst');if(g===null||g===-1){s=[];st.textContent=g===null?'לא רואה את הפנים. מתקרבים ומסתכלים למצלמה':'קצת רחוק – מתקרבים';$('cmcal').className='cmcal'}
+      if(g===undefined){if(stuck(()=>$('cmcal'),()=>alive()&&(p.ph==='cal'||p.ph==='play'))>1500)$('cmst').textContent='המצלמה נתקעה. מפעילים אותה שוב…'}
+      else fresh();
+      if(g!==undefined&&step===2){opened(g);if(p.ph!=='cal')return}
+      else if(g!==undefined){const st=$('cmst');if(g===null||g===-1){s=[];st.textContent=g===null?'לא רואה את הפנים. מתקרבים ומסתכלים למצלמה':'קצת רחוק – מתקרבים';$('cmcal').className='cmcal'}
         else if(g>(performance.now()-t0>15000?.035:.02)){/* measured: closed lips .002, lips 2 mm apart .028 - so parted lips are never learned as 'closed' */s=[];st.textContent='הפה עוד קצת פתוח. סוגרים בנעימות 😊';$('cmcal').className='cmcal'}
         else{s.push(g);if(s.length>1&&Math.max(...s)-Math.min(...s)>.02)s=s.slice(-3);st.textContent='מצוין! ממשיכים ככה…';$('cmcal').className='cmcal ok'}
-        $('cmb').style.width=Math.min(100,s.length/18*100)+'%';if(s.length>=18){const o=[...s].sort((a,b)=>a-b);p.base=Math.min(.03,med(s));p.noise=o[14]-o[3];p.ph='play';SFX.good();render();return}}
+        $('cmb').style.width=Math.min(100,s.length/18*100)+'%';if(s.length>=18){const o=[...s].sort((a,b)=>a-b);p.base=Math.min(.03,med(s));p.noise=o[14]-o[3];SFX.good();step=2;o0=performance.now();$('cmh').textContent='ועכשיו בודקים: פותחים פה גדול 😮';$('cmcal').className='cmcal';$('cmb').style.width='0';st.textContent='פותחים פה גדול, כמו פיהוק'}}
       setTimeout(tick,90)};tick()}
 
   function play(){
@@ -102,11 +120,11 @@ window.renderCam=function(d,shell){
     const px=PH?105:230;
     /* the lips: open for a moment (.2 s, .35 s when less strict) = stop, closed for .25 s = go on */
     const HI=sensOf()==='high';let [op,cl]=SENS[sensOf()];if(HI){op=Math.max(op,Math.min(.016,(p.noise||0)*2.5));cl=op*.65}let B=p.base||0,since=0,L3=[],want=null,noF=0;
-    const set=(open,why)=>{if(G.open===open&&G.why===why)return;if(open&&!G.open&&G.seen&&why==='mouth')G.opens++;const ch=G.open!==open;G.open=open;G.why=why;O.classList.toggle('off',open);$('cmm').innerHTML=why==='face'?'👀 לא רואים את הפנים<small>מסתכלים אל המצלמה</small>':why==='far'?'👀 קצת רחוק<small>מתקרבים אל המצלמה</small>':'סוגרים את הפה<small>נושמים מהאף – '+(TH?TH.go:'וממשיכים לעוף!')+'</small>'+LIPS;
+    const set=(open,why)=>{if(G.open===open&&G.why===why)return;if(open&&!G.open&&G.seen&&why==='mouth')G.opens++;const ch=G.open!==open;G.open=open;G.why=why;O.classList.toggle('off',open);$('cmm').innerHTML=why==='face'?'👀 לא רואים את הפנים<small>מסתכלים אל המצלמה</small>':why==='cam'?'📷 המצלמה נתקעה<small>רגע, מפעילים אותה שוב</small>':why==='far'?'👀 קצת רחוק<small>מתקרבים אל המצלמה</small>':'סוגרים את הפה<small>נושמים מהאף – '+(TH?TH.go:'וממשיכים לעוף!')+'</small>'+LIPS;
       if(open){G.streak=0;if(ch)SFX.boing&&SFX.boing()}else{G.seen=true;if(ch)SFX.whoosh&&SFX.whoosh()}};
     O.classList.toggle('off',G.open);if(G.open)$('cmm').innerHTML=LIPS+'<small>הפה סגור – ויוצאים לדרך!</small>';
     if(p.man){const b=$('cmtog');b.onclick=()=>{set(!G.open,'mouth');b.innerHTML=G.open?LIPS+' הפה סגור – ממשיכים':'😮 הפה נפתח – לעצור';b.className='btn cmman '+(G.open?'leaf':'coral')}}
-    else{const look=()=>{if(!alive()||p.ph!=='play'||!cv.isConnected)return;let g;try{g=gap()}catch(e){g=null}const now=performance.now();if(g===undefined){if(!stream||!stream.active){set(true,'face')}setTimeout(look,50);return}
+    else{fresh();LIVE.n=0;const look=()=>{if(!alive()||p.ph!=='play'||!cv.isConnected)return;let g;try{g=gap()}catch(e){g=null}const now=performance.now();if(g===undefined){if(stuck(()=>$('cmf'),()=>alive()&&p.ph==='play')>1200){set(true,'cam');want=null;L3=[]}setTimeout(look,50);return}fresh();
         p.last=g;let w;if(g===null||g===-1){noF=noF||now;if(now-noF>900){set(true,g===null?'face':'far');want=null}}else{noF=0;/* a single picture without a face does not cancel what was seen before it *//* the middle one of the last three pictures: a single wrong measure does not stop the game */L3.push(g);if(L3.length>3)L3.shift();const v=med(L3);if(v<B)B=Math.max(Math.min(B,.003),B+(v-B)*.15);p.base=B;p.v=v-B;const o=G.open?v>B+cl:v>B+op;if(o!==want){want=o;since=now}if(now-since>(o?(HI?120:350):250))set(o,o?'mouth':'');/* a small gauge, only with the test code of the clinic */if(isTestCode(S.code)){let q=$('cmq');if(!q){q=document.createElement('div');q.id='cmq';q.style.cssText='text-align:center;font-weight:700;margin-top:6px';O.after(q)}q.textContent='מד בדיקה: פתיחה '+Math.max(0,Math.round((v-B)*1000))+' · נעצר מ־'+Math.round(op*1000)}}
         setTimeout(look,80)};look()}
     MUS.start(()=>!G.open&&p.ph==='play');
@@ -143,7 +161,7 @@ window.renderCam=function(d,shell){
           return o.x>-420&&o.x<W+1500})}
         G.fx=G.fx.filter(f=>{f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt;return f.l>0});
         $('cmg').textContent=GEM+' '+G.gems;$('cms').textContent=Math.floor(G.streak);$('cmw').style.width=Math.min(100,G.t/TOT*100)+'%';
-        if(G.t>=TOT){p.ph='end';p.stat={gems:G.gems,best:Math.round(G.best),opens:G.opens};stopCam();render();return}}
+        if(G.t>=TOT){p.ph='end';p.stat={gems:G.gems,best:Math.round(G.best),opens:G.opens,frz:p.man?0:LIVE.n};stopCam();render();return}}
       draw();(document.hidden?setTimeout(frame,200):requestAnimationFrame(frame))};
     const draw=()=>{x.clearRect(0,0,W,H);if(TH){TH.draw(E);return fxs()}const s=STAGE[G.st][0];if(G.sw>0&&G.st>0){bg(STAGE[G.st-1][0],G.X,1);bg(s,G.X,1-Math.max(0,G.sw))}else bg(s,G.X,1);
       G.ob.filter(o=>o.k==='pic').forEach(o=>img(o.p,o.x,o.y,o.w,{a:1,sh:1,f:o.f}));
@@ -155,7 +173,7 @@ window.renderCam=function(d,shell){
     p.dbg=G;frame()}
 
   /* the castle: the crown falls on the baby's head, he walks around blind, and at last it reaches mother bear */
-  function ending(){const s=p.stat,key='cam-best-'+S.code,old=+store.get(key)||0,rec=s.best>old;if(!p.paid){p.paid=1;if(rec)store.set(key,String(s.best));SFX.fanfare();addStar(5);try{logEv('סיום משחק',(TH?'פה סגור: '+TH.name:d.game.name)+' · '+M+' דק׳ · רצף ארוך '+s.best+' שנ׳ · הפה נפתח '+s.opens+' פעמים',5)}catch(e){}if(S.gkey){const q=prog(),g=q.games[S.gkey]||(q.games[S.gkey]={s:0,d:0});g.d++;saveProg(q)}}
+  function ending(){const s=p.stat,key='cam-best-'+S.code,old=+store.get(key)||0,rec=s.best>old;if(!p.paid){p.paid=1;if(rec)store.set(key,String(s.best));SFX.fanfare();addStar(5);try{logEv('סיום משחק',(TH?'פה סגור: '+TH.name:d.game.name)+' · '+M+' דק׳ · רצף ארוך '+s.best+' שנ׳ · הפה נפתח '+s.opens+' פעמים'+(p.man?' · בלי מצלמה':s.frz?' · המצלמה נתקעה '+s.frz+' פעמים':''),5)}catch(e){}if(S.gkey){const q=prog(),g=q.games[S.gkey]||(q.games[S.gkey]={s:0,d:0});g.d++;saveProg(q)}}
     shell(`<div class="card stage" style="text-align:center"><div class="cmout" id="cmout"><canvas id="cmcv"></canvas></div><h2 id="cmh" style="min-height:1.4em;margin:10px 0 0">${TH?"הגענו!":"הגענו לארמון!"}</h2><div class="cmstat"><span>${GEM} ${s.gems} ${TH?TH.gems:"יהלומים"}</span><span>${LIPS} ${s.best===1?"שנייה אחת":s.best+" שניות"} ברצף${rec?' – שיא חדש! 🏆':''}</span></div><div class="row">${d.onEnd?'<button class="btn leaf" id="cmnx" type="button" style="font-size:22px">ממשיכים ←</button>':'<button class="btn sun" id="cmag" type="button">🔁 עוד פעם</button>'}</div></div>`);
     if($('cmnx'))$('cmnx').onclick=()=>d.onEnd();if($('cmag'))$('cmag').onclick=()=>{d.cm=null;render()};
     const O=$('cmout'),cv=$('cmcv'),x=cv.getContext('2d'),PH=O.parentElement.clientWidth<600,W=PH?430:960,H=PH?480:540,c=getComputedStyle(O.parentElement),k=Math.min((O.parentElement.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/W,Math.max(260,innerHeight*.56)/H),r=Math.min(2,window.devicePixelRatio||1)*k;O.style.width=W*k+'px';O.style.height=H*k+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
